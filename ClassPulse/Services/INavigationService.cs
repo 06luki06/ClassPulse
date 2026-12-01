@@ -1,4 +1,5 @@
 using At.luki0606.ClassPulse.ViewModels;
+using System.Threading.Tasks;
 
 namespace At.luki0606.ClassPulse.Services
 {
@@ -8,7 +9,7 @@ namespace At.luki0606.ClassPulse.Services
     public interface INavigationService
     {
         /// <summary>
-        /// Shows the start page.
+        /// Shows the start page without loading it again, so the selected class stays selected.
         /// </summary>
         void NavigateToHome();
 
@@ -18,15 +19,17 @@ namespace At.luki0606.ClassPulse.Services
         void NavigateToSettings();
 
         /// <summary>
-        /// Shows a class page.
+        /// Shows a class page and loads its data. A load error is shown to the user and not thrown.
         /// </summary>
         /// <param name="classDetailViewModel">The view model of the class page.</param>
-        void NavigateToClassDetail(ClassDetailViewModel classDetailViewModel);
+        /// <returns>A task that completes when the page has loaded or its error has been shown.</returns>
+        Task NavigateToClassDetailAsync(ClassDetailViewModel classDetailViewModel);
 
         /// <summary>
-        /// Shows a student page.
+        /// Shows a student page and loads its data. A load error is shown to the user and not thrown.
         /// </summary>
         /// <param name="studentDetailViewModel">The view model of the student page.</param>
-        void NavigateToStudentDetail(StudentDetailViewModel studentDetailViewModel);
+        /// <returns>A task that completes when the page has loaded or its error has been shown.</returns>
+        Task NavigateToStudentDetailAsync(StudentDetailViewModel studentDetailViewModel);
     }
 }

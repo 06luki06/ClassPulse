@@ -42,8 +42,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
 
             ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
 
-            // Wait briefly for the async constructor fire-and-forget task to complete
-            await Task.Delay(50);
+            await vm.LoadDataAsync();
 
             Assert.That(vm.Subjects, Is.Not.Empty);
             Assert.That(vm.StudentRows, Is.Not.Empty);
@@ -110,7 +109,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             _assessmentService.RegisterStudentToClass(student.Id, _testClass.Id);
 
             ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
-            await Task.Delay(50);
+            await vm.LoadDataAsync();
 
             List<InputField> fields =
             [
@@ -269,6 +268,50 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             Assert.That(updatedStudent, Is.Not.Null);
             Assert.That(updatedStudent!.GeneralNotes, Is.EqualTo("Neue Notiz"));
             Assert.That(vm.StudentRows.First(r => r.Id == student.Id).GeneralNotes, Is.EqualTo("Neue Notiz"));
+        }
+
+        [Test]
+        public async Task Constructor_DoesNotLoadData()
+        {
+            await _classService.CreateSubjectAsync("Mathematics", "M");
+            await _classService.AddStudentToSchoolClassAsync(_testClass.Id, "Max", "Mustermann");
+
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
+
+            Assert.That(vm.Subjects, Is.Empty);
+            Assert.That(vm.StudentRows, Is.Empty);
+        }
+
+        [Test]
+        public async Task LoadDataAsync_WhenLoadsOverlap_DoesNotAddRowsTwice()
+        {
+            await _classService.CreateSubjectAsync("Mathematics", "M");
+            await _classService.AddStudentToSchoolClassAsync(_testClass.Id, "Max", "Mustermann");
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
+            _classService.HoldReads = true;
+
+            Task firstLoad = vm.LoadDataAsync();
+            Task secondLoad = vm.LoadDataAsync();
+            _classService.ReleaseHeldReads();
+            await Task.WhenAll(firstLoad, secondLoad);
+
+            Assert.That(vm.Subjects, Has.Count.EqualTo(1));
+            Assert.That(vm.StudentRows, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public async Task LoadDataAsync_AfterFailedLoad_StillLoads()
+        {
+            await _classService.AddStudentToSchoolClassAsync(_testClass.Id, "Max", "Mustermann");
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
+            _classService.ReadException = new InvalidOperationException("Datenbank nicht erreichbar");
+            Task failedLoad = vm.LoadDataAsync();
+
+            _classService.ReadException = null;
+            await vm.LoadDataAsync();
+
+            Assert.That(async () => await failedLoad, Throws.InvalidOperationException);
+            Assert.That(vm.StudentRows, Has.Count.EqualTo(1));
         }
 
         [Test]

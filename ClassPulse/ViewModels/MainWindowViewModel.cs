@@ -1,15 +1,18 @@
 using At.luki0606.ClassPulse.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
+using System;
+using System.Threading.Tasks;
 
 namespace At.luki0606.ClassPulse.ViewModels
 {
     /// <summary>
-    /// Holds the current page and performs navigation between pages.
+    /// Holds the current page, performs navigation between pages and loads each page when it is shown.
     /// </summary>
     public partial class MainWindowViewModel : ViewModelBase
     {
         private readonly SettingsService _settingsService;
         private readonly INavigationService _navigationService;
+        private readonly IDialogService _dialogService;
 
         /// <summary>
         /// The view model of the page currently shown.
@@ -23,22 +26,33 @@ namespace At.luki0606.ClassPulse.ViewModels
         public HomeViewModel HomeVm { get; }
 
         /// <summary>
-        /// Initializes a new instance that starts on the home page.
+        /// Initializes a new instance that shows the home page. The page is loaded by <see cref="InitializeAsync"/>.
         /// </summary>
         /// <param name="homeViewModel">The view model of the start page.</param>
         /// <param name="settingsService">The service passed to the settings page.</param>
         /// <param name="navigationService">The navigation service passed to the settings page.</param>
-        public MainWindowViewModel(HomeViewModel homeViewModel, SettingsService settingsService, INavigationService navigationService)
+        /// <param name="dialogService">The service that shows load errors.</param>
+        public MainWindowViewModel(HomeViewModel homeViewModel, SettingsService settingsService, INavigationService navigationService, IDialogService dialogService)
         {
             HomeVm = homeViewModel;
             _settingsService = settingsService;
             _navigationService = navigationService;
+            _dialogService = dialogService;
 
             _currentView = HomeVm;
         }
 
         /// <summary>
-        /// Shows the start page.
+        /// Loads the start page. Call it once, when the main window has opened.
+        /// </summary>
+        /// <returns>A task that completes when the page has loaded or its error has been shown.</returns>
+        public Task InitializeAsync()
+        {
+            return LoadPageAsync(HomeVm);
+        }
+
+        /// <summary>
+        /// Shows the start page without loading it again, so the selected class stays selected.
         /// </summary>
         public void NavigateToHome()
         {
@@ -46,12 +60,14 @@ namespace At.luki0606.ClassPulse.ViewModels
         }
 
         /// <summary>
-        /// Shows a class page.
+        /// Shows a class page and loads its data.
         /// </summary>
         /// <param name="classDetailViewModel">The view model of the class page.</param>
-        public void NavigateToClassDetail(ClassDetailViewModel classDetailViewModel)
+        /// <returns>A task that completes when the page has loaded or its error has been shown.</returns>
+        public Task NavigateToClassDetailAsync(ClassDetailViewModel classDetailViewModel)
         {
             CurrentView = classDetailViewModel;
+            return LoadPageAsync(classDetailViewModel);
         }
 
         /// <summary>
@@ -63,12 +79,29 @@ namespace At.luki0606.ClassPulse.ViewModels
         }
 
         /// <summary>
-        /// Shows a student page.
+        /// Shows a student page and loads its data.
         /// </summary>
         /// <param name="studentDetailViewModel">The view model of the student page.</param>
-        public void NavigateToStudentDetail(StudentDetailViewModel studentDetailViewModel)
+        /// <returns>A task that completes when the page has loaded or its error has been shown.</returns>
+        public Task NavigateToStudentDetailAsync(StudentDetailViewModel studentDetailViewModel)
         {
             CurrentView = studentDetailViewModel;
+            return LoadPageAsync(studentDetailViewModel);
+        }
+
+        // The one place that handles errors of page loads: the user sees a message, and the app keeps running.
+        private async Task LoadPageAsync(ILoadablePage page)
+        {
+            try
+            {
+                await page.LoadAsync();
+            }
+            catch (Exception ex)
+            {
+                await _dialogService.ShowMessageAsync(
+                    Resources.Resources.Dialog_LoadFailed_Title,
+                    $"{Resources.Resources.Dialog_LoadFailed_Message}\n\n{ex.Message}");
+            }
         }
     }
 }

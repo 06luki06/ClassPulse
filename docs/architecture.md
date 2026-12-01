@@ -59,6 +59,7 @@ SQLite: %LOCALAPPDATA%\ClassPulse\classpulse.db
 3. Loads the settings and applies the theme and culture.
 4. Calls `DatabaseSchemaUpdater.EnsureCreatedAndUpToDate` with a context from the factory, and disposes it afterward.
 5. Resolves `MainWindowViewModel` and opens `MainWindow`.
+6. When the window has opened, calls `MainWindowViewModel.InitializeAsync`, which loads the start page. `OnFrameworkInitializationCompleted` is synchronous, so it cannot await the load itself.
 
 ## Dependency injection
 
@@ -100,6 +101,20 @@ A page that opens another page creates its view model and passes its services on
 
 `INavigationService` takes view model types, so `Services/` depends on `ViewModels/` here, as `IDialogService` already does for the dialog view models.
 
+### Loading pages
+
+Page view models load nothing in their constructors. Pages with data implement `ILoadablePage`, and `MainWindowViewModel` calls `LoadAsync` after it shows the page:
+
+| Navigation | Loads |
+|---|---|
+| `InitializeAsync`, once at startup | The start page |
+| `NavigateToHome` | Nothing. The start page keeps its data and selected class |
+| `NavigateToClassDetailAsync` | The class page, also when returning from a student page |
+| `NavigateToStudentDetailAsync` | The student page |
+| `NavigateToSettings` | Nothing. The settings page has no data to load |
+
+Loads run through `ViewModelBase.RunSequentiallyAsync`. A load that starts while another load of the same page is running waits for it, so loads never interleave and add rows twice. A page also reloads itself this way after a command changes its data.
+
 ## Dialogs
 
 | Dialog | View model | Opened by |
@@ -125,4 +140,6 @@ A dialog's view model raises `OnCloseRequested`, and `AvaloniaDialogService` sub
 
 `App` handles three kinds of unhandled exceptions: UI thread, unobserved task and app domain. It shows the exception message in an `InputDialogWindow`. Handled UI thread exceptions do not end the app.
 
-View model constructors start loading with `_ = LoadDataAsync()`. An exception in such a discarded task reaches the handler for unobserved tasks only when the task is finalized, so it can appear late or not at all. See TD-03 in [tech-debt.md](tech-debt.md).
+`MainWindowViewModel` is the one place that handles errors of page loads. It shows them with `IDialogService.ShowMessageAsync` and the `Dialog_LoadFailed_*` texts, and the app keeps running with the page shown. A reload inside a command, for example after adding a student, is awaited by the command, so its error reaches the handler for UI thread exceptions.
+
+No view model starts a task without awaiting it. Do not add `_ = SomethingAsync()` to a constructor.

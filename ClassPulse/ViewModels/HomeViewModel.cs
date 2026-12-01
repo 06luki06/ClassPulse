@@ -14,7 +14,7 @@ namespace At.luki0606.ClassPulse.ViewModels
     /// <summary>
     /// View model of the start page, which lists, creates and deletes classes.
     /// </summary>
-    public partial class HomeViewModel : ViewModelBase
+    public partial class HomeViewModel : ViewModelBase, ILoadablePage
     {
         private readonly IClassService _classService;
         private readonly IDialogService _dialogService;
@@ -37,7 +37,7 @@ namespace At.luki0606.ClassPulse.ViewModels
         public ObservableCollection<SchoolClass> SchoolClasses { get; } = [];
 
         /// <summary>
-        /// Initializes a new instance and starts loading the classes in the background.
+        /// Initializes a new instance. It loads nothing: <see cref="MainWindowViewModel.InitializeAsync"/> loads the classes.
         /// </summary>
         /// <param name="classService">The class service.</param>
         /// <param name="dialogService">The dialog service.</param>
@@ -49,26 +49,25 @@ namespace At.luki0606.ClassPulse.ViewModels
             _dialogService = dialogService;
             _assessmentService = assessmentService;
             _navigationService = navigationService;
-
-            _ = InitializeAsync();
         }
 
-        /// <summary>
-        /// Loads the initial page data.
-        /// </summary>
-        /// <returns>A task that completes when loading has finished.</returns>
-        [RelayCommand]
-        public async Task InitializeAsync()
+        /// <inheritdoc/>
+        Task ILoadablePage.LoadAsync()
         {
-            await LoadClassesAsync();
+            return LoadClassesAsync();
         }
 
         /// <summary>
-        /// Reloads the classes and selects the first one, if any.
+        /// Reloads the classes and selects the first one, if any. Waits for a load that is already running.
         /// </summary>
         /// <returns>A task that completes when loading has finished.</returns>
         [RelayCommand]
-        public async Task LoadClassesAsync()
+        public Task LoadClassesAsync()
+        {
+            return RunSequentiallyAsync(LoadClassesCoreAsync);
+        }
+
+        private async Task LoadClassesCoreAsync()
         {
             SchoolClasses.Clear();
             List<SchoolClass> classes = await _classService.GetAllClassesAsync();
@@ -135,7 +134,7 @@ namespace At.luki0606.ClassPulse.ViewModels
         }
 
         [RelayCommand(CanExecute = nameof(HasSelectedClass))]
-        private void GoToClass()
+        private async Task GoToClassAsync()
         {
             if (SelectedClass == null)
             {
@@ -143,7 +142,7 @@ namespace At.luki0606.ClassPulse.ViewModels
             }
 
             ClassDetailViewModel classDetailVm = new(SelectedClass, _classService, _dialogService, _assessmentService, _navigationService);
-            _navigationService.NavigateToClassDetail(classDetailVm);
+            await _navigationService.NavigateToClassDetailAsync(classDetailVm);
         }
 
         [RelayCommand]

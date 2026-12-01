@@ -14,7 +14,7 @@ namespace At.luki0606.ClassPulse.ViewModels
     /// <summary>
     /// View model of the class page, which shows the grade matrix and adds students, assessments and subjects.
     /// </summary>
-    public partial class ClassDetailViewModel : ViewModelBase
+    public partial class ClassDetailViewModel : ViewModelBase, ILoadablePage
     {
         private readonly IClassService _classService;
         private readonly IDialogService _dialogService;
@@ -40,7 +40,7 @@ namespace At.luki0606.ClassPulse.ViewModels
         public ObservableCollection<SubjectDto> Subjects { get; } = [];
 
         /// <summary>
-        /// Initializes a new instance and starts loading the data in the background.
+        /// Initializes a new instance. It loads nothing: navigating to the page loads it.
         /// </summary>
         /// <param name="selectedClass">The class to show.</param>
         /// <param name="classService">The class service.</param>
@@ -60,16 +60,25 @@ namespace At.luki0606.ClassPulse.ViewModels
             _dialogService = dialogService;
             _assessmentService = assessmentService;
             _navigationService = navigationService;
+        }
 
-            _ = LoadDataAsync();
+        /// <inheritdoc/>
+        Task ILoadablePage.LoadAsync()
+        {
+            return LoadDataAsync();
         }
 
         /// <summary>
-        /// Reloads the subjects and students and recalculates all averages.
+        /// Reloads the subjects and students and recalculates all averages. Waits for a load that is already running.
         /// </summary>
         /// <returns>A task that completes when loading has finished.</returns>
         [RelayCommand]
-        public async Task LoadDataAsync()
+        public Task LoadDataAsync()
+        {
+            return RunSequentiallyAsync(LoadDataCoreAsync);
+        }
+
+        private async Task LoadDataCoreAsync()
         {
             StudentRows.Clear();
             Subjects.Clear();
@@ -224,10 +233,10 @@ namespace At.luki0606.ClassPulse.ViewModels
         }
 
         [RelayCommand]
-        private void SelectStudent(StudentMatrixRow row)
+        private async Task SelectStudentAsync(StudentMatrixRow row)
         {
             StudentDetailViewModel studentDetailVm = new(row.Id, this, _classService, _assessmentService, _dialogService, _navigationService);
-            _navigationService.NavigateToStudentDetail(studentDetailVm);
+            await _navigationService.NavigateToStudentDetailAsync(studentDetailVm);
         }
 
         [RelayCommand]

@@ -51,7 +51,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             list.Add(assessment);
 
             StudentDetailViewModel vm = new(_testStudent.Id, _dummyParentVm, _classService, _assessmentService, _dialogServiceStub, _navigationServiceStub);
-            await Task.Delay(50);
+            await ((ILoadablePage)vm).LoadAsync();
 
             Assert.That(vm.StudentId, Is.EqualTo(_testStudent.Id));
             Assert.That(vm.StudentName, Is.EqualTo("Max Mustermann"));
@@ -69,7 +69,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             Guid nonExistentId = Guid.NewGuid();
 
             StudentDetailViewModel vm = new(nonExistentId, _dummyParentVm, _classService, _assessmentService, _dialogServiceStub, _navigationServiceStub);
-            await Task.Delay(50);
+            await ((ILoadablePage)vm).LoadAsync();
 
             Assert.That(vm.CurrentStudent, Is.Null);
             Assert.That(vm.StudentName, Is.EqualTo(string.Empty));
@@ -91,23 +91,21 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             list.AddRange(assessments);
 
             StudentDetailViewModel vm = new(_testStudent.Id, _dummyParentVm, _classService, _assessmentService, _dialogServiceStub, _navigationServiceStub);
-            await Task.Delay(50);
+            await ((ILoadablePage)vm).LoadAsync();
 
             Assert.That(vm.SubjectGroups, Is.Not.Empty);
             Assert.That(vm.SubjectGroups[0].Assessments, Has.Count.EqualTo(3));
         }
 
+        // Reloading the class page is now part of the navigation, so MainWindowViewModelTests covers it.
         [Test]
-        public async Task BackToClassDetailCommand_ReloadsParentAndNavigatesToIt()
+        public async Task BackToClassDetailCommand_NavigatesToParent()
         {
             StudentDetailViewModel vm = new(_testStudent.Id, _dummyParentVm, _classService, _assessmentService, _dialogServiceStub, _navigationServiceStub);
-            await Task.Delay(50);
-            await _classService.AddStudentToSchoolClassAsync(_testClass.Id, "Erika", "Musterfrau");
 
             await vm.BackToClassDetailCommand.ExecuteAsync(null);
 
             Assert.That(_navigationServiceStub.ClassDetailNavigations, Is.EqualTo(new[] { _dummyParentVm }));
-            Assert.That(_dummyParentVm.StudentRows, Has.Count.EqualTo(2));
         }
 
         [Test]
@@ -115,7 +113,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         {
             Assessment assessment = AddAssessmentToTestStudent("Test 1");
             StudentDetailViewModel vm = new(_testStudent.Id, _dummyParentVm, _classService, _assessmentService, _dialogServiceStub, _navigationServiceStub);
-            await Task.Delay(50);
+            await ((ILoadablePage)vm).LoadAsync();
 
             await vm.EditAssessmentGradeCommand.ExecuteAsync(assessment);
 
@@ -129,7 +127,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         {
             Assessment assessment = AddAssessmentToTestStudent("Test 1");
             StudentDetailViewModel vm = new(_testStudent.Id, _dummyParentVm, _classService, _assessmentService, _dialogServiceStub, _navigationServiceStub);
-            await Task.Delay(50);
+            await ((ILoadablePage)vm).LoadAsync();
             AddAssessmentToTestStudent("Test 2");
             _dialogServiceStub.NextGradeEditorResult = true;
 
@@ -143,7 +141,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         {
             Assessment assessment = AddAssessmentToTestStudent("Test 1");
             StudentDetailViewModel vm = new(_testStudent.Id, _dummyParentVm, _classService, _assessmentService, _dialogServiceStub, _navigationServiceStub);
-            await Task.Delay(50);
+            await ((ILoadablePage)vm).LoadAsync();
             AddAssessmentToTestStudent("Test 2");
             _dialogServiceStub.NextGradeEditorResult = false;
 
