@@ -1,11 +1,8 @@
 using At.luki0606.ClassPulse.Data.Entities;
 using At.luki0606.ClassPulse.Services;
 using At.luki0606.ClassPulse.ViewModels.Dialogs;
-using At.luki0606.ClassPulse.Views.Dialogs;
-using Avalonia.Controls.ApplicationLifetimes;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -21,6 +18,8 @@ namespace At.luki0606.ClassPulse.ViewModels
     {
         private readonly IClassService _classService;
         private readonly IAssessmentService _assessmentService;
+        private readonly IDialogService _dialogService;
+        private readonly INavigationService _navigationService;
         private readonly ClassDetailViewModel _parentClassDetailVm;
 
         /// <summary>
@@ -52,17 +51,23 @@ namespace At.luki0606.ClassPulse.ViewModels
         /// <param name="parentClassDetailVm">The class page to return to.</param>
         /// <param name="classService">The class service.</param>
         /// <param name="assessmentService">The assessment service.</param>
+        /// <param name="dialogService">The dialog service.</param>
+        /// <param name="navigationService">The service that changes the page.</param>
         public StudentDetailViewModel(
             Guid studentId,
             ClassDetailViewModel parentClassDetailVm,
             IClassService classService,
-            IAssessmentService assessmentService
+            IAssessmentService assessmentService,
+            IDialogService dialogService,
+            INavigationService navigationService
         )
         {
             StudentId = studentId;
             _parentClassDetailVm = parentClassDetailVm;
             _classService = classService;
             _assessmentService = assessmentService;
+            _dialogService = dialogService;
+            _navigationService = navigationService;
 
             _ = LoadStudentDataAsync();
         }
@@ -99,31 +104,21 @@ namespace At.luki0606.ClassPulse.ViewModels
         [RelayCommand]
         private async Task BackToClassDetail()
         {
-            if (App.Current is App { Services: { } services })
-            {
-                await _parentClassDetailVm.LoadDataAsync();
-
-                MainWindowViewModel mainVm = services.GetRequiredService<MainWindowViewModel>();
-                mainVm.NavigateToClassDetail(_parentClassDetailVm);
-            }
+            await _parentClassDetailVm.LoadDataAsync();
+            _navigationService.NavigateToClassDetail(_parentClassDetailVm);
         }
 
         [RelayCommand]
         private async Task EditAssessmentGradeAsync(Assessment assessment)
         {
-            if (App.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow != null)
+            List<Assessment> list = [assessment];
+            AssessmentGradeEditViewModel vm = new(assessment.Title, list, _assessmentService);
+
+            bool isConfirmed = await _dialogService.ShowAssessmentGradeEditorAsync(vm);
+
+            if (isConfirmed)
             {
-                List<Assessment> list = [assessment];
-                AssessmentGradeEditViewModel vm = new(assessment.Title, list, _assessmentService);
-                AssessmentGradeEditWindow window = new() { DataContext = vm };
-
-                vm.OnCloseRequested += () => window.Close();
-                await window.ShowDialog(desktop.MainWindow);
-
-                if (vm.IsConfirmed)
-                {
-                    await LoadStudentDataAsync();
-                }
+                await LoadStudentDataAsync();
             }
         }
     }

@@ -12,6 +12,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         private ClassServiceStub _classServiceStub = null!;
         private DialogServiceStub _dialogServiceStub = null!;
         private AssessmentServiceStub _assessmentServiceStub = null!;
+        private NavigationServiceStub _navigationServiceStub = null!;
         private HomeViewModel _viewModel = null!;
 
         [SetUp]
@@ -20,8 +21,9 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             _classServiceStub = new ClassServiceStub();
             _dialogServiceStub = new DialogServiceStub();
             _assessmentServiceStub = new AssessmentServiceStub();
+            _navigationServiceStub = new NavigationServiceStub();
 
-            _viewModel = new HomeViewModel(_classServiceStub, _dialogServiceStub, _assessmentServiceStub);
+            _viewModel = new HomeViewModel(_classServiceStub, _dialogServiceStub, _assessmentServiceStub, _navigationServiceStub);
         }
 
         [Test]
@@ -112,7 +114,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         public async Task Ctor_SelectFirstEntry_WhenItemsArePresent()
         {
             SchoolClass createdClass = await _classServiceStub.CreateClassAsync("1A", "2025/2026");
-            _viewModel = new(_classServiceStub, _dialogServiceStub, _assessmentServiceStub);
+            _viewModel = new(_classServiceStub, _dialogServiceStub, _assessmentServiceStub, _navigationServiceStub);
             Assert.That(_viewModel.SelectedClass, Is.EqualTo(createdClass));
         }
 
@@ -131,6 +133,27 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
 
             Assert.That(_viewModel.SchoolClasses, Has.Count.EqualTo(1));
             Assert.That(_viewModel.SelectedClass, Is.EqualTo(createdClass2));
+        }
+
+        [Test]
+        public async Task GoToClassCommand_WithSelectedClass_NavigatesToPageOfThatClass()
+        {
+            SchoolClass createdClass = await _classServiceStub.CreateClassAsync("1A", "2025/2026");
+            await _viewModel.LoadClassesAsync();
+            _viewModel.SelectedClass = createdClass;
+
+            _viewModel.GoToClassCommand.Execute(null);
+
+            Assert.That(_navigationServiceStub.ClassDetailNavigations, Has.Count.EqualTo(1));
+            Assert.That(_navigationServiceStub.ClassDetailNavigations[0].SelectedClass, Is.EqualTo(createdClass));
+        }
+
+        [Test]
+        public void GoToSettingsCommand_NavigatesToSettings()
+        {
+            _viewModel.GoToSettingsCommand.Execute(null);
+
+            Assert.That(_navigationServiceStub.SettingsNavigationCount, Is.EqualTo(1));
         }
     }
 }

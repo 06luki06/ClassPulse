@@ -2,7 +2,6 @@ using At.luki0606.ClassPulse.Data.Entities;
 using At.luki0606.ClassPulse.Services;
 using At.luki0606.ClassPulse.ViewModels.Dialogs;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -20,6 +19,7 @@ namespace At.luki0606.ClassPulse.ViewModels
         private readonly IClassService _classService;
         private readonly IDialogService _dialogService;
         private readonly IAssessmentService _assessmentService;
+        private readonly INavigationService _navigationService;
 
         /// <summary>
         /// Gets the class shown on this page.
@@ -46,17 +46,20 @@ namespace At.luki0606.ClassPulse.ViewModels
         /// <param name="classService">The class service.</param>
         /// <param name="dialogService">The dialog service.</param>
         /// <param name="assessmentService">The assessment service.</param>
+        /// <param name="navigationService">The service that changes the page.</param>
         public ClassDetailViewModel(
             SchoolClass selectedClass,
             IClassService classService,
             IDialogService dialogService,
-            IAssessmentService assessmentService
+            IAssessmentService assessmentService,
+            INavigationService navigationService
             )
         {
             SelectedClass = selectedClass;
             _classService = classService;
             _dialogService = dialogService;
             _assessmentService = assessmentService;
+            _navigationService = navigationService;
 
             _ = LoadDataAsync();
         }
@@ -102,13 +105,9 @@ namespace At.luki0606.ClassPulse.ViewModels
         }
 
         [RelayCommand]
-        private static void BackToHome()
+        private void BackToHome()
         {
-            if (App.Current is App { Services: { } services })
-            {
-                MainWindowViewModel mainVm = services.GetRequiredService<MainWindowViewModel>();
-                mainVm.NavigateToHome();
-            }
+            _navigationService.NavigateToHome();
         }
 
         [RelayCommand]
@@ -227,12 +226,8 @@ namespace At.luki0606.ClassPulse.ViewModels
         [RelayCommand]
         private void SelectStudent(StudentMatrixRow row)
         {
-            if (App.Current is App { Services: { } services })
-            {
-                MainWindowViewModel mainVm = services.GetRequiredService<MainWindowViewModel>();
-                StudentDetailViewModel studentDetailVm = new(row.Id, this, _classService, _assessmentService);
-                mainVm.NavigateToStudentDetail(studentDetailVm);
-            }
+            StudentDetailViewModel studentDetailVm = new(row.Id, this, _classService, _assessmentService, _dialogService, _navigationService);
+            _navigationService.NavigateToStudentDetail(studentDetailVm);
         }
 
         [RelayCommand]

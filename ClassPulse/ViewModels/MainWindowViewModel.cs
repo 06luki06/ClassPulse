@@ -9,6 +9,7 @@ namespace At.luki0606.ClassPulse.ViewModels
     public partial class MainWindowViewModel : ViewModelBase
     {
         private readonly SettingsService _settingsService;
+        private readonly INavigationService _navigationService;
 
         /// <summary>
         /// The view model of the page currently shown.
@@ -26,10 +27,12 @@ namespace At.luki0606.ClassPulse.ViewModels
         /// </summary>
         /// <param name="homeViewModel">The view model of the start page.</param>
         /// <param name="settingsService">The service passed to the settings page.</param>
-        public MainWindowViewModel(HomeViewModel homeViewModel, SettingsService settingsService)
+        /// <param name="navigationService">The navigation service passed to the settings page.</param>
+        public MainWindowViewModel(HomeViewModel homeViewModel, SettingsService settingsService, INavigationService navigationService)
         {
             HomeVm = homeViewModel;
             _settingsService = settingsService;
+            _navigationService = navigationService;
 
             _currentView = HomeVm;
         }
@@ -56,7 +59,7 @@ namespace At.luki0606.ClassPulse.ViewModels
         /// </summary>
         public void NavigateToSettings()
         {
-            CurrentView = new SettingsViewModel(_settingsService);
+            CurrentView = new SettingsViewModel(_settingsService, _navigationService);
         }
 
         /// <summary>

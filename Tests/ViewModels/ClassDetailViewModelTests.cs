@@ -12,6 +12,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         private ClassServiceStub _classService;
         private AssessmentServiceStub _assessmentService;
         private DialogServiceStub _dialogService;
+        private NavigationServiceStub _navigationService;
         private SchoolClass _testClass;
 
         [SetUp]
@@ -20,6 +21,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             _classService = new ClassServiceStub();
             _assessmentService = new AssessmentServiceStub();
             _dialogService = new DialogServiceStub();
+            _navigationService = new NavigationServiceStub();
 
             _testClass = await _classService.CreateClassAsync("1A", "2025/2026");
         }
@@ -27,7 +29,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         [Test]
         public void ClassTitle_ShouldReturnFormattedString()
         {
-            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService);
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
 
             Assert.That(vm.ClassTitle, Is.EqualTo("1A / 2025/2026"));
         }
@@ -38,7 +40,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             await _classService.CreateSubjectAsync("Mathematics", "M");
             await _classService.AddStudentToSchoolClassAsync(_testClass.Id, "Max", "Mustermann");
 
-            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService);
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
 
             // Wait briefly for the async constructor fire-and-forget task to complete
             await Task.Delay(50);
@@ -64,7 +66,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
 
             _dialogService.NextInputResult = new InputDialogResult(true, dialogResultVm);
 
-            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService);
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
 
             await vm.AddSubjectCommand.ExecuteAsync(null);
 
@@ -89,7 +91,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
 
             _dialogService.NextInputResult = new InputDialogResult(true, dialogResultVm);
 
-            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService);
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
 
             await vm.AddStudentCommand.ExecuteAsync(null);
 
@@ -107,7 +109,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
 
             _assessmentService.RegisterStudentToClass(student.Id, _testClass.Id);
 
-            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService);
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
             await Task.Delay(50);
 
             List<InputField> fields =
@@ -203,7 +205,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             Student student = await _classService.AddStudentToSchoolClassAsync(_testClass.Id, "Max", "Mustermann");
             _assessmentService.RegisterStudentToClass(student.Id, _testClass.Id);
 
-            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService);
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
             await vm.LoadDataAsync();
 
             List<InputField> fields =
@@ -230,7 +232,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         [Test]
         public async Task RemoveStudentCommand_RemovesStudent()
         {
-            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService);
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
             await _classService.AddStudentToSchoolClassAsync(_testClass.Id, "Test", "User");
             await vm.LoadDataAsync();
 
@@ -246,7 +248,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         public async Task EditStudentNotes_WhenConfirmed_ShouldUpdateNotesAndReload()
         {
             Student student = await _classService.AddStudentToSchoolClassAsync(_testClass.Id, "Max", "Mustermann", "Alte Notiz");
-            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService);
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
             await vm.LoadDataAsync();
 
             StudentMatrixRow row = vm.StudentRows.First(r => r.Id == student.Id);
@@ -267,6 +269,29 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             Assert.That(updatedStudent, Is.Not.Null);
             Assert.That(updatedStudent!.GeneralNotes, Is.EqualTo("Neue Notiz"));
             Assert.That(vm.StudentRows.First(r => r.Id == student.Id).GeneralNotes, Is.EqualTo("Neue Notiz"));
+        }
+
+        [Test]
+        public void BackToHomeCommand_NavigatesToHome()
+        {
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
+
+            vm.BackToHomeCommand.Execute(null);
+
+            Assert.That(_navigationService.HomeNavigationCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public async Task SelectStudentCommand_NavigatesToStudentPageOfThatStudent()
+        {
+            Student student = await _classService.AddStudentToSchoolClassAsync(_testClass.Id, "Max", "Mustermann");
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
+            await vm.LoadDataAsync();
+
+            vm.SelectStudentCommand.Execute(vm.StudentRows[0]);
+
+            Assert.That(_navigationService.StudentDetailNavigations, Has.Count.EqualTo(1));
+            Assert.That(_navigationService.StudentDetailNavigations[0].StudentId, Is.EqualTo(student.Id));
         }
     }
 }

@@ -22,7 +22,6 @@ Each item links to the GitHub issue that describes what to do.
 | ID | Issue | Location | Problem | Effect |
 |---|---|---|---|---|
 | TD-01 | [#13](https://github.com/06luki06/ClassPulse/issues/13) | `App.ConfigureServices` | Scoped services are resolved from the root provider, so one `AppDbContext` lives for the whole app. | Tracked entities can be stale, and overlapping operations can throw. Scope validation is off, so nothing reports this. |
-| TD-02 | [#3](https://github.com/06luki06/ClassPulse/issues/3) | View models | Navigation uses `App.Current.Services`, and `StudentDetailViewModel` creates `AssessmentGradeEditWindow` itself. | Breaks layering and limits testing. |
 | TD-03 | [#14](https://github.com/06luki06/ClassPulse/issues/14) | View model constructors | Loading starts as a discarded task with `_ = LoadDataAsync()`. | Errors can appear late or not at all, and a load can overlap other operations. |
 | TD-11 | [#22](https://github.com/06luki06/ClassPulse/issues/22) | `App.axaml.cs`, `ClassDetailViewModel`, `ViewLocator` | Some UI text is hardcoded: error dialog titles, `Max`, `Mustermann`, `M`, `Not Found`. | This text is not translated. |
 | TD-12 | [#23](https://github.com/06luki06/ClassPulse/issues/23) | `AppDbContext` | Seeded subject names are German only. | English users see German names. |

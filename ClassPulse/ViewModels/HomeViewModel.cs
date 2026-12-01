@@ -3,7 +3,6 @@ using At.luki0606.ClassPulse.Services;
 using At.luki0606.ClassPulse.ViewModels.Dialogs;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -20,6 +19,7 @@ namespace At.luki0606.ClassPulse.ViewModels
         private readonly IClassService _classService;
         private readonly IDialogService _dialogService;
         private readonly IAssessmentService _assessmentService;
+        private readonly INavigationService _navigationService;
 
         private bool HasSelectedClass => SelectedClass != null;
 
@@ -42,11 +42,13 @@ namespace At.luki0606.ClassPulse.ViewModels
         /// <param name="classService">The class service.</param>
         /// <param name="dialogService">The dialog service.</param>
         /// <param name="assessmentService">The assessment service passed to class pages.</param>
-        public HomeViewModel(IClassService classService, IDialogService dialogService, IAssessmentService assessmentService)
+        /// <param name="navigationService">The service that changes the page.</param>
+        public HomeViewModel(IClassService classService, IDialogService dialogService, IAssessmentService assessmentService, INavigationService navigationService)
         {
             _classService = classService;
             _dialogService = dialogService;
             _assessmentService = assessmentService;
+            _navigationService = navigationService;
 
             _ = InitializeAsync();
         }
@@ -140,23 +142,14 @@ namespace At.luki0606.ClassPulse.ViewModels
                 return;
             }
 
-            ClassDetailViewModel classDetailVm = new(SelectedClass, _classService, _dialogService, _assessmentService);
-
-            if (App.Current is App { Services: { } services })
-            {
-                MainWindowViewModel mainVm = services.GetRequiredService<MainWindowViewModel>();
-                mainVm.NavigateToClassDetail(classDetailVm);
-            }
+            ClassDetailViewModel classDetailVm = new(SelectedClass, _classService, _dialogService, _assessmentService, _navigationService);
+            _navigationService.NavigateToClassDetail(classDetailVm);
         }
 
         [RelayCommand]
-        private static void GoToSettings()
+        private void GoToSettings()
         {
-            if (App.Current is App { Services: { } services })
-            {
-                MainWindowViewModel mainVm = services.GetRequiredService<MainWindowViewModel>();
-                mainVm.NavigateToSettings();
-            }
+            _navigationService.NavigateToSettings();
         }
     }
 }

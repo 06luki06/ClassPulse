@@ -20,4 +20,4 @@ ClassPulse is a single-user desktop app for teachers, and it stores its data loc
 - View models and services can be tested without a UI, using stubs and test databases.
 - Class and namespace names are part of the navigation contract.
 - Reflection in `ViewLocator` is not safe for trimming.
-- Existing exceptions to the layering are listed as TD-02 in [tech-debt.md](../tech-debt.md).
+- View models navigate through `INavigationService` and open dialogs through `IDialogService`, so they do not depend on `App` or on views. Until issue [#3](https://github.com/06luki06/ClassPulse/issues/3), they navigated through `App.Current.Services`, and one opened a window itself.

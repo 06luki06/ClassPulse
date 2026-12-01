@@ -44,7 +44,10 @@ EF Core InMemory does not behave like SQLite. It ignores relational constraints 
 
 ## Stubs
 
-`Tests/Stubs/` has `ClassServiceStub`, `AssessmentServiceStub` and `DialogServiceStub`. When an interface changes, update its stub too.
+`Tests/Stubs/` has `ClassServiceStub`, `AssessmentServiceStub`, `DialogServiceStub` and `NavigationServiceStub`. When an interface changes, update its stub too.
+
+- `NavigationServiceStub` records each navigation. Assert on it to test that a command changes the page.
+- `DialogServiceStub` returns the configured results and records the messages and grade editors it was asked to show.
 
 ## Test patterns
 
@@ -69,8 +72,6 @@ Use `!` when a test passes `null` on purpose, and `_ =` when it creates an objec
 
 ## Limitations
 
-- `App.Current` is `null` in tests, so navigation through `App.Current.Services` does nothing there. Assert on state, not on navigation.
-- View models that open windows directly cannot be tested fully (TD-02).
 - `App`, `Program`, `ViewLocator` and the views have `[ExcludeFromCodeCoverage]`.
 
 ## Coverage
