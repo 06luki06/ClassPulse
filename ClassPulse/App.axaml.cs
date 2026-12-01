@@ -1,9 +1,7 @@
 using At.luki0606.ClassPulse.Data;
 using At.luki0606.ClassPulse.Services;
 using At.luki0606.ClassPulse.ViewModels;
-using At.luki0606.ClassPulse.ViewModels.Dialogs;
 using At.luki0606.ClassPulse.Views;
-using At.luki0606.ClassPulse.Views.Dialogs;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -113,20 +111,15 @@ namespace At.luki0606.ClassPulse
             }
         }
 
+        // Uses the dialog service, which closes the dialog when its button raises OnCloseRequested.
+        // Before the service provider exists, or without a main window, nothing is shown.
         private async Task ShowErrorDialog(string title, Exception ex)
         {
-            if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow != null)
+            if (Services?.GetService<IDialogService>() is IDialogService dialogService)
             {
-                InputDialogWindow dialog = new()
-                {
-                    DataContext = new InputDialogViewModel(
-                        title: $"⚠️ {title}",
-                        message: $"{ClassPulse.Resources.Resources.General_ExceptionHasOccured}\n\n{ex.Message}",
-                        fields: []
-                        )
-                };
-
-                await dialog.ShowDialog(desktop.MainWindow);
+                await dialogService.ShowMessageAsync(
+                    $"⚠️ {title}",
+                    $"{ClassPulse.Resources.Resources.General_ExceptionHasOccured}\n\n{ex.Message}");
             }
         }
     }
