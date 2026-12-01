@@ -9,27 +9,28 @@ using System.Threading.Tasks;
 namespace At.luki0606.ClassPulse.Services
 {
     /// <summary>
-    /// Default <see cref="IAssessmentService"/> implementation backed by <see cref="AppDbContext"/>.
+    /// Default <see cref="IAssessmentService"/> implementation. Each operation uses its own <see cref="AppDbContext"/>, so returned entities are not tracked.
     /// </summary>
     public class AssessmentService : IAssessmentService
     {
-        private readonly AppDbContext _dbContext;
+        private readonly IDbContextFactory<AppDbContext> _dbContextFactory;
 
         /// <summary>
         /// Initializes a new instance.
         /// </summary>
-        /// <param name="appDbContext">The database context.</param>
-        public AssessmentService(AppDbContext appDbContext)
+        /// <param name="dbContextFactory">Creates a short-lived database context for each operation.</param>
+        public AssessmentService(IDbContextFactory<AppDbContext> dbContextFactory)
         {
-            _dbContext = appDbContext;
+            _dbContextFactory = dbContextFactory;
         }
 
         /// <inheritdoc/>
         public async Task<SubjectNote> AddSubjectNoteAsync(Guid studentId, Guid subjectId, string noteText)
         {
+            await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
             SubjectNote subjectNote = new(noteText, studentId, subjectId);
-            _dbContext.SubjectNotes.Add(subjectNote);
-            await _dbContext.SaveChangesAsync();
+            dbContext.SubjectNotes.Add(subjectNote);
+            await dbContext.SaveChangesAsync();
             return subjectNote;
         }
 
@@ -58,7 +59,8 @@ namespace At.luki0606.ClassPulse.Services
         /// <inheritdoc/>
         public async Task<List<Assessment>> CreateClassAssessmentAsync(Guid schoolClassId, Guid subjectId, string title, DateTime assessmentDate, double weight = 1, double defaultGrade = 1)
         {
-            List<Guid> studentIds = await _dbContext.Students
+            await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
+            List<Guid> studentIds = await dbContext.Students
                 .Where(s => s.SchoolClassId == schoolClassId)
                 .Select(s => s.Id)
                 .ToListAsync();
@@ -78,8 +80,8 @@ namespace At.luki0606.ClassPulse.Services
                     weight: weight
                 ))];
 
-            await _dbContext.Assessments.AddRangeAsync(newAssessments);
-            await _dbContext.SaveChangesAsync();
+            await dbContext.Assessments.AddRangeAsync(newAssessments);
+            await dbContext.SaveChangesAsync();
 
             return newAssessments;
         }
@@ -105,7 +107,8 @@ namespace At.luki0606.ClassPulse.Services
         /// <inheritdoc/>
         public async Task UpdateAssessmentGradeAsync(Guid assessmentId, double grade, string? positiveFeedback = null, string? improvementNotes = null, bool hasParticipated = true)
         {
-            Assessment assessment = await _dbContext.Assessments.FindAsync(assessmentId)
+            await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
+            Assessment assessment = await dbContext.Assessments.FindAsync(assessmentId)
                 ?? throw new InvalidOperationException("Assessment not found.");
 
             assessment.Update(
@@ -117,13 +120,14 @@ namespace At.luki0606.ClassPulse.Services
                 improvementNotes: improvementNotes,
                 hasParticipated: hasParticipated
             );
-            await _dbContext.SaveChangesAsync();
+            await dbContext.SaveChangesAsync();
         }
 
         /// <inheritdoc/>
         public async Task<List<Assessment>> GetAssessmentsByTitleAndSubjectAsync(Guid schoolClassId, Guid subjectId, string title)
         {
-            return await _dbContext.Assessments
+            await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
+            return await dbContext.Assessments
                 .Where(a => a.SubjectId == subjectId &&
                             a.Title == title &&
                             a.Student != null &&

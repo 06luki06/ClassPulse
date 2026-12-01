@@ -9,43 +9,49 @@ using System.Threading.Tasks;
 namespace At.luki0606.ClassPulse.Services
 {
     /// <summary>
-    /// Default <see cref="IClassService"/> implementation backed by <see cref="AppDbContext"/>.
+    /// Default <see cref="IClassService"/> implementation. Each operation uses its own <see cref="AppDbContext"/>, so returned entities are not tracked.
     /// </summary>
     public class ClassService : IClassService
     {
-        private readonly AppDbContext _dbContext;
+        private readonly IDbContextFactory<AppDbContext> _dbContextFactory;
 
         /// <summary>
         /// Initializes a new instance.
         /// </summary>
-        /// <param name="context">The database context.</param>
-        public ClassService(AppDbContext context)
+        /// <param name="dbContextFactory">Creates a short-lived database context for each operation.</param>
+        public ClassService(IDbContextFactory<AppDbContext> dbContextFactory)
         {
-            _dbContext = context;
+            _dbContextFactory = dbContextFactory;
         }
 
         /// <inheritdoc/>
         public async Task<Student> AddStudentToSchoolClassAsync(Guid schoolClassId, string firstName, string lastName, string? generalNotes = null)
         {
+            await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
             Student student = new(firstName, lastName, schoolClassId, generalNotes);
-            _dbContext.Students.Add(student);
-            await _dbContext.SaveChangesAsync();
+            dbContext.Students.Add(student);
+            await dbContext.SaveChangesAsync();
             return student;
         }
 
         /// <inheritdoc/>
         public async Task<SchoolClass> CreateClassAsync(string name, string schoolYear)
         {
+            await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
             SchoolClass schoolClass = new(name, schoolYear);
-            _dbContext.SchoolClasses.Add(schoolClass);
-            await _dbContext.SaveChangesAsync();
+            dbContext.SchoolClasses.Add(schoolClass);
+            await dbContext.SaveChangesAsync();
             return schoolClass;
         }
 
         /// <inheritdoc/>
         public async Task<SchoolClass?> DeleteClassAsync(Guid classId)
         {
-            SchoolClass? schoolClass = await _dbContext.SchoolClasses
+            await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
+            // Loading the students lets EF Core delete them and their results itself,
+            // instead of relying only on the database cascade.
+            SchoolClass? schoolClass = await dbContext.SchoolClasses
+                .Include(c => c.Students)
                 .FirstOrDefaultAsync(c => c.Id == classId);
 
             if (schoolClass == null)
@@ -53,15 +59,16 @@ namespace At.luki0606.ClassPulse.Services
                 return null;
             }
 
-            _dbContext.SchoolClasses.Remove(schoolClass);
-            await _dbContext.SaveChangesAsync();
+            dbContext.SchoolClasses.Remove(schoolClass);
+            await dbContext.SaveChangesAsync();
             return schoolClass;
         }
 
         /// <inheritdoc/>
         public async Task<List<SchoolClass>> GetAllClassesAsync()
         {
-            return await _dbContext.SchoolClasses
+            await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
+            return await dbContext.SchoolClasses
                 .Include(c => c.Students)
                 .OrderBy(c => c.Name)
                 .ToListAsync();
@@ -70,7 +77,8 @@ namespace At.luki0606.ClassPulse.Services
         /// <inheritdoc/>
         public async Task<Student?> GetStudentDetailsAsync(Guid studentId)
         {
-            return await _dbContext.Students
+            await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
+            return await dbContext.Students
                 .FirstOrDefaultAsync(s => s.Id == studentId);
         }
 
@@ -84,7 +92,9 @@ namespace At.luki0606.ClassPulse.Services
 
             string term = searchTerm.Trim();
 
-            return await _dbContext.Students
+            await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
+
+            return await dbContext.Students
                 .Where(s => EF.Functions.Like(s.FirstName, $"%{term}%") ||
                             EF.Functions.Like(s.LastName, $"%{term}%"))
                 .OrderBy(s => s.LastName)
@@ -95,7 +105,8 @@ namespace At.luki0606.ClassPulse.Services
         /// <inheritdoc/>
         public async Task<List<Student>> GetStudentsByClassIdAsync(Guid classId)
         {
-            return await _dbContext.Students
+            await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
+            return await dbContext.Students
                 .Where(s => s.SchoolClassId == classId)
                 .OrderBy(s => s.LastName)
                 .ThenBy(s => s.FirstName)
@@ -105,7 +116,8 @@ namespace At.luki0606.ClassPulse.Services
         /// <inheritdoc/>
         public async Task<List<Subject>> GetAllSubjectsAsync()
         {
-            return await _dbContext.Subjects
+            await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
+            return await dbContext.Subjects
                 .OrderBy(s => s.Name)
                 .ToListAsync();
         }
@@ -113,16 +125,18 @@ namespace At.luki0606.ClassPulse.Services
         /// <inheritdoc/>
         public async Task<Subject> CreateSubjectAsync(string name, string code)
         {
+            await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
             Subject subject = new(name, code);
-            _dbContext.Subjects.Add(subject);
-            await _dbContext.SaveChangesAsync();
+            dbContext.Subjects.Add(subject);
+            await dbContext.SaveChangesAsync();
             return subject;
         }
 
         /// <inheritdoc/>
         public async Task<Student?> RemoveStudentFromClassAsync(Guid schoolClassId, Guid studentId)
         {
-            Student? student = await _dbContext.Students
+            await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
+            Student? student = await dbContext.Students
                 .FirstOrDefaultAsync(s => s.Id == studentId && s.SchoolClassId == schoolClassId);
 
             if (student == null)
@@ -130,22 +144,23 @@ namespace At.luki0606.ClassPulse.Services
                 return null;
             }
 
-            _dbContext.Students.Remove(student);
-            await _dbContext.SaveChangesAsync();
+            dbContext.Students.Remove(student);
+            await dbContext.SaveChangesAsync();
             return student;
         }
 
         /// <inheritdoc/>
         public async Task<Student?> UpdateStudentGeneralNotesAsync(Guid studentId, string? generalNotes)
         {
-            Student? student = await _dbContext.Students.FirstOrDefaultAsync(s => s.Id == studentId);
+            await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
+            Student? student = await dbContext.Students.FirstOrDefaultAsync(s => s.Id == studentId);
             if (student == null)
             {
                 return null;
             }
 
             student.UpdateGeneralNotes(generalNotes);
-            await _dbContext.SaveChangesAsync();
+            await dbContext.SaveChangesAsync();
             return student;
         }
     }

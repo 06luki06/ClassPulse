@@ -1,25 +1,23 @@
 using At.luki0606.ClassPulse.Data;
 using At.luki0606.ClassPulse.Data.Entities;
 using At.luki0606.ClassPulse.Services;
-using Microsoft.EntityFrameworkCore;
+using At.luki0606.ClassPulse.Tests.Stubs;
 
 namespace At.luki0606.ClassPulse.Tests.Services
 {
     [TestFixture]
     public class ClassServiceTests
     {
+        private TestDbContextFactory _factory;
         private AppDbContext _dbContext;
         private ClassService _classService;
 
         [SetUp]
         public void SetUp()
         {
-            DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()
-                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
-                .Options;
-
-            _dbContext = new AppDbContext(options);
-            _classService = new ClassService(_dbContext);
+            _factory = TestDbContextFactory.ForInMemoryDatabase();
+            _dbContext = _factory.CreateDbContext();
+            _classService = new ClassService(_factory);
         }
 
         [TearDown]
@@ -246,7 +244,8 @@ namespace At.luki0606.ClassPulse.Tests.Services
             Assert.That(updated, Is.Not.Null);
             Assert.That(updated!.GeneralNotes, Is.EqualTo("Neue Notiz"));
 
-            Student? dbStudent = await _dbContext.Students.FindAsync(student.Id);
+            await using AppDbContext freshContext = _factory.CreateDbContext();
+            Student? dbStudent = await freshContext.Students.FindAsync(student.Id);
             Assert.That(dbStudent, Is.Not.Null);
             Assert.That(dbStudent!.GeneralNotes, Is.EqualTo("Neue Notiz"));
         }

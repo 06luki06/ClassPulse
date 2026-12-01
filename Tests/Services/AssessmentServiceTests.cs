@@ -1,6 +1,7 @@
 using At.luki0606.ClassPulse.Data;
 using At.luki0606.ClassPulse.Data.Entities;
 using At.luki0606.ClassPulse.Services;
+using At.luki0606.ClassPulse.Tests.Stubs;
 using Microsoft.EntityFrameworkCore;
 
 namespace At.luki0606.ClassPulse.Tests.Services
@@ -8,18 +9,16 @@ namespace At.luki0606.ClassPulse.Tests.Services
     [TestFixture]
     public class AssessmentServiceTests
     {
+        private TestDbContextFactory _factory;
         private AppDbContext _dbContext;
         private AssessmentService _assessmentService;
 
         [SetUp]
         public void SetUp()
         {
-            DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()
-                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
-                .Options;
-
-            _dbContext = new AppDbContext(options);
-            _assessmentService = new AssessmentService(_dbContext);
+            _factory = TestDbContextFactory.ForInMemoryDatabase();
+            _dbContext = _factory.CreateDbContext();
+            _assessmentService = new AssessmentService(_factory);
         }
 
         [TearDown]
@@ -256,7 +255,8 @@ namespace At.luki0606.ClassPulse.Tests.Services
 
             await _assessmentService.UpdateAssessmentGradeAsync(assessment.Id, 1.5, "  Super  ", "  Keine  ");
 
-            Assessment? updated = await _dbContext.Assessments.FindAsync(assessment.Id);
+            await using AppDbContext freshContext = _factory.CreateDbContext();
+            Assessment? updated = await freshContext.Assessments.FindAsync(assessment.Id);
             Assert.That(updated, Is.Not.Null);
             Assert.That(updated.Grade, Is.EqualTo(1.5));
             Assert.That(updated.PositiveFeedback, Is.EqualTo("Super"));
@@ -280,7 +280,8 @@ namespace At.luki0606.ClassPulse.Tests.Services
 
             await _assessmentService.UpdateAssessmentGradeAsync(assessment.Id, 0.0, hasParticipated: false);
 
-            Assessment? updated = await _dbContext.Assessments.FindAsync(assessment.Id);
+            await using AppDbContext freshContext = _factory.CreateDbContext();
+            Assessment? updated = await freshContext.Assessments.FindAsync(assessment.Id);
             Assert.That(updated, Is.Not.Null);
             Assert.That(updated.HasParticipated, Is.False);
             Assert.That(updated.Grade, Is.EqualTo(0.0));

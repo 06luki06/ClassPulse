@@ -43,16 +43,13 @@ namespace At.luki0606.ClassPulse
             TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
             AppDomain.CurrentDomain.UnhandledException += OnAppDomainUnhandledException;
 
-            ServiceCollection serviceCollection = new();
-            ConfigureServices(serviceCollection);
-            Services = serviceCollection.BuildServiceProvider();
+            Services = AppServices.Build(Path.Combine(Utils.GetAppdataFolderPath(), "classpulse.db"));
 
             SettingsService settingsService = Services.GetRequiredService<SettingsService>();
             ApplySettings(settingsService.LoadSettings());
 
-            using (IServiceScope scope = Services.CreateScope())
+            using (AppDbContext dbContext = Services.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext())
             {
-                AppDbContext dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                 DatabaseSchemaUpdater.EnsureCreatedAndUpToDate(dbContext);
             }
 
@@ -84,22 +81,6 @@ namespace At.luki0606.ClassPulse
             System.Threading.Thread.CurrentThread.CurrentCulture = culture;
             System.Threading.Thread.CurrentThread.CurrentUICulture = culture;
             ClassPulse.Resources.Resources.Culture = culture;
-        }
-
-        private static void ConfigureServices(IServiceCollection services)
-        {
-            string dbPath = Path.Combine(Utils.GetAppdataFolderPath(), "classpulse.db");
-            services.AddDbContext<AppDbContext>(options => options.UseSqlite($"Data Source={dbPath}"));
-
-            services.AddScoped<IClassService, ClassService>();
-            services.AddScoped<IAssessmentService, AssessmentService>();
-            services.AddScoped<IDialogService, AvaloniaDialogService>();
-            services.AddSingleton<SettingsService>();
-            services.AddSingleton<INavigationService>(provider => new NavigationService(provider.GetRequiredService<MainWindowViewModel>));
-
-            services.AddTransient<HomeViewModel>();
-            services.AddTransient<SettingsViewModel>();
-            services.AddSingleton<MainWindowViewModel>();
         }
 
         private void OnUiThreadUnhandledException(object? sender, DispatcherUnhandledExceptionEventArgs e)
