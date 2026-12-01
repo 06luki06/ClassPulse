@@ -10,7 +10,6 @@ Each item links to the GitHub issue that describes what to do.
 
 | ID | Issue | Location | Problem | Effect |
 |---|---|---|---|---|
-| TD-04 | [#15](https://github.com/06luki06/ClassPulse/issues/15) | `AssessmentGradeEntryDto`, `Assessment.ValidateGrade` | The grade editor allows 0.5 while participation stays on, but the entity rejects this value. | Saving throws `ArgumentOutOfRangeException` and the change is lost. |
 | TD-05 | [#16](https://github.com/06luki06/ClassPulse/issues/16) | `ClassDetailViewModel.AddAssessmentAsync` | New assessments give every student a default grade of 1.0. | Averages look better until a teacher edits every result. |
 | TD-07 | [#18](https://github.com/06luki06/ClassPulse/issues/18) | `App.ShowErrorDialog` | The error dialog does not subscribe to `OnCloseRequested`. | Its buttons do not close it. Only the window's close button does. |
 | TD-08 | [#19](https://github.com/06luki06/ClassPulse/issues/19) | `HomeViewModel.DeleteClassAsync`, `ClassDetailViewModel.RemoveStudent` | Deleting has no confirmation, although it permanently removes grades and notes. | One click can lose data. Commit `5743d3e` names this behavior, so check with the user before changing it. |

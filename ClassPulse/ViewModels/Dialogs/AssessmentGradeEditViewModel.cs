@@ -86,6 +86,7 @@ namespace At.luki0606.ClassPulse.ViewModels.Dialogs
 
     /// <summary>
     /// An editable result. Participation and grade stay in sync: non-participation means grade 0.0, and participation means a grade of at least 1.0.
+    /// A grade between 0.0 and 1.0 becomes 1.0, so every entry can be saved.
     /// </summary>
     public partial class AssessmentGradeEntryDto : ViewModelBase
     {
@@ -161,6 +162,14 @@ namespace At.luki0606.ClassPulse.ViewModels.Dialogs
 
         partial void OnGradeChanged(double value)
         {
+            // A value between 0.0 and 1.0 is no valid grade. Snapping up to 1.0, instead of down to 0.0,
+            // keeps one key press from marking a student as absent. Setting Grade runs this method again for 1.0.
+            if (value is > 0.0 and < 1.0)
+            {
+                Grade = 1.0;
+                return;
+            }
+
             if (value <= 0.0 && HasParticipated)
             {
                 HasParticipated = false;

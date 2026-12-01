@@ -50,9 +50,10 @@ Until a teacher edits them, these grades **count in all averages as a 1**. See T
 | Participation turned off | Grade becomes 0.0 |
 | Participation turned on, grade below 1.0 | Grade becomes 1.0 |
 | Grade set to 0.0 or lower while participating | Participation turns off |
+| Grade set above 0.0 and below 1.0 | Grade becomes 1.0, and participation turns on if it was off |
 | Grade set to 1.0 or higher while not participating | Participation turns on |
 
-The input allows steps of 0.5 from 0.0 to 5.0. See TD-04 in [tech-debt.md](tech-debt.md) for the value 0.5.
+The input allows steps of 0.5 from 0.0 to 5.0, and other values can be typed. A value between 0.0 and 1.0, such as 0.5 from one press of the down arrow on 1.0, is not a valid grade, so it snaps up to 1.0. Snapping down to 0.0 would mark the student as absent with one key press. Non-participation is set only with the checkbox or by entering 0.0. This keeps every entry valid for `Assessment`, so saving does not fail.
 
 ## Calculations
 

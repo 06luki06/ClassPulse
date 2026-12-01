@@ -115,6 +115,51 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels.Dialogs
             Assert.That(dto.HasParticipated, Is.True);
         }
 
+        [TestCase(0.5)]
+        [TestCase(0.3)]
+        [TestCase(0.01)]
+        [TestCase(0.99)]
+        public void AssessmentGradeEntryDto_SettingGradeBetweenZeroAndOne_SnapsToOneAndKeepsParticipation(double grade)
+        {
+            AssessmentGradeEntryDto dto = new(Guid.NewGuid(), "Max", 1.0, null, null, hasParticipated: true);
+
+            dto.Grade = grade;
+
+            Assert.That(dto.Grade, Is.EqualTo(1.0));
+            Assert.That(dto.HasParticipated, Is.True);
+        }
+
+        [TestCase(0.5)]
+        [TestCase(0.3)]
+        public void AssessmentGradeEntryDto_SettingGradeBetweenZeroAndOneWhileNotParticipating_SnapsToOneAndParticipates(double grade)
+        {
+            AssessmentGradeEntryDto dto = new(Guid.NewGuid(), "Max", 0.0, null, null, hasParticipated: false);
+
+            dto.Grade = grade;
+
+            Assert.That(dto.Grade, Is.EqualTo(1.0));
+            Assert.That(dto.HasParticipated, Is.True);
+        }
+
+        [TestCase(0.5)]
+        [TestCase(0.3)]
+        public async Task SaveAsync_WithGradeBetweenZeroAndOne_SavesGradeOneWithoutException(double grade)
+        {
+            Guid schoolClassId = Guid.NewGuid();
+            _assessmentService.RegisterStudentToClass(_studentId, schoolClassId);
+            await _assessmentService.CreateClassAssessmentAsync(schoolClassId, _subjectId, "Math Test", DateTime.Now);
+            List<Assessment> assessments = await _assessmentService.GetAssessmentsByTitleAndSubjectAsync(schoolClassId, _subjectId, "Math Test");
+            AssessmentGradeEditViewModel vm = new("Math Test", assessments, _assessmentService);
+
+            vm.GradeEntries[0].Grade = grade;
+
+            Assert.That(async () => await vm.SaveCommand.ExecuteAsync(null), Throws.Nothing);
+            Assert.That(vm.IsConfirmed, Is.True);
+            List<Assessment> updatedAssessments = await _assessmentService.GetAssessmentsByTitleAndSubjectAsync(schoolClassId, _subjectId, "Math Test");
+            Assert.That(updatedAssessments[0].Grade, Is.EqualTo(1.0));
+            Assert.That(updatedAssessments[0].HasParticipated, Is.True);
+        }
+
         [Test]
         public void Cancel_ShouldNotConfirmAndTriggerClose()
         {
