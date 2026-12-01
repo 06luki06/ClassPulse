@@ -120,7 +120,7 @@ Loads run through `ViewModelBase.RunSequentiallyAsync`. A load that starts while
 | Dialog | View model | Opened by |
 |---|---|---|
 | `InputDialogWindow` | `InputDialogViewModel` | `IDialogService.ShowInputDialogAsync` |
-| `MessageDialogWindow` | `MessageDialogViewModel` | `IDialogService.ShowMessageAsync`, for example to report invalid input |
+| `MessageDialogWindow` | `MessageDialogViewModel` | `IDialogService.ShowMessageAsync`, for example to report invalid input, load errors and unhandled exceptions |
 | `AssessmentGradeEditWindow` | `AssessmentGradeEditViewModel` | `IDialogService.ShowAssessmentGradeEditorAsync` |
 
 All dialogs are opened by `AvaloniaDialogService`. View models never create windows. For the grade editor, the view model creates `AssessmentGradeEditViewModel` and passes it in, and the method returns whether the user saved.
@@ -138,7 +138,7 @@ A dialog's view model raises `OnCloseRequested`, and `AvaloniaDialogService` sub
 
 ## Error handling
 
-`App` handles three kinds of unhandled exceptions: UI thread, unobserved task and app domain. It shows the exception message in an `InputDialogWindow`. Handled UI thread exceptions do not end the app.
+`App` handles three kinds of unhandled exceptions: UI thread, unobserved task and app domain. It shows the exception message with `IDialogService.ShowMessageAsync`, so the dialog's button closes it like any other message. Before the service provider is built, or without a main window, nothing is shown. Handled UI thread exceptions do not end the app.
 
 `MainWindowViewModel` is the one place that handles errors of page loads. It shows them with `IDialogService.ShowMessageAsync` and the `Dialog_LoadFailed_*` texts, and the app keeps running with the page shown. A reload inside a command, for example after adding a student, is awaited by the command, so its error reaches the handler for UI thread exceptions.
 
