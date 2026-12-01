@@ -11,14 +11,13 @@ namespace At.luki0606.ClassPulse.Services
     public interface IAssessmentService
     {
         /// <summary>
-        /// Creates one result for every student currently in a class.
+        /// Creates one result for every student currently in a class. The results are not graded yet, so they do not count in averages.
         /// </summary>
         /// <param name="schoolClassId">The identifier of the class.</param>
         /// <param name="subjectId">The identifier of the subject.</param>
         /// <param name="title">The title. It must not be blank.</param>
         /// <param name="assessmentDate">The date of the assessment.</param>
         /// <param name="weight">The weight. It must be greater than zero.</param>
-        /// <param name="defaultGrade">The grade stored for every student until it is edited.</param>
         /// <returns>The created results.</returns>
         /// <exception cref="InvalidOperationException">The class has no students.</exception>
         Task<List<Assessment>> CreateClassAssessmentAsync(
@@ -26,11 +25,10 @@ namespace At.luki0606.ClassPulse.Services
             Guid subjectId,
             string title,
             DateTime assessmentDate,
-            double weight = 1.0,
-            double defaultGrade = 1.0);
+            double weight = 1.0);
 
         /// <summary>
-        /// Updates the grade, feedback and participation of a result.
+        /// Updates the grade, feedback and participation of a result, and marks it as graded.
         /// </summary>
         /// <param name="assessmentId">The identifier of the result.</param>
         /// <param name="grade">The grade from 1.0 to 5.0, or 0.0 for non-participation.</param>
@@ -47,6 +45,16 @@ namespace At.luki0606.ClassPulse.Services
             bool hasParticipated = true);
 
         /// <summary>
+        /// Updates only the feedback of a result. A result that is not graded yet stays not graded.
+        /// </summary>
+        /// <param name="assessmentId">The identifier of the result.</param>
+        /// <param name="positiveFeedback">The optional positive feedback.</param>
+        /// <param name="improvementNotes">The optional improvement notes.</param>
+        /// <returns>A task that completes when the change is saved.</returns>
+        /// <exception cref="InvalidOperationException">The result does not exist.</exception>
+        Task UpdateAssessmentFeedbackAsync(Guid assessmentId, string? positiveFeedback, string? improvementNotes);
+
+        /// <summary>
         /// Adds a note about a student in a subject.
         /// </summary>
         /// <param name="studentId">The identifier of the student.</param>
@@ -56,7 +64,7 @@ namespace At.luki0606.ClassPulse.Services
         Task<SubjectNote> AddSubjectNoteAsync(Guid studentId, Guid subjectId, string noteText);
 
         /// <summary>
-        /// Calculates the weighted average of the results the student participated in.
+        /// Calculates the weighted average of the results that count in statistics: graded, participated and above 0.0.
         /// </summary>
         /// <param name="assessments">The results to include.</param>
         /// <returns>The average rounded to two decimal places, or 0.0 if no result counts.</returns>

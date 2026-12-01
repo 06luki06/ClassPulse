@@ -36,6 +36,11 @@
                                                        Increment="0.5" 
                                                        Width="120"
                                                        IsEnabled="{Binding HasParticipated}"/>
+                                        <TextBlock Text="{x:Static res:Resources.Label_NotGraded}"
+                                                   IsVisible="{Binding !IsGraded}"
+                                                   FontStyle="Italic"
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                                   VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </StackPanel>
 

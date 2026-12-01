@@ -22,24 +22,29 @@ A class assessment exists only as a set of `Assessment` rows, one per student, w
 
 The scale runs from 1.0 (best) to 5.0 (worst). Higher values are worse.
 
-The value 0.0 means the student did not participate. See [ADR 0004](decisions/0004-grade-scale-and-participation.md).
+The value 0.0 means the student did not participate, or that the result is not graded yet. `Assessment.IsGraded` tells the two apart. See [ADR 0004](decisions/0004-grade-scale-and-participation.md) and [ADR 0006](decisions/0006-not-graded-yet-state.md).
 
-| Input | Stored grade | Stored `HasParticipated` | Counted in statistics |
-|---|---|---|---|
-| Grade 1.0 to 5.0, participated | As entered | `true` | Yes |
-| Grade 0.0, any participation value | 0.0 | `false` | No |
-| Grade 1.0 to 5.0, not participated | As entered | `false` | No |
-| Any other grade | Rejected with `ArgumentOutOfRangeException` | | |
+| Input | Stored grade | Stored `HasParticipated` | Stored `IsGraded` | Counted in statistics |
+|---|---|---|---|---|
+| New class assessment (`CreateUngraded`) | 0.0 | `true` | `false` | No |
+| Grade 1.0 to 5.0, participated | As entered | `true` | `true` | Yes |
+| Grade 0.0, any participation value | 0.0 | `false` | `true` | No |
+| Grade 1.0 to 5.0, not participated | As entered | `false` | `true` | No |
+| Any other grade | Rejected with `ArgumentOutOfRangeException` | | | |
+
+The constructor and `Update` always create or leave a graded result. `UpdateFeedback` changes only the feedback and keeps a result ungraded.
 
 ### Defaults for a new assessment
 
 `ClassDetailViewModel` creates assessments with:
 
-- grade 1.0 for every student
+- no grade: every student gets a result that is not graded yet
 - the current date and time
 - a weight entered as a decimal number in the current culture, such as `0,5` in German or `0.5` in English. Thousands separators are not allowed, so `0.5` in German is rejected and not read as 5. The user sees a message if the weight is invalid, and nothing is created.
 
-Until a teacher edits them, these grades **count in all averages as a 1**. See TD-05 in [tech-debt.md](tech-debt.md).
+These results **do not count in any average** until a teacher enters a grade or marks non-participation. The class grid shows per subject how many results are not graded yet, for example "1 not graded", and the student page and the grade editor show "Not graded yet".
+
+Results created by versions before this rule started with the grade 1.0 and count as graded. An untouched 1.0 from such a version cannot be told apart from a real 1.0, so it is not corrected automatically.
 
 ### Grade editor
 
@@ -52,12 +57,14 @@ Until a teacher edits them, these grades **count in all averages as a 1**. See T
 | Grade set to 0.0 or lower while participating | Participation turns off |
 | Grade set above 0.0 and below 1.0 | Grade becomes 1.0, and participation turns on if it was off |
 | Grade set to 1.0 or higher while not participating | Participation turns on |
+| Grade or participation changed on an ungraded entry | The entry becomes graded |
+| Only feedback changed on an ungraded entry | The entry stays ungraded, and saving stores only the feedback |
 
 The input allows steps of 0.5 from 0.0 to 5.0, and other values can be typed. A value between 0.0 and 1.0, such as 0.5 from one press of the down arrow on 1.0, is not a valid grade, so it snaps up to 1.0. Snapping down to 0.0 would mark the student as absent with one key press. Non-participation is set only with the checkbox or by entering 0.0. This keeps every entry valid for `Assessment`, so saving does not fail.
 
 ## Calculations
 
-`AssessmentService` holds both calculations. Only results with `HasParticipated == true` and `Grade > 0.0` count.
+`AssessmentService` holds both calculations. Only results with `Assessment.CountsInStatistics` count: `IsGraded`, `HasParticipated` and `Grade > 0.0`.
 
 ### Average
 

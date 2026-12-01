@@ -161,6 +161,65 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels.Dialogs
         }
 
         [Test]
+        public async Task SaveAsync_WithUntouchedUngradedEntry_KeepsItUngradedAndSavesFeedback()
+        {
+            Guid schoolClassId = Guid.NewGuid();
+            _assessmentService.RegisterStudentToClass(_studentId, schoolClassId);
+            await _assessmentService.CreateClassAssessmentAsync(schoolClassId, _subjectId, "Math Test", DateTime.Now);
+            List<Assessment> assessments = await _assessmentService.GetAssessmentsByTitleAndSubjectAsync(schoolClassId, _subjectId, "Math Test");
+            AssessmentGradeEditViewModel vm = new("Math Test", assessments, _assessmentService);
+            Assert.That(vm.GradeEntries[0].IsGraded, Is.False);
+
+            vm.GradeEntries[0].PositiveFeedback = "Gut gemacht";
+            await vm.SaveCommand.ExecuteAsync(null);
+
+            Assessment saved = (await _assessmentService.GetAssessmentsByTitleAndSubjectAsync(schoolClassId, _subjectId, "Math Test"))[0];
+            Assert.That(saved.IsGraded, Is.False);
+            Assert.That(saved.CountsInStatistics, Is.False);
+            Assert.That(saved.PositiveFeedback, Is.EqualTo("Gut gemacht"));
+        }
+
+        [Test]
+        public async Task SaveAsync_AfterGradingUngradedEntry_SavesGradedResult()
+        {
+            Guid schoolClassId = Guid.NewGuid();
+            _assessmentService.RegisterStudentToClass(_studentId, schoolClassId);
+            await _assessmentService.CreateClassAssessmentAsync(schoolClassId, _subjectId, "Math Test", DateTime.Now);
+            List<Assessment> assessments = await _assessmentService.GetAssessmentsByTitleAndSubjectAsync(schoolClassId, _subjectId, "Math Test");
+            AssessmentGradeEditViewModel vm = new("Math Test", assessments, _assessmentService);
+
+            vm.GradeEntries[0].Grade = 3.0;
+            await vm.SaveCommand.ExecuteAsync(null);
+
+            Assessment saved = (await _assessmentService.GetAssessmentsByTitleAndSubjectAsync(schoolClassId, _subjectId, "Math Test"))[0];
+            Assert.That(saved.IsGraded, Is.True);
+            Assert.That(saved.Grade, Is.EqualTo(3.0));
+            Assert.That(saved.CountsInStatistics, Is.True);
+        }
+
+        [Test]
+        public void AssessmentGradeEntryDto_UncheckingParticipationOfUngradedEntry_MarksItGradedAsAbsent()
+        {
+            AssessmentGradeEntryDto dto = new(Guid.NewGuid(), "Max", 0.0, null, null, hasParticipated: true, isGraded: false);
+
+            dto.HasParticipated = false;
+
+            Assert.That(dto.IsGraded, Is.True);
+            Assert.That(dto.Grade, Is.EqualTo(0.0));
+        }
+
+        [Test]
+        public void AssessmentGradeEntryDto_ChangingOnlyFeedback_KeepsEntryUngraded()
+        {
+            AssessmentGradeEntryDto dto = new(Guid.NewGuid(), "Max", 0.0, null, null, hasParticipated: true, isGraded: false);
+
+            dto.PositiveFeedback = "Gut";
+            dto.ImprovementNotes = "Mehr üben";
+
+            Assert.That(dto.IsGraded, Is.False);
+        }
+
+        [Test]
         public void Cancel_ShouldNotConfirmAndTriggerClose()
         {
             List<Assessment> assessments = [_testAssessment];

@@ -82,6 +82,93 @@ namespace At.luki0606.ClassPulse.Tests.Services
         }
 
         [Test]
+        public void CalculateSubjectAverage_ExcludesUngradedAssessments()
+        {
+            Guid studentId = Guid.NewGuid();
+            Guid subjectId = Guid.NewGuid();
+
+            List<Assessment> assessments =
+            [
+                new("Test 1", DateTime.Now, 3.0, studentId, subjectId),
+                Assessment.CreateUngraded("Test 2", DateTime.Now, studentId, subjectId)
+            ];
+
+            double result = _assessmentService.CalculateSubjectAverage(assessments);
+
+            Assert.That(result, Is.EqualTo(3.0));
+        }
+
+        [Test]
+        public void HasPerformanceDrop_ExcludesUngradedAssessments()
+        {
+            Guid studentId = Guid.NewGuid();
+            Guid subjectId = Guid.NewGuid();
+
+            List<Assessment> assessments =
+            [
+                new("T1", new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Local), 1.0, studentId, subjectId),
+                new("T2", new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Local), 5.0, studentId, subjectId),
+                Assessment.CreateUngraded("T3", new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Local), studentId, subjectId)
+            ];
+
+            bool result = _assessmentService.HasPerformanceDrop(assessments);
+
+            Assert.That(result, Is.False);
+        }
+
+        [Test]
+        public async Task CreateClassAssessmentAsync_DoesNotChangeStudentAverage_UntilGraded()
+        {
+            SchoolClass schoolClass = new("4AHIF", "2025/2026");
+            Subject subject = new("Informatik", "INF");
+            Student student = new("Max", "Mustermann", schoolClass.Id);
+            Assessment existing = new("Test 1", DateTime.Now, 2.0, student.Id, subject.Id);
+            _dbContext.SchoolClasses.Add(schoolClass);
+            _dbContext.Subjects.Add(subject);
+            _dbContext.Students.Add(student);
+            _dbContext.Assessments.Add(existing);
+            await _dbContext.SaveChangesAsync();
+
+            List<Assessment> created = await _assessmentService.CreateClassAssessmentAsync(schoolClass.Id, subject.Id, "Test 2", DateTime.Now);
+
+            Assert.That(_assessmentService.CalculateSubjectAverage(await LoadAssessmentsAsync(student.Id)), Is.EqualTo(2.0));
+
+            await _assessmentService.UpdateAssessmentGradeAsync(created[0].Id, 4.0);
+
+            Assert.That(_assessmentService.CalculateSubjectAverage(await LoadAssessmentsAsync(student.Id)), Is.EqualTo(3.0));
+        }
+
+        [Test]
+        public async Task UpdateAssessmentFeedbackAsync_OnUngradedResult_SavesFeedbackAndKeepsItUngraded()
+        {
+            SchoolClass schoolClass = new("4AHIF", "2025/2026");
+            Subject subject = new("Informatik", "INF");
+            Student student = new("Max", "Mustermann", schoolClass.Id);
+            Assessment assessment = Assessment.CreateUngraded("Test", DateTime.Now, student.Id, subject.Id);
+            _dbContext.SchoolClasses.Add(schoolClass);
+            _dbContext.Subjects.Add(subject);
+            _dbContext.Students.Add(student);
+            _dbContext.Assessments.Add(assessment);
+            await _dbContext.SaveChangesAsync();
+
+            await _assessmentService.UpdateAssessmentFeedbackAsync(assessment.Id, "  Gut  ", "Mehr üben");
+
+            await using AppDbContext freshContext = _factory.CreateDbContext();
+            Assessment? updated = await freshContext.Assessments.FindAsync(assessment.Id);
+            Assert.That(updated, Is.Not.Null);
+            Assert.That(updated!.PositiveFeedback, Is.EqualTo("Gut"));
+            Assert.That(updated.ImprovementNotes, Is.EqualTo("Mehr üben"));
+            Assert.That(updated.IsGraded, Is.False);
+        }
+
+        [Test]
+        public void UpdateAssessmentFeedbackAsync_WithInvalidId_ThrowsInvalidOperationException()
+        {
+            Assert.That(async () => await _assessmentService.UpdateAssessmentFeedbackAsync(Guid.NewGuid(), null, null),
+                Throws.InvalidOperationException);
+        }
+
+        [Test]
         public void CalculateSubjectAverage_ExcludesNonParticipatingAssessments()
         {
             Guid studentId = Guid.NewGuid();
@@ -149,7 +236,7 @@ namespace At.luki0606.ClassPulse.Tests.Services
             await _dbContext.SaveChangesAsync();
 
             DateTime date = new(2026, 6, 1, 0, 0, 0, DateTimeKind.Local);
-            List<Assessment> result = await _assessmentService.CreateClassAssessmentAsync(schoolClass.Id, subject.Id, "Schularbeit", date, weight: 2.0, defaultGrade: 2.5);
+            List<Assessment> result = await _assessmentService.CreateClassAssessmentAsync(schoolClass.Id, subject.Id, "Schularbeit", date, weight: 2.0);
 
             Assert.That(result, Is.Not.Null);
             Assert.That(result.Count, Is.EqualTo(2));
@@ -158,7 +245,9 @@ namespace At.luki0606.ClassPulse.Tests.Services
             foreach (Assessment assessment in result)
             {
                 Assert.That(assessment.Title, Is.EqualTo("Schularbeit"));
-                Assert.That(assessment.Grade, Is.EqualTo(2.5));
+                Assert.That(assessment.Grade, Is.EqualTo(0.0));
+                Assert.That(assessment.IsGraded, Is.False);
+                Assert.That(assessment.CountsInStatistics, Is.False);
                 Assert.That(assessment.Weight, Is.EqualTo(2.0));
                 Assert.That(assessment.SubjectId, Is.EqualTo(subject.Id));
                 Assert.That(assessment.HasParticipated, Is.True);
@@ -309,6 +398,12 @@ namespace At.luki0606.ClassPulse.Tests.Services
             InvalidOperationException? ex = await Assert.ThrowsAsync<InvalidOperationException>((Func<Task>)action);
 
             Assert.That(ex?.Message, Is.EqualTo("Assessment not found."));
+        }
+
+        private async Task<List<Assessment>> LoadAssessmentsAsync(Guid studentId)
+        {
+            await using AppDbContext freshContext = _factory.CreateDbContext();
+            return await freshContext.Assessments.Where(a => a.StudentId == studentId).ToListAsync();
         }
     }
 }

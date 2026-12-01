@@ -109,6 +109,21 @@ namespace At.luki0606.ClassPulse.Tests.Data
         }
 
         [Test]
+        public void EnsureCreatedAndUpToDate_OnOldFormatFile_AddsIsGradedColumnWithDefaultTrue()
+        {
+            UpdateOldDatabase();
+
+            using AppDbContext context = CreateContext("old.db");
+            List<Assessment> assessments = [.. context.Assessments];
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(GetColumns("old.db", "Assessments"), Does.Contain("IsGraded|INTEGER|1|1"));
+                Assert.That(assessments.Select(a => a.IsGraded), Is.All.True);
+            });
+        }
+
+        [Test]
         public void EnsureCreatedAndUpToDate_OnOldFormatFile_KeepsExistingValues()
         {
             UpdateOldDatabase();

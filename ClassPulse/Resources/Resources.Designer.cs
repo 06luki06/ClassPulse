@@ -349,6 +349,24 @@ namespace At.luki0606.ClassPulse.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Not graded yet.
+        /// </summary>
+        public static string Label_NotGraded {
+            get {
+                return ResourceManager.GetString("Label_NotGraded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} not graded.
+        /// </summary>
+        public static string Label_UngradedCount {
+            get {
+                return ResourceManager.GetString("Label_UngradedCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to e.g..
         /// </summary>
         public static string Label_for_example_abbr {

@@ -130,10 +130,16 @@
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <TextBlock Text="{Binding ShortName}" FontWeight="SemiBold" FontSize="13"/>
                                                     <TextBlock Text=":" />
-                                                    <TextBlock Text="{Binding Grade}" 
-                                                               FontWeight="Bold" 
+                                                    <TextBlock Text="{Binding Grade}"
+                                                               FontWeight="Bold"
                                                                Foreground="{DynamicResource PrimaryBrush}"
                                                                FontSize="13"/>
+                                                    <TextBlock Text="{Binding UngradedText}"
+                                                               IsVisible="{Binding HasUngraded}"
+                                                               FontStyle="Italic"
+                                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                                               FontSize="12"
+                                                               VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>

@@ -38,7 +38,7 @@ namespace At.luki0606.ClassPulse.Services
         public double CalculateSubjectAverage(IEnumerable<Assessment> assessments)
         {
             List<Assessment> list = assessments
-                .Where(a => a.HasParticipated && a.Grade > 0.0)
+                .Where(a => a.CountsInStatistics)
                 .ToList();
 
             if (list.Count == 0)
@@ -57,7 +57,7 @@ namespace At.luki0606.ClassPulse.Services
         }
 
         /// <inheritdoc/>
-        public async Task<List<Assessment>> CreateClassAssessmentAsync(Guid schoolClassId, Guid subjectId, string title, DateTime assessmentDate, double weight = 1, double defaultGrade = 1)
+        public async Task<List<Assessment>> CreateClassAssessmentAsync(Guid schoolClassId, Guid subjectId, string title, DateTime assessmentDate, double weight = 1)
         {
             await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
             List<Guid> studentIds = await dbContext.Students
@@ -71,10 +71,9 @@ namespace At.luki0606.ClassPulse.Services
             }
 
             List<Assessment> newAssessments = [.. studentIds
-                .Select(studentId => new Assessment(
+                .Select(studentId => Assessment.CreateUngraded(
                     title: title,
                     date: assessmentDate,
-                    grade: defaultGrade,
                     studentId: studentId,
                     subjectId: subjectId,
                     weight: weight
@@ -90,7 +89,7 @@ namespace At.luki0606.ClassPulse.Services
         public bool HasPerformanceDrop(IEnumerable<Assessment> assessments)
         {
             List<Assessment> sorted = [.. assessments
-                .Where(a => a.HasParticipated && a.Grade > 0.0)
+                .Where(a => a.CountsInStatistics)
                 .OrderByDescending(a => a.Date)];
 
             if (sorted.Count < 3)
@@ -120,6 +119,17 @@ namespace At.luki0606.ClassPulse.Services
                 improvementNotes: improvementNotes,
                 hasParticipated: hasParticipated
             );
+            await dbContext.SaveChangesAsync();
+        }
+
+        /// <inheritdoc/>
+        public async Task UpdateAssessmentFeedbackAsync(Guid assessmentId, string? positiveFeedback, string? improvementNotes)
+        {
+            await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
+            Assessment assessment = await dbContext.Assessments.FindAsync(assessmentId)
+                ?? throw new InvalidOperationException("Assessment not found.");
+
+            assessment.UpdateFeedback(positiveFeedback, improvementNotes);
             await dbContext.SaveChangesAsync();
         }
 

@@ -78,8 +78,13 @@
                                                                FontWeight="Bold" 
                                                                Foreground="{DynamicResource PrimaryBrush}" 
                                                                VerticalAlignment="Center" 
-                                                               Margin="0,0,8,0"
-                                                               IsVisible="{Binding HasParticipated}">
+                                                               Margin="0,0,8,0">
+                                                        <TextBlock.IsVisible>
+                                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                                <Binding Path="HasParticipated"/>
+                                                                <Binding Path="IsGraded"/>
+                                                            </MultiBinding>
+                                                        </TextBlock.IsVisible>
                                                         <Run Text="{x:Static res:Resources.Label_Grade}" />
                                                         <Run Text=": " />
                                                         <Run Text="{Binding Grade, StringFormat='{}{0:0.0}'}" />
@@ -91,6 +96,13 @@
                                                                Margin="0,0,8,0"
                                                                Text="{x:Static res:Resources.Label_NotAttended}"
                                                                IsVisible="{Binding !HasParticipated}"/>
+                                                    <TextBlock Grid.Column="2"
+                                                               FontStyle="Italic"
+                                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                                               VerticalAlignment="Center"
+                                                               Margin="0,0,8,0"
+                                                               Text="{x:Static res:Resources.Label_NotGraded}"
+                                                               IsVisible="{Binding !IsGraded}"/>
                                                     <!-- Edit-Button for the Grade & Feedback -->
                                                     <Button Grid.Column="3"
                                                             Command="{Binding $parent[UserControl].((vm:StudentDetailViewModel)DataContext).EditAssessmentGradeCommand}"

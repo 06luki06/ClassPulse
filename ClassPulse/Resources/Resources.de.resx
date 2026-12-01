@@ -291,4 +291,10 @@
   <data name="Dialog_RemovePupil_Message" xml:space="preserve">
     <value>{0} entfernen? Der Schüler wird mit allen Noten und Notizen gelöscht. Das kann nicht rückgängig gemacht werden.</value>
   </data>
+  <data name="Label_NotGraded" xml:space="preserve">
+    <value>Noch nicht benotet</value>
+  </data>
+  <data name="Label_UngradedCount" xml:space="preserve">
+    <value>{0} unbenotet</value>
+  </data>
 </root>
