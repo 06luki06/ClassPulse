@@ -276,4 +276,19 @@
   <data name="Label_Ok" xml:space="preserve">
     <value>OK</value>
   </data>
+  <data name="Label_Delete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="Dialog_DeleteClass_Title" xml:space="preserve">
+    <value>Klasse löschen</value>
+  </data>
+  <data name="Dialog_DeleteClass_Message" xml:space="preserve">
+    <value>Die Klasse {0} löschen? Alle Schüler der Klasse werden mit ihren Noten und Notizen mitgelöscht. Das kann nicht rückgängig gemacht werden.</value>
+  </data>
+  <data name="Dialog_RemovePupil_Title" xml:space="preserve">
+    <value>Schüler entfernen</value>
+  </data>
+  <data name="Dialog_RemovePupil_Message" xml:space="preserve">
+    <value>{0} entfernen? Der Schüler wird mit allen Noten und Notizen gelöscht. Das kann nicht rückgängig gemacht werden.</value>
+  </data>
 </root>

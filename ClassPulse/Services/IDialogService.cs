@@ -26,6 +26,15 @@ namespace At.luki0606.ClassPulse.Services
         Task ShowMessageAsync(string title, string message);
 
         /// <summary>
+        /// Asks the user to confirm an action, for example a delete, and waits until the dialog closes.
+        /// </summary>
+        /// <param name="title">The window title.</param>
+        /// <param name="message">The question, which should name what the action affects.</param>
+        /// <param name="confirmLabel">The label of the button that confirms, such as the delete label.</param>
+        /// <returns><see langword="true"/> if the user confirmed; otherwise, including when no main window is available, <see langword="false"/>.</returns>
+        Task<bool> ShowConfirmationAsync(string title, string message, string confirmLabel);
+
+        /// <summary>
         /// Shows the modal grade editor and waits until it closes. Does nothing if no main window is available.
         /// </summary>
         /// <param name="viewModel">The editor's view model, which saves the entered values.</param>

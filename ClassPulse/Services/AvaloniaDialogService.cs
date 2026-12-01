@@ -12,9 +12,20 @@ namespace At.luki0606.ClassPulse.Services
     public class AvaloniaDialogService : IDialogService
     {
         /// <inheritdoc/>
-        public async Task<InputDialogResult?> ShowInputDialogAsync(string title, string message, params InputField[] fields)
+        public Task<InputDialogResult?> ShowInputDialogAsync(string title, string message, params InputField[] fields)
         {
-            InputDialogViewModel dialogVm = new(title, message, fields);
+            return ShowInputDialogAsync(new InputDialogViewModel(title, message, fields));
+        }
+
+        /// <inheritdoc/>
+        public async Task<bool> ShowConfirmationAsync(string title, string message, string confirmLabel)
+        {
+            InputDialogResult? result = await ShowInputDialogAsync(new InputDialogViewModel(title, message, [], confirmLabel));
+            return result is { IsConfirmed: true };
+        }
+
+        private static async Task<InputDialogResult?> ShowInputDialogAsync(InputDialogViewModel dialogVm)
+        {
             InputDialogWindow dialog = new() { DataContext = dialogVm };
 
             if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow != null)

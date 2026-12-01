@@ -79,6 +79,24 @@ namespace At.luki0606.ClassPulse.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Delete the class {0}? All its pupils are deleted too, with their grades and notes. This cannot be undone..
+        /// </summary>
+        public static string Dialog_DeleteClass_Message {
+            get {
+                return ResourceManager.GetString("Dialog_DeleteClass_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete class.
+        /// </summary>
+        public static string Dialog_DeleteClass_Title {
+            get {
+                return ResourceManager.GetString("Dialog_DeleteClass_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Invalid input.
         /// </summary>
         public static string Dialog_InvalidInput_Title {
@@ -187,6 +205,24 @@ namespace At.luki0606.ClassPulse.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Remove {0}? The pupil is deleted with all grades and notes. This cannot be undone..
+        /// </summary>
+        public static string Dialog_RemovePupil_Message {
+            get {
+                return ResourceManager.GetString("Dialog_RemovePupil_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove pupil.
+        /// </summary>
+        public static string Dialog_RemovePupil_Title {
+            get {
+                return ResourceManager.GetString("Dialog_RemovePupil_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Select a subject:.
         /// </summary>
         public static string Dialog_SelectSubject_Message {
@@ -282,6 +318,15 @@ namespace At.luki0606.ClassPulse.Resources {
         public static string Label_Dark {
             get {
                 return ResourceManager.GetString("Label_Dark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete.
+        /// </summary>
+        public static string Label_Delete {
+            get {
+                return ResourceManager.GetString("Label_Delete", resourceCulture);
             }
         }
         

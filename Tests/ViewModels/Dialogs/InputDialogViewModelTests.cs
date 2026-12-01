@@ -14,6 +14,20 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels.Dialogs
         }
 
         [Test]
+        public void ConfirmLabel_WithoutLabel_IsSaveLabel()
+        {
+            Assert.That(_vm.ConfirmLabel, Is.EqualTo(Resources.Resources.Label_Save));
+        }
+
+        [Test]
+        public void ConfirmLabel_WithLabel_IsThatLabel()
+        {
+            InputDialogViewModel vm = new("Title", "Message", [], Resources.Resources.Label_Delete);
+
+            Assert.That(vm.ConfirmLabel, Is.EqualTo(Resources.Resources.Label_Delete));
+        }
+
+        [Test]
         public void Cancel_ReturnsFalse()
         {
             _vm.CancelCommand.Execute(null);
