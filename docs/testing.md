@@ -15,7 +15,8 @@ dotnet test ClassPulse.slnx -c Release
 | `Tests/Data/Entities/` | Validation and behavior of entities | None |
 | `Tests/Data/DatabaseSchemaUpdaterTests.cs` | Schema updates and database defaults | In-memory SQLite |
 | `Tests/Data/DatabaseSchemaUpdaterOldFormatTests.cs` | A database in the format of the oldest installed copies still opens and updates. Its schema and values are copied from a database created with EF Core 8, so do not regenerate them | SQLite in a temporary file |
-| `Tests/Services/` | Services | EF Core InMemory, temporary files for settings |
+| `Tests/Services/` | Services. `ServiceContextLifetimeTests` checks the short-lived contexts: overlapping calls, fresh reads, detached entities and cascading deletes | EF Core InMemory, SQLite in a temporary file, temporary files for settings |
+| `Tests/AppServicesTests.cs` | The service provider builds with scope validation, and services get a new context for each operation | None. The database file is never opened |
 | `Tests/ViewModels/` | View model logic | Stubs from `Tests/Stubs/` |
 | `Tests/ResourcesTests.cs` | Matching keys and non-blank values in both languages | Compiled resources |
 | `Tests/ReleaseScriptsTests.cs` | `build.ps1` and `ClassPulseSetup.iss` take the version only from `ClassPulse.csproj`, add the short commit hash to it, and the installer packages the output folder of its target framework. Reads the script text and runs neither script | Files in the repository root |
@@ -44,7 +45,9 @@ EF Core InMemory does not behave like SQLite. It ignores relational constraints 
 
 ## Stubs
 
-`Tests/Stubs/` has `ClassServiceStub`, `AssessmentServiceStub`, `DialogServiceStub` and `NavigationServiceStub`. When an interface changes, update its stub too.
+`Tests/Stubs/` has `ClassServiceStub`, `AssessmentServiceStub`, `DialogServiceStub`, `NavigationServiceStub` and `TestDbContextFactory`. When an interface changes, update its stub too.
+
+- `TestDbContextFactory` creates a new `AppDbContext` on each call, as the app's factory does. Pass it to `ClassService` and `AssessmentService`. After a service call, check the database with a new context from the same factory.
 
 - `NavigationServiceStub` records each navigation. Assert on it to test that a command changes the page.
 - `DialogServiceStub` returns the configured results and records the messages and grade editors it was asked to show.

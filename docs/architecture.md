@@ -19,7 +19,8 @@ ClassPulse is a single-process MVVM desktop app. It has no server, and all data 
 | Path | Responsibility |
 |---|---|
 | `ClassPulse/Program.cs` | Process entry point and Avalonia configuration |
-| `ClassPulse/App.axaml(.cs)` | Startup, dependency injection, global exception handlers, styles |
+| `ClassPulse/App.axaml(.cs)` | Startup, global exception handlers, styles |
+| `ClassPulse/AppServices.cs` | Dependency injection registrations and scope validation |
 | `ClassPulse/ViewLocator.cs` | Maps view models to views by naming convention |
 | `ClassPulse/Utils.cs` | Locates the application data folder |
 | `ClassPulse/Data/` | `AppDbContext`, `AppSettings`, `DatabaseSchemaUpdater` |
@@ -54,27 +55,29 @@ SQLite: %LOCALAPPDATA%\ClassPulse\classpulse.db
 `App.OnFrameworkInitializationCompleted` performs these steps in order:
 
 1. Registers the handlers for unhandled exceptions.
-2. Builds the service provider.
+2. Builds the service provider with `AppServices.Build`.
 3. Loads the settings and applies the theme and culture.
-4. Calls `DatabaseSchemaUpdater.EnsureCreatedAndUpToDate` in a short-lived scope.
+4. Calls `DatabaseSchemaUpdater.EnsureCreatedAndUpToDate` with a context from the factory, and disposes it afterward.
 5. Resolves `MainWindowViewModel` and opens `MainWindow`.
 
 ## Dependency injection
 
-Registrations are in `App.ConfigureServices`.
+Registrations are in `AppServices.Build`.
 
 | Service | Registered lifetime |
 |---|---|
-| `AppDbContext` | Scoped |
-| `IClassService` / `ClassService` | Scoped |
-| `IAssessmentService` / `AssessmentService` | Scoped |
-| `IDialogService` / `AvaloniaDialogService` | Scoped |
+| `IDbContextFactory<AppDbContext>` | Singleton |
+| `IClassService` / `ClassService` | Singleton |
+| `IAssessmentService` / `AssessmentService` | Singleton |
+| `IDialogService` / `AvaloniaDialogService` | Singleton |
 | `SettingsService` | Singleton |
 | `INavigationService` / `NavigationService` | Singleton |
 | `HomeViewModel`, `SettingsViewModel` | Transient |
 | `MainWindowViewModel` | Singleton |
 
-**The registered lifetimes do not match the effective ones.** All view models are resolved from the root provider, so the scoped services and `AppDbContext` act as one instance for the whole app lifetime. Only the startup schema update uses its own scope. See TD-01 in [tech-debt.md](tech-debt.md).
+All view models are resolved from the root provider, so nothing is registered as scoped. Services hold no state: each operation creates its own `AppDbContext` from the factory and disposes it when it finishes. See [Concurrency and tracking](data.md#concurrency-and-tracking).
+
+The provider is built with `ValidateScopes` and `ValidateOnBuild`. A registration that makes a singleton depend on a scoped service fails when the app starts, and `AppServicesTests` checks this. Do not register `AppDbContext` or a service that holds one as scoped and resolve it from a view model.
 
 `ClassDetailViewModel` and `StudentDetailViewModel` are not registered. They need runtime arguments, so the calling view model creates them and passes its services on.
 

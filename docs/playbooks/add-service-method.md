@@ -2,6 +2,7 @@
 
 1. Add the method to the interface (`IClassService` or `IAssessmentService`), with the full XML contract.
 2. Implement it in the service, with `/// <inheritdoc/>`.
+   - Create the context in the method with `await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();`. Never keep a context in a field. See [data.md](../data.md#concurrency-and-tracking).
    - Put domain rules in the entity, not in the service.
    - Sort lists explicitly, as the existing queries do.
    - Remember that `Student`, `Assessment` and `SubjectNote` load their navigations automatically. See [data.md](../data.md#automatic-loading).

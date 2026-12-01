@@ -7,8 +7,8 @@ Example page name: `Report`.
    - The names must match the view model, because `ViewLocator` replaces `ViewModel` with `View`.
    - Set `x:DataType` to the view model.
    - Code-behind contains only `InitializeComponent()`, plus `[ExcludeFromCodeCoverage]` like the other views.
-3. Add a `NavigateToReport` method to `MainWindowViewModel`.
-4. Register the view model in `App.ConfigureServices` if it has no runtime arguments. Otherwise, have the calling view model create it.
+3. Add a `NavigateToReport` method to `MainWindowViewModel`, `INavigationService`, `NavigationService` and `NavigationServiceStub`. View models navigate only through `INavigationService`.
+4. Register the view model in `AppServices.Build` if it has no runtime arguments. Otherwise, have the calling view model create it and pass its services on.
 5. Add all text in both languages. See [Add UI text](add-ui-text.md).
 6. Use brushes from `Styles/AppTheme.axaml`.
 7. Add XML documentation to all public members.

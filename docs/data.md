@@ -82,4 +82,12 @@ Existing rows receive this value.
 
 ## Concurrency and tracking
 
-All services share one `AppDbContext` for the app's lifetime (TD-01). Loaded entities stay tracked, so queries can return already tracked instances, and overlapping operations on the context are not safe.
+Each service operation creates its own `AppDbContext` from `IDbContextFactory<AppDbContext>` and disposes it before it returns.
+
+- **Returned entities are detached.** Changing one does not change the database. To save a change, call a service method, which loads the entity again by its ID.
+- **Every read returns current data**, including changes from other operations.
+- **Overlapping operations are safe**, because they do not share a context. SQLite still serializes writes.
+- **Navigations are loaded only at query time.** `AutoInclude` navigations and explicit `Include` calls are available after the context is disposed. Any other navigation stays `null` or empty, because lazy loading is not enabled. Within one query, EF Core also sets inverse navigations, such as `Assessment.Student` for a loaded student's results.
+- **Deletes load what they cascade to.** `DeleteClassAsync` includes the students, so EF Core deletes them with their results and notes. The database's `ON DELETE CASCADE` also covers these relationships, including in databases created by older versions.
+
+In tests, `TestDbContextFactory` in `Tests/Stubs/` creates contexts in the same way. Check results with a new context, because a context that arranged the data still holds the old values.
