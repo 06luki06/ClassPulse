@@ -180,9 +180,9 @@ namespace At.luki0606.ClassPulse.Tests.Services
                 await _assessmentService.CreateClassAssessmentAsync(schoolClass.Id, subject.Id, "Test", DateTime.Now);
             }
 
-            InvalidOperationException ex = Assert.ThrowsAsync<InvalidOperationException>((Func<Task>)action);
+            InvalidOperationException? ex = await Assert.ThrowsAsync<InvalidOperationException>((Func<Task>)action);
 
-            Assert.That(ex.Message, Is.EqualTo("No students found in the specified class."));
+            Assert.That(ex?.Message, Is.EqualTo("No students found in the specified class."));
         }
 
         [TestCase(2, false)] // less than 3 assessments, cannot evaluate
@@ -305,9 +305,9 @@ namespace At.luki0606.ClassPulse.Tests.Services
                 await _assessmentService.UpdateAssessmentGradeAsync(Guid.NewGuid(), 2.0);
             }
 
-            InvalidOperationException? ex = Assert.ThrowsAsync<InvalidOperationException>((Func<Task>)action);
+            InvalidOperationException? ex = await Assert.ThrowsAsync<InvalidOperationException>((Func<Task>)action);
 
-            Assert.That(ex.Message, Is.EqualTo("Assessment not found."));
+            Assert.That(ex?.Message, Is.EqualTo("Assessment not found."));
         }
     }
 }

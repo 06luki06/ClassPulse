@@ -12,6 +12,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         private AssessmentServiceStub _assessmentService;
         private ClassDetailViewModel _dummyParentVm;
         private DialogServiceStub _dialogServiceStub;
+        private NavigationServiceStub _navigationServiceStub;
         private SchoolClass _testClass;
         private Student _testStudent;
         private Subject _testSubject;
@@ -24,7 +25,8 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
 
             _testClass = await _classService.CreateClassAsync("1A", "2025/2026");
             _dialogServiceStub = new DialogServiceStub();
-            _dummyParentVm = new ClassDetailViewModel(_testClass, _classService, _dialogServiceStub, _assessmentService);
+            _navigationServiceStub = new NavigationServiceStub();
+            _dummyParentVm = new ClassDetailViewModel(_testClass, _classService, _dialogServiceStub, _assessmentService, _navigationServiceStub);
 
             _testSubject = await _classService.CreateSubjectAsync("Mathematics", "M");
             _testStudent = await _classService.AddStudentToSchoolClassAsync(_testClass.Id, "Max", "Mustermann");
@@ -48,7 +50,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             List<Assessment> list = (List<Assessment>)field!.GetValue(_testStudent)!;
             list.Add(assessment);
 
-            StudentDetailViewModel vm = new(_testStudent.Id, _dummyParentVm, _classService, _assessmentService);
+            StudentDetailViewModel vm = new(_testStudent.Id, _dummyParentVm, _classService, _assessmentService, _dialogServiceStub, _navigationServiceStub);
             await Task.Delay(50);
 
             Assert.That(vm.StudentId, Is.EqualTo(_testStudent.Id));
@@ -66,7 +68,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         {
             Guid nonExistentId = Guid.NewGuid();
 
-            StudentDetailViewModel vm = new(nonExistentId, _dummyParentVm, _classService, _assessmentService);
+            StudentDetailViewModel vm = new(nonExistentId, _dummyParentVm, _classService, _assessmentService, _dialogServiceStub, _navigationServiceStub);
             await Task.Delay(50);
 
             Assert.That(vm.CurrentStudent, Is.Null);
@@ -88,11 +90,77 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             List<Assessment> list = (List<Assessment>)field!.GetValue(_testStudent)!;
             list.AddRange(assessments);
 
-            StudentDetailViewModel vm = new(_testStudent.Id, _dummyParentVm, _classService, _assessmentService);
+            StudentDetailViewModel vm = new(_testStudent.Id, _dummyParentVm, _classService, _assessmentService, _dialogServiceStub, _navigationServiceStub);
             await Task.Delay(50);
 
             Assert.That(vm.SubjectGroups, Is.Not.Empty);
             Assert.That(vm.SubjectGroups[0].Assessments, Has.Count.EqualTo(3));
+        }
+
+        [Test]
+        public async Task BackToClassDetailCommand_ReloadsParentAndNavigatesToIt()
+        {
+            StudentDetailViewModel vm = new(_testStudent.Id, _dummyParentVm, _classService, _assessmentService, _dialogServiceStub, _navigationServiceStub);
+            await Task.Delay(50);
+            await _classService.AddStudentToSchoolClassAsync(_testClass.Id, "Erika", "Musterfrau");
+
+            await vm.BackToClassDetailCommand.ExecuteAsync(null);
+
+            Assert.That(_navigationServiceStub.ClassDetailNavigations, Is.EqualTo(new[] { _dummyParentVm }));
+            Assert.That(_dummyParentVm.StudentRows, Has.Count.EqualTo(2));
+        }
+
+        [Test]
+        public async Task EditAssessmentGradeCommand_ShowsEditorForThatAssessment()
+        {
+            Assessment assessment = AddAssessmentToTestStudent("Test 1");
+            StudentDetailViewModel vm = new(_testStudent.Id, _dummyParentVm, _classService, _assessmentService, _dialogServiceStub, _navigationServiceStub);
+            await Task.Delay(50);
+
+            await vm.EditAssessmentGradeCommand.ExecuteAsync(assessment);
+
+            Assert.That(_dialogServiceStub.ShownGradeEditors, Has.Count.EqualTo(1));
+            Assert.That(_dialogServiceStub.ShownGradeEditors[0].Title, Is.EqualTo("Test 1"));
+            Assert.That(_dialogServiceStub.ShownGradeEditors[0].GradeEntries.Select(e => e.AssessmentId), Is.EqualTo(new[] { assessment.Id }));
+        }
+
+        [Test]
+        public async Task EditAssessmentGradeCommand_WhenConfirmed_ReloadsStudentData()
+        {
+            Assessment assessment = AddAssessmentToTestStudent("Test 1");
+            StudentDetailViewModel vm = new(_testStudent.Id, _dummyParentVm, _classService, _assessmentService, _dialogServiceStub, _navigationServiceStub);
+            await Task.Delay(50);
+            AddAssessmentToTestStudent("Test 2");
+            _dialogServiceStub.NextGradeEditorResult = true;
+
+            await vm.EditAssessmentGradeCommand.ExecuteAsync(assessment);
+
+            Assert.That(vm.SubjectGroups[0].Assessments, Has.Count.EqualTo(2));
+        }
+
+        [Test]
+        public async Task EditAssessmentGradeCommand_WhenCanceled_DoesNotReloadStudentData()
+        {
+            Assessment assessment = AddAssessmentToTestStudent("Test 1");
+            StudentDetailViewModel vm = new(_testStudent.Id, _dummyParentVm, _classService, _assessmentService, _dialogServiceStub, _navigationServiceStub);
+            await Task.Delay(50);
+            AddAssessmentToTestStudent("Test 2");
+            _dialogServiceStub.NextGradeEditorResult = false;
+
+            await vm.EditAssessmentGradeCommand.ExecuteAsync(assessment);
+
+            Assert.That(vm.SubjectGroups[0].Assessments, Has.Count.EqualTo(1));
+        }
+
+        private Assessment AddAssessmentToTestStudent(string title)
+        {
+            Assessment assessment = new(title, DateTime.Now, 2.0, _testStudent.Id, _testSubject.Id, 1);
+
+            FieldInfo? field = typeof(Student).GetField("_assessments", BindingFlags.NonPublic | BindingFlags.Instance);
+            List<Assessment> list = (List<Assessment>)field!.GetValue(_testStudent)!;
+            list.Add(assessment);
+
+            return assessment;
         }
     }
 }

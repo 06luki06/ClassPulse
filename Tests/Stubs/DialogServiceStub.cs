@@ -9,6 +9,10 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
 
         public List<(string Title, string Message)> ShownMessages { get; } = [];
 
+        public bool NextGradeEditorResult { get; set; }
+
+        public List<AssessmentGradeEditViewModel> ShownGradeEditors { get; } = [];
+
         public Task<InputDialogResult?> ShowInputDialogAsync(string title, string message, params InputField[] fields)
         {
             return Task.FromResult(NextInputResult);
@@ -18,6 +22,12 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
         {
             ShownMessages.Add((title, message));
             return Task.CompletedTask;
+        }
+
+        public Task<bool> ShowAssessmentGradeEditorAsync(AssessmentGradeEditViewModel viewModel)
+        {
+            ShownGradeEditors.Add(viewModel);
+            return Task.FromResult(NextGradeEditorResult);
         }
     }
 }

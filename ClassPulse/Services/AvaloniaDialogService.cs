@@ -40,5 +40,20 @@ namespace At.luki0606.ClassPulse.Services
                 await dialog.ShowDialog(desktop.MainWindow);
             }
         }
+
+        /// <inheritdoc/>
+        public async Task<bool> ShowAssessmentGradeEditorAsync(AssessmentGradeEditViewModel viewModel)
+        {
+            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow != null)
+            {
+                AssessmentGradeEditWindow dialog = new() { DataContext = viewModel };
+                viewModel.OnCloseRequested += () => dialog.Close();
+
+                await dialog.ShowDialog(desktop.MainWindow);
+                return viewModel.IsConfirmed;
+            }
+
+            return false;
+        }
     }
 }

@@ -4,7 +4,6 @@ using Avalonia;
 using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -18,6 +17,7 @@ namespace At.luki0606.ClassPulse.ViewModels
     public partial class SettingsViewModel : ViewModelBase
     {
         private readonly SettingsService _settingsService;
+        private readonly INavigationService _navigationService;
 
         /// <summary>
         /// The selected theme.
@@ -44,9 +44,11 @@ namespace At.luki0606.ClassPulse.ViewModels
         /// Initializes a new instance with the selections matching the current theme and language.
         /// </summary>
         /// <param name="settingsService">The service that persists changes.</param>
-        public SettingsViewModel(SettingsService settingsService)
+        /// <param name="navigationService">The service that changes the page.</param>
+        public SettingsViewModel(SettingsService settingsService, INavigationService navigationService)
         {
             _settingsService = settingsService;
+            _navigationService = navigationService;
 
             AvailableThemes = BuildThemeOptions();
             AvailableLanguages = BuildLanguageOptions();
@@ -133,13 +135,9 @@ namespace At.luki0606.ClassPulse.ViewModels
         }
 
         [RelayCommand]
-        private static void BackToHome()
+        private void BackToHome()
         {
-            if (App.Current is App { Services: { } services })
-            {
-                MainWindowViewModel mainVm = services.GetRequiredService<MainWindowViewModel>();
-                mainVm.NavigateToHome();
-            }
+            _navigationService.NavigateToHome();
         }
     }
 

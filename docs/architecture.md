@@ -70,6 +70,7 @@ Registrations are in `App.ConfigureServices`.
 | `IAssessmentService` / `AssessmentService` | Scoped |
 | `IDialogService` / `AvaloniaDialogService` | Scoped |
 | `SettingsService` | Singleton |
+| `INavigationService` / `NavigationService` | Singleton |
 | `HomeViewModel`, `SettingsViewModel` | Transient |
 | `MainWindowViewModel` | Singleton |
 
@@ -90,7 +91,11 @@ Registrations are in `App.ConfigureServices`.
 
 `ViewLocator` replaces `ViewModel` with `View` in the full type name. A page therefore works only if the namespace and class name follow this pattern. It handles only types that derive from `ViewModelBase`.
 
-View models navigate through `App.Current.Services`. See TD-02 in [tech-debt.md](tech-debt.md).
+View models navigate only through the injected `INavigationService`, never through `App.Current`. `NavigationService` forwards each call to `MainWindowViewModel`. It receives a factory instead of the view model itself and calls it on each navigation, because `MainWindowViewModel` depends on `HomeViewModel`, which depends on `INavigationService`.
+
+A page that opens another page creates its view model and passes its services on, including `INavigationService`. `MainWindowViewModel` does the same for `SettingsViewModel`.
+
+`INavigationService` takes view model types, so `Services/` depends on `ViewModels/` here, as `IDialogService` already does for the dialog view models.
 
 ## Dialogs
 
@@ -98,9 +103,11 @@ View models navigate through `App.Current.Services`. See TD-02 in [tech-debt.md]
 |---|---|---|
 | `InputDialogWindow` | `InputDialogViewModel` | `IDialogService.ShowInputDialogAsync` |
 | `MessageDialogWindow` | `MessageDialogViewModel` | `IDialogService.ShowMessageAsync`, for example to report invalid input |
-| `AssessmentGradeEditWindow` | `AssessmentGradeEditViewModel` | `StudentDetailViewModel` directly (TD-02) |
+| `AssessmentGradeEditWindow` | `AssessmentGradeEditViewModel` | `IDialogService.ShowAssessmentGradeEditorAsync` |
 
-A dialog's view model raises `OnCloseRequested`, and whoever opens the window subscribes to close it. Without that subscription, the dialog's buttons do not close it.
+All dialogs are opened by `AvaloniaDialogService`. View models never create windows. For the grade editor, the view model creates `AssessmentGradeEditViewModel` and passes it in, and the method returns whether the user saved.
+
+A dialog's view model raises `OnCloseRequested`, and `AvaloniaDialogService` subscribes to close the window. Without that subscription, the dialog's buttons do not close it.
 
 `InputField` supports three kinds of input: a dropdown when it has options, a multi-line box when `isMultiline` is set, and a single-line box otherwise. `InputDialogViewModel.GetValue` finds a field by its label, so labels must be unique within a dialog.
 

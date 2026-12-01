@@ -24,6 +24,13 @@ namespace At.luki0606.ClassPulse.Services
         /// <param name="message">The message to show.</param>
         /// <returns>A task that completes when the message has closed.</returns>
         Task ShowMessageAsync(string title, string message);
+
+        /// <summary>
+        /// Shows the modal grade editor and waits until it closes. Does nothing if no main window is available.
+        /// </summary>
+        /// <param name="viewModel">The editor's view model, which saves the entered values.</param>
+        /// <returns><see langword="true"/> if the user saved the entries; otherwise <see langword="false"/>.</returns>
+        Task<bool> ShowAssessmentGradeEditorAsync(AssessmentGradeEditViewModel viewModel);
     }
 
     /// <summary>
