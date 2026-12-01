@@ -51,6 +51,8 @@ EF Core InMemory does not behave like SQLite. It ignores relational constraints 
 
 - `NavigationServiceStub` records each navigation. Assert on it to test that a command changes the page.
 - `DialogServiceStub` returns the configured results and records the messages and grade editors it was asked to show.
+- `ClassServiceStub` can make page loads fail with `ReadException`. With `HoldReads` and `ReleaseHeldReads`, it holds reads and then releases them one at a time on the test thread, so a test can make two loads overlap without depending on thread timing.
+- Page view models do not load in their constructors. Call `LoadAsync` (through `ILoadablePage`) or the page's load method before asserting on loaded data. Never wait with `Task.Delay`.
 
 ## Test patterns
 

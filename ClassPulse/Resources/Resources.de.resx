@@ -267,6 +267,12 @@
   <data name="Dialog_InvalidWeight_Message" xml:space="preserve">
     <value>Die Prüfung wurde nicht gespeichert. Die Gewichtung muss eine Zahl größer als 0 sein, zum Beispiel 1 oder 0,5.</value>
   </data>
+  <data name="Dialog_LoadFailed_Title" xml:space="preserve">
+    <value>Laden fehlgeschlagen</value>
+  </data>
+  <data name="Dialog_LoadFailed_Message" xml:space="preserve">
+    <value>Die Seite konnte nicht geladen werden. Geh zurück und öffne sie erneut.</value>
+  </data>
   <data name="Label_Ok" xml:space="preserve">
     <value>OK</value>
   </data>

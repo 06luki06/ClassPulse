@@ -26,7 +26,7 @@ namespace At.luki0606.ClassPulse.Tests.Services
 
             string settingsFilePath = Path.Combine(Path.GetTempPath(), $"settings_test_{Guid.NewGuid()}.json");
             HomeViewModel homeViewModel = new(_classService, _dialogService, _assessmentService, _navigationService);
-            _mainWindowViewModel = new MainWindowViewModel(homeViewModel, new SettingsService(settingsFilePath), _navigationService);
+            _mainWindowViewModel = new MainWindowViewModel(homeViewModel, new SettingsService(settingsFilePath), _navigationService, _dialogService);
         }
 
         [Test]
@@ -53,7 +53,7 @@ namespace At.luki0606.ClassPulse.Tests.Services
             SchoolClass schoolClass = await _classService.CreateClassAsync("1A", "2025/2026");
             ClassDetailViewModel classDetailViewModel = new(schoolClass, _classService, _dialogService, _assessmentService, _navigationService);
 
-            _navigationService.NavigateToClassDetail(classDetailViewModel);
+            await _navigationService.NavigateToClassDetailAsync(classDetailViewModel);
 
             Assert.That(_mainWindowViewModel.CurrentView, Is.SameAs(classDetailViewModel));
         }
@@ -66,7 +66,7 @@ namespace At.luki0606.ClassPulse.Tests.Services
             ClassDetailViewModel classDetailViewModel = new(schoolClass, _classService, _dialogService, _assessmentService, _navigationService);
             StudentDetailViewModel studentDetailViewModel = new(student.Id, classDetailViewModel, _classService, _assessmentService, _dialogService, _navigationService);
 
-            _navigationService.NavigateToStudentDetail(studentDetailViewModel);
+            await _navigationService.NavigateToStudentDetailAsync(studentDetailViewModel);
 
             Assert.That(_mainWindowViewModel.CurrentView, Is.SameAs(studentDetailViewModel));
         }

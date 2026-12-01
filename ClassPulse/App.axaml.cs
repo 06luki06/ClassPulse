@@ -60,6 +60,10 @@ namespace At.luki0606.ClassPulse
                 {
                     DataContext = mainViewModel,
                 };
+
+                // This method is synchronous, so the start page loads once the window has opened.
+                // InitializeAsync shows load errors itself and does not throw them.
+                desktop.MainWindow.Opened += async (_, _) => await mainViewModel.InitializeAsync();
             }
 
             base.OnFrameworkInitializationCompleted();

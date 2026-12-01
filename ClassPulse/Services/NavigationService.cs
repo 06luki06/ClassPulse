@@ -1,5 +1,6 @@
 using At.luki0606.ClassPulse.ViewModels;
 using System;
+using System.Threading.Tasks;
 
 namespace At.luki0606.ClassPulse.Services
 {
@@ -35,15 +36,15 @@ namespace At.luki0606.ClassPulse.Services
         }
 
         /// <inheritdoc/>
-        public void NavigateToClassDetail(ClassDetailViewModel classDetailViewModel)
+        public Task NavigateToClassDetailAsync(ClassDetailViewModel classDetailViewModel)
         {
-            _getMainWindowViewModel().NavigateToClassDetail(classDetailViewModel);
+            return _getMainWindowViewModel().NavigateToClassDetailAsync(classDetailViewModel);
         }
 
         /// <inheritdoc/>
-        public void NavigateToStudentDetail(StudentDetailViewModel studentDetailViewModel)
+        public Task NavigateToStudentDetailAsync(StudentDetailViewModel studentDetailViewModel)
         {
-            _getMainWindowViewModel().NavigateToStudentDetail(studentDetailViewModel);
+            return _getMainWindowViewModel().NavigateToStudentDetailAsync(studentDetailViewModel);
         }
     }
 }

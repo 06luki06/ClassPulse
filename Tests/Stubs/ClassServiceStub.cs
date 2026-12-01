@@ -9,6 +9,14 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
         private readonly List<Subject> _subjects = [];
         private readonly Dictionary<Guid, List<Student>> _classStudentsMap = [];
 
+        private readonly List<TaskCompletionSource> _heldReads = [];
+
+        // While set, the reads that pages load with wait until ReleaseHeldReads, so a test can make two loads overlap.
+        public bool HoldReads { get; set; }
+
+        // When set, the reads that pages load with throw this exception.
+        public Exception? ReadException { get; set; }
+
         public Task<SchoolClass> CreateClassAsync(string name, string schoolYear)
         {
             SchoolClass schoolClass = new(name, schoolYear);
@@ -17,9 +25,10 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
             return Task.FromResult(schoolClass);
         }
 
-        public Task<List<SchoolClass>> GetAllClassesAsync()
+        public async Task<List<SchoolClass>> GetAllClassesAsync()
         {
-            return Task.FromResult(_schoolClasses.ToList());
+            await BeforeReadAsync();
+            return _schoolClasses.ToList();
         }
 
         public Task<SchoolClass?> DeleteClassAsync(Guid classId)
@@ -47,13 +56,12 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
             return Task.FromResult(student);
         }
 
-        public Task<Student?> GetStudentDetailsAsync(Guid studentId)
+        public async Task<Student?> GetStudentDetailsAsync(Guid studentId)
         {
-            Student? student = _classStudentsMap.Values
+            await BeforeReadAsync();
+            return _classStudentsMap.Values
                 .SelectMany(list => list)
                 .FirstOrDefault(s => s.Id == studentId);
-
-            return Task.FromResult(student);
         }
 
         public Task<List<Student>> SearchStudentAsync(string searchTerm)
@@ -71,20 +79,21 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
             return Task.FromResult(results);
         }
 
-        public Task<List<Student>> GetStudentsByClassIdAsync(Guid classId)
+        public async Task<List<Student>> GetStudentsByClassIdAsync(Guid classId)
         {
+            await BeforeReadAsync();
             if (_classStudentsMap.TryGetValue(classId, out List<Student>? students))
             {
-                List<Student> result = [.. students];
-                return Task.FromResult(result);
+                return [.. students];
             }
 
-            return Task.FromResult(new List<Student>());
+            return [];
         }
 
-        public Task<List<Subject>> GetAllSubjectsAsync()
+        public async Task<List<Subject>> GetAllSubjectsAsync()
         {
-            return Task.FromResult(_subjects);
+            await BeforeReadAsync();
+            return _subjects;
         }
 
         public Task<Subject> CreateSubjectAsync(string name, string code)
@@ -118,6 +127,34 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
             student?.UpdateGeneralNotes(generalNotes);
 
             return Task.FromResult(student);
+        }
+
+        private async Task BeforeReadAsync()
+        {
+            if (ReadException != null)
+            {
+                throw ReadException;
+            }
+
+            if (HoldReads)
+            {
+                TaskCompletionSource heldRead = new();
+                _heldReads.Add(heldRead);
+                await heldRead.Task;
+            }
+        }
+
+        // Releases the held reads one at a time, in the order they started. Each continuation runs on the calling thread
+        // until its next await, like on the UI thread, so the result does not depend on thread timing. Later reads are not held.
+        public void ReleaseHeldReads()
+        {
+            HoldReads = false;
+            List<TaskCompletionSource> heldReads = [.. _heldReads];
+            _heldReads.Clear();
+            foreach (TaskCompletionSource heldRead in heldReads)
+            {
+                heldRead.SetResult();
+            }
         }
     }
 }

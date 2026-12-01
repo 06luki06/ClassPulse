@@ -111,11 +111,37 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         }
 
         [Test]
-        public async Task Ctor_SelectFirstEntry_WhenItemsArePresent()
+        public async Task Constructor_DoesNotLoadClasses()
+        {
+            await _classServiceStub.CreateClassAsync("1A", "2025/2026");
+
+            _viewModel = new(_classServiceStub, _dialogServiceStub, _assessmentServiceStub, _navigationServiceStub);
+
+            Assert.That(_viewModel.SchoolClasses, Is.Empty);
+        }
+
+        [Test]
+        public async Task LoadAsync_SelectsFirstEntry_WhenItemsArePresent()
         {
             SchoolClass createdClass = await _classServiceStub.CreateClassAsync("1A", "2025/2026");
-            _viewModel = new(_classServiceStub, _dialogServiceStub, _assessmentServiceStub, _navigationServiceStub);
+
+            await ((ILoadablePage)_viewModel).LoadAsync();
+
             Assert.That(_viewModel.SelectedClass, Is.EqualTo(createdClass));
+        }
+
+        [Test]
+        public async Task LoadClassesAsync_WhenLoadsOverlap_DoesNotAddClassesTwice()
+        {
+            await _classServiceStub.CreateClassAsync("1A", "2025/2026");
+            _classServiceStub.HoldReads = true;
+
+            Task firstLoad = _viewModel.LoadClassesAsync();
+            Task secondLoad = _viewModel.LoadClassesAsync();
+            _classServiceStub.ReleaseHeldReads();
+            await Task.WhenAll(firstLoad, secondLoad);
+
+            Assert.That(_viewModel.SchoolClasses, Has.Count.EqualTo(1));
         }
 
         [Test]

@@ -14,7 +14,7 @@ namespace At.luki0606.ClassPulse.ViewModels
     /// <summary>
     /// View model of the student page, which shows results per subject and opens the grade editor.
     /// </summary>
-    public partial class StudentDetailViewModel : ViewModelBase
+    public partial class StudentDetailViewModel : ViewModelBase, ILoadablePage
     {
         private readonly IClassService _classService;
         private readonly IAssessmentService _assessmentService;
@@ -45,7 +45,7 @@ namespace At.luki0606.ClassPulse.ViewModels
         public ObservableCollection<SubjectDetailGroup> SubjectGroups { get; } = [];
 
         /// <summary>
-        /// Initializes a new instance and starts loading the data in the background.
+        /// Initializes a new instance. It loads nothing: navigating to the page loads it.
         /// </summary>
         /// <param name="studentId">The identifier of the student.</param>
         /// <param name="parentClassDetailVm">The class page to return to.</param>
@@ -68,11 +68,20 @@ namespace At.luki0606.ClassPulse.ViewModels
             _assessmentService = assessmentService;
             _dialogService = dialogService;
             _navigationService = navigationService;
-
-            _ = LoadStudentDataAsync();
         }
 
-        private async Task LoadStudentDataAsync()
+        /// <inheritdoc/>
+        Task ILoadablePage.LoadAsync()
+        {
+            return LoadStudentDataAsync();
+        }
+
+        private Task LoadStudentDataAsync()
+        {
+            return RunSequentiallyAsync(LoadStudentDataCoreAsync);
+        }
+
+        private async Task LoadStudentDataCoreAsync()
         {
             SubjectGroups.Clear();
             CurrentStudent = await _classService.GetStudentDetailsAsync(StudentId);
@@ -104,8 +113,8 @@ namespace At.luki0606.ClassPulse.ViewModels
         [RelayCommand]
         private async Task BackToClassDetail()
         {
-            await _parentClassDetailVm.LoadDataAsync();
-            _navigationService.NavigateToClassDetail(_parentClassDetailVm);
+            // Navigating loads the class page again, so it shows the grades changed on this page.
+            await _navigationService.NavigateToClassDetailAsync(_parentClassDetailVm);
         }
 
         [RelayCommand]

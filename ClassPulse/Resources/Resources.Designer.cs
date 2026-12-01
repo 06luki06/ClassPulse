@@ -95,6 +95,24 @@ namespace At.luki0606.ClassPulse.Resources {
                 return ResourceManager.GetString("Dialog_InvalidWeight_Message", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The page could not be loaded. Go back and open it again..
+        /// </summary>
+        public static string Dialog_LoadFailed_Message {
+            get {
+                return ResourceManager.GetString("Dialog_LoadFailed_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading failed.
+        /// </summary>
+        public static string Dialog_LoadFailed_Title {
+            get {
+                return ResourceManager.GetString("Dialog_LoadFailed_Title", resourceCulture);
+            }
+        }
 
         /// <summary>
         ///   Looks up a localized string similar to Add exam for the selected subject:.

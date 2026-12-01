@@ -23,14 +23,16 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
             SettingsNavigationCount++;
         }
 
-        public void NavigateToClassDetail(ClassDetailViewModel classDetailViewModel)
+        public Task NavigateToClassDetailAsync(ClassDetailViewModel classDetailViewModel)
         {
             ClassDetailNavigations.Add(classDetailViewModel);
+            return Task.CompletedTask;
         }
 
-        public void NavigateToStudentDetail(StudentDetailViewModel studentDetailViewModel)
+        public Task NavigateToStudentDetailAsync(StudentDetailViewModel studentDetailViewModel)
         {
             StudentDetailNavigations.Add(studentDetailViewModel);
+            return Task.CompletedTask;
         }
     }
 }
