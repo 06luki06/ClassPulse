@@ -53,7 +53,8 @@ namespace At.luki0606.ClassPulse.ViewModels.Dialogs
                     assessment.Grade,
                     assessment.PositiveFeedback,
                     assessment.ImprovementNotes,
-                    assessment.HasParticipated
+                    assessment.HasParticipated,
+                    assessment.IsGraded
                 ));
             }
         }
@@ -63,6 +64,13 @@ namespace At.luki0606.ClassPulse.ViewModels.Dialogs
         {
             foreach (AssessmentGradeEntryDto entry in GradeEntries)
             {
+                // An entry whose grade and participation were not touched stays not graded, but keeps its feedback.
+                if (!entry.IsGraded)
+                {
+                    await _assessmentService.UpdateAssessmentFeedbackAsync(entry.AssessmentId, entry.PositiveFeedback, entry.ImprovementNotes);
+                    continue;
+                }
+
                 await _assessmentService.UpdateAssessmentGradeAsync(
                     entry.AssessmentId,
                     entry.Grade,
@@ -87,6 +95,7 @@ namespace At.luki0606.ClassPulse.ViewModels.Dialogs
     /// <summary>
     /// An editable result. Participation and grade stay in sync: non-participation means grade 0.0, and participation means a grade of at least 1.0.
     /// A grade between 0.0 and 1.0 becomes 1.0, so every entry can be saved.
+    /// Changing the grade or participation of an entry that is not graded yet marks it as graded.
     /// </summary>
     public partial class AssessmentGradeEntryDto : ViewModelBase
     {
@@ -112,6 +121,12 @@ namespace At.luki0606.ClassPulse.ViewModels.Dialogs
         private double _grade;
 
         /// <summary>
+        /// Whether a grade or non-participation has been entered. It turns <see langword="true"/> when the grade or participation changes.
+        /// </summary>
+        [ObservableProperty]
+        private bool _isGraded;
+
+        /// <summary>
         /// The optional positive feedback.
         /// </summary>
         [ObservableProperty]
@@ -132,13 +147,15 @@ namespace At.luki0606.ClassPulse.ViewModels.Dialogs
         /// <param name="positiveFeedback">The current positive feedback.</param>
         /// <param name="improvementNotes">The current improvement notes.</param>
         /// <param name="hasParticipated">Whether the student participated.</param>
+        /// <param name="isGraded">Whether the result is graded already.</param>
         public AssessmentGradeEntryDto(
             Guid assessmentId,
             string studentName,
             double grade,
             string? positiveFeedback,
             string? improvementNotes,
-            bool hasParticipated = true)
+            bool hasParticipated = true,
+            bool isGraded = true)
         {
             AssessmentId = assessmentId;
             StudentName = studentName;
@@ -146,10 +163,13 @@ namespace At.luki0606.ClassPulse.ViewModels.Dialogs
             _positiveFeedback = positiveFeedback;
             _improvementNotes = improvementNotes;
             _hasParticipated = hasParticipated;
+            _isGraded = isGraded;
         }
 
         partial void OnHasParticipatedChanged(bool value)
         {
+            IsGraded = true;
+
             if (value && Grade < 1.0)
             {
                 Grade = 1.0;
@@ -162,6 +182,8 @@ namespace At.luki0606.ClassPulse.ViewModels.Dialogs
 
         partial void OnGradeChanged(double value)
         {
+            IsGraded = true;
+
             // A value between 0.0 and 1.0 is no valid grade. Snapping up to 1.0, instead of down to 0.0,
             // keeps one key press from marking a student as absent. Setting Grade runs this method again for 1.0.
             if (value is > 0.0 and < 1.0)

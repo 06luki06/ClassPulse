@@ -25,7 +25,7 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
         public double CalculateSubjectAverage(IEnumerable<Assessment> assessments)
         {
             List<Assessment> list = assessments
-                .Where(a => a.HasParticipated && a.Grade > 0.0)
+                .Where(a => a.CountsInStatistics)
                 .ToList();
 
             if (list.Count == 0)
@@ -44,8 +44,7 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
             Guid subjectId,
             string title,
             DateTime assessmentDate,
-            double weight = 1,
-            double defaultGrade = 1)
+            double weight = 1)
         {
             List<Guid> studentIds = [.. _studentToClassMap
                 .Where(kvp => kvp.Value == schoolClassId)
@@ -60,10 +59,9 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
 
             foreach (Guid studentId in studentIds)
             {
-                Assessment assessment = new(
+                Assessment assessment = Assessment.CreateUngraded(
                     title: title,
                     date: assessmentDate,
-                    grade: defaultGrade,
                     studentId: studentId,
                     subjectId: subjectId,
                     weight: weight
@@ -78,7 +76,7 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
         public bool HasPerformanceDrop(IEnumerable<Assessment> assessments)
         {
             List<Assessment> sorted = [.. assessments
-                .Where(a => a.HasParticipated && a.Grade > 0.0)
+                .Where(a => a.CountsInStatistics)
                 .OrderByDescending(a => a.Date)];
 
             if (sorted.Count < 3)
@@ -90,6 +88,15 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
             double overallAvg = sorted.Average(a => a.Grade);
 
             return (recentAvg - overallAvg) >= 0.75;
+        }
+
+        public Task UpdateAssessmentFeedbackAsync(Guid assessmentId, string? positiveFeedback, string? improvementNotes)
+        {
+            Assessment assessment = _assessments.FirstOrDefault(a => a.Id == assessmentId)
+                ?? throw new InvalidOperationException("Assessment not found.");
+
+            assessment.UpdateFeedback(positiveFeedback, improvementNotes);
+            return Task.CompletedTask;
         }
 
         public Task UpdateAssessmentGradeAsync(

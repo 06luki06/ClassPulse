@@ -291,4 +291,10 @@
   <data name="Dialog_RemovePupil_Message" xml:space="preserve">
     <value>Remove {0}? The pupil is deleted with all grades and notes. This cannot be undone.</value>
   </data>
+  <data name="Label_NotGraded" xml:space="preserve">
+    <value>Not graded yet</value>
+  </data>
+  <data name="Label_UngradedCount" xml:space="preserve">
+    <value>{0} not graded</value>
+  </data>
 </root>

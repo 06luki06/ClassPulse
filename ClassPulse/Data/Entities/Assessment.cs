@@ -21,7 +21,8 @@ namespace At.luki0606.ClassPulse.Data.Entities
         public DateTime Date { get; private set; }
 
         /// <summary>
-        /// Gets the grade from 1.0 (best) to 5.0 (worst). The value 0.0 means the student did not participate.
+        /// Gets the grade from 1.0 (best) to 5.0 (worst). The value 0.0 means the student did not participate,
+        /// or, while <see cref="IsGraded"/> is <see langword="false"/>, that no grade was entered yet.
         /// </summary>
         public double Grade { get; private set; }
         /// <summary>
@@ -32,6 +33,17 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// Gets a value indicating whether the student participated. Non-participating results are excluded from averages.
         /// </summary>
         public bool HasParticipated { get; private set; } = true;
+        /// <summary>
+        /// Gets a value indicating whether a teacher has entered a grade or marked non-participation.
+        /// A new class assessment starts as not graded, and such a result is excluded from averages.
+        /// </summary>
+        public bool IsGraded { get; private set; } = true;
+
+        /// <summary>
+        /// Gets a value indicating whether this result counts in averages and performance statistics:
+        /// it is graded, the student participated, and the grade is above 0.0.
+        /// </summary>
+        public bool CountsInStatistics => IsGraded && HasParticipated && Grade > 0.0;
 
         /// <summary>
         /// Gets the optional positive feedback.
@@ -115,7 +127,41 @@ namespace At.luki0606.ClassPulse.Data.Entities
         }
 
         /// <summary>
-        /// Replaces the editable values. A grade of 0.0 always sets <see cref="HasParticipated"/> to <see langword="false"/>.
+        /// Creates a result that has no grade yet. It has the grade 0.0, counts as participated, and is excluded from averages
+        /// until <see cref="Update"/> grades it.
+        /// </summary>
+        /// <param name="title">The title. It must not be blank.</param>
+        /// <param name="date">The date of the assessment.</param>
+        /// <param name="studentId">The identifier of the student. It must not be empty.</param>
+        /// <param name="subjectId">The identifier of the subject. It must not be empty.</param>
+        /// <param name="weight">The weight. It must be greater than zero.</param>
+        /// <returns>The new result, with <see cref="IsGraded"/> set to <see langword="false"/>.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="title"/> is blank.</exception>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="weight"/> is out of range.</exception>
+        /// <exception cref="ArgumentException"><paramref name="studentId"/> or <paramref name="subjectId"/> is empty.</exception>
+        public static Assessment CreateUngraded(string title, DateTime date, Guid studentId, Guid subjectId, double weight = 1.0)
+        {
+            ValidateTitle(title);
+            ValidateWeight(weight);
+            ValidateId(studentId);
+            ValidateId(subjectId);
+
+            return new Assessment
+            {
+                Id = Guid.NewGuid(),
+                Title = title,
+                Date = date,
+                Grade = 0.0,
+                Weight = weight,
+                StudentId = studentId,
+                SubjectId = subjectId,
+                HasParticipated = true,
+                IsGraded = false,
+            };
+        }
+
+        /// <summary>
+        /// Replaces the editable values and marks the result as graded. A grade of 0.0 always sets <see cref="HasParticipated"/> to <see langword="false"/>.
         /// </summary>
         /// <param name="title">The title. It must not be blank.</param>
         /// <param name="date">The date of the assessment.</param>
@@ -150,6 +196,18 @@ namespace At.luki0606.ClassPulse.Data.Entities
             PositiveFeedback = positiveFeedback?.Trim();
             ImprovementNotes = improvementNotes?.Trim();
             HasParticipated = hasParticipated;
+            IsGraded = true;
+        }
+
+        /// <summary>
+        /// Replaces only the feedback, so that feedback can be saved for a result that is not graded yet.
+        /// </summary>
+        /// <param name="positiveFeedback">The optional positive feedback. It is trimmed.</param>
+        /// <param name="improvementNotes">The optional improvement notes. They are trimmed.</param>
+        public void UpdateFeedback(string? positiveFeedback, string? improvementNotes)
+        {
+            PositiveFeedback = positiveFeedback?.Trim();
+            ImprovementNotes = improvementNotes?.Trim();
         }
 
         /// <summary>

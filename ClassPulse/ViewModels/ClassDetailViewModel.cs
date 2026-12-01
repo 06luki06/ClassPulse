@@ -99,12 +99,13 @@ namespace At.luki0606.ClassPulse.ViewModels
 
                 foreach (Subject subject in allSubjects)
                 {
-                    IEnumerable<Assessment> studentAssessments = student.GetAssessmentsBySubjectId(subject.Id);
+                    List<Assessment> studentAssessments = [.. student.GetAssessmentsBySubjectId(subject.Id)];
                     allStudentAssessments.AddRange(studentAssessments);
                     double avg = _assessmentService.CalculateSubjectAverage(studentAssessments);
                     string gradeStr = avg > 0 ? avg.ToString("0.0", CultureInfo.CurrentCulture) : "-";
+                    int ungradedCount = studentAssessments.Count(a => !a.IsGraded);
 
-                    row.SubjectGradesList.Add(new SubjectGradeDto(subject.Code, gradeStr));
+                    row.SubjectGradesList.Add(new SubjectGradeDto(subject.Code, gradeStr, ungradedCount));
                 }
                 double overallAvg = _assessmentService.CalculateSubjectAverage(allStudentAssessments);
                 row.OverallAverage = overallAvg > 0 ? overallAvg.ToString("0.0", CultureInfo.CurrentCulture) : "-";
@@ -203,8 +204,7 @@ namespace At.luki0606.ClassPulse.ViewModels
                         subjectId: selectedSubject.Id,
                         title: title,
                         weight: weight,
-                        assessmentDate: DateTime.Now,
-                        defaultGrade: 1.0
+                        assessmentDate: DateTime.Now
                     );
 
                     await LoadDataAsync();
@@ -360,16 +360,31 @@ namespace At.luki0606.ClassPulse.ViewModels
         /// Gets the formatted average, or <c>-</c> if there are no counted results.
         /// </summary>
         public string Grade { get; }
+        /// <summary>
+        /// Gets the number of results in this subject that are not graded yet.
+        /// </summary>
+        public int UngradedCount { get; }
+        /// <summary>
+        /// Gets a value indicating whether any result in this subject is not graded yet.
+        /// </summary>
+        public bool HasUngraded => UngradedCount > 0;
+        /// <summary>
+        /// Gets the text that shows how many results are not graded yet, in the current language.
+        /// </summary>
+        public string UngradedText { get; }
 
         /// <summary>
         /// Initializes a new instance.
         /// </summary>
         /// <param name="shortName">The short code of the subject.</param>
         /// <param name="grade">The formatted average.</param>
-        public SubjectGradeDto(string shortName, string grade)
+        /// <param name="ungradedCount">The number of results that are not graded yet.</param>
+        public SubjectGradeDto(string shortName, string grade, int ungradedCount = 0)
         {
             ShortName = shortName;
             Grade = grade;
+            UngradedCount = ungradedCount;
+            UngradedText = string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Resources.Resources.Label_UngradedCount), ungradedCount);
         }
     }
 }

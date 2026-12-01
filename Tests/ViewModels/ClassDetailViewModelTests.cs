@@ -3,6 +3,7 @@ using At.luki0606.ClassPulse.Services;
 using At.luki0606.ClassPulse.Tests.Stubs;
 using At.luki0606.ClassPulse.ViewModels;
 using At.luki0606.ClassPulse.ViewModels.Dialogs;
+using System.Reflection;
 
 namespace At.luki0606.ClassPulse.Tests.ViewModels
 {
@@ -300,6 +301,37 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             Assert.That(updatedStudent, Is.Not.Null);
             Assert.That(updatedStudent!.GeneralNotes, Is.EqualTo("Neue Notiz"));
             Assert.That(vm.StudentRows.First(r => r.Id == student.Id).GeneralNotes, Is.EqualTo("Neue Notiz"));
+        }
+
+        [Test]
+        public async Task LoadDataAsync_WithUngradedResult_ExcludesItFromAverageAndShowsUngradedCount()
+        {
+            Subject subject = await _classService.CreateSubjectAsync("Mathematics", "M");
+            Student student = await _classService.AddStudentToSchoolClassAsync(_testClass.Id, "Max", "Mustermann");
+            FieldInfo? field = typeof(Student).GetField("_assessments", BindingFlags.NonPublic | BindingFlags.Instance);
+            List<Assessment> assessments = (List<Assessment>)field!.GetValue(student)!;
+            assessments.Add(new Assessment("Test 1", DateTime.Now, 2.0, student.Id, subject.Id));
+            assessments.Add(Assessment.CreateUngraded("Test 2", DateTime.Now, student.Id, subject.Id));
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
+
+            await vm.LoadDataAsync();
+
+            SubjectGradeDto cell = vm.StudentRows[0].SubjectGradesList[0];
+            string expectedAverage = 2.0.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture);
+            Assert.That(cell.Grade, Is.EqualTo(expectedAverage));
+            Assert.That(vm.StudentRows[0].OverallAverage, Is.EqualTo(expectedAverage));
+            Assert.That(cell.HasUngraded, Is.True);
+            Assert.That(cell.UngradedCount, Is.EqualTo(1));
+            Assert.That(cell.UngradedText, Does.Contain("1"));
+        }
+
+        [Test]
+        public void SubjectGradeDto_WithoutUngradedResults_HasNoUngraded()
+        {
+            SubjectGradeDto cell = new("M", "2.0");
+
+            Assert.That(cell.HasUngraded, Is.False);
+            Assert.That(cell.UngradedCount, Is.Zero);
         }
 
         [Test]

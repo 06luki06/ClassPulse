@@ -80,6 +80,10 @@ Existing rows receive this value.
 
 `Assessment.HasParticipated` has the database default `true`, because all older results count as participated. It is also configured with `ValueGeneratedNever`. Without this, EF Core would treat `false` as "not set" and store the database default `true`. Use this pair for any new `bool` column whose default is `true`.
 
+### `IsGraded`
+
+`Assessment.IsGraded` uses the same pair: the database default `true` and `ValueGeneratedNever`. Results that existed before the column count as graded, and EF Core stores `false` for new results that are not graded yet. See [ADR 0006](decisions/0006-not-graded-yet-state.md).
+
 ## Concurrency and tracking
 
 Each service operation creates its own `AppDbContext` from `IDbContextFactory<AppDbContext>` and disposes it before it returns.

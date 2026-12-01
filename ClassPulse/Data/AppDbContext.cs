@@ -79,6 +79,13 @@ namespace At.luki0606.ClassPulse.Data
                 .HasDefaultValue(true)
                 .ValueGeneratedNever();
 
+            // Results that existed before this column cannot be told apart from graded ones, so they count as graded.
+            // ValueGeneratedNever ensures EF writes 'false' for new, ungraded results instead of the DB default.
+            modelBuilder.Entity<Assessment>()
+                .Property(a => a.IsGraded)
+                .HasDefaultValue(true)
+                .ValueGeneratedNever();
+
             modelBuilder.Entity<SubjectNote>()
                 .HasOne(sn => sn.Student)
                 .WithMany(s => s.SubjectNotes)

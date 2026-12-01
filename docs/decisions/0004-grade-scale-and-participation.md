@@ -12,7 +12,7 @@ A student can miss an assessment. That result must stay visible, but must not af
 - Grades run from 1.0 (best) to 5.0 (worst).
 - `Assessment.HasParticipated` records participation. Older rows default to `true`.
 - A grade of 0.0 always means non-participation, and it forces `HasParticipated` to `false`.
-- Statistics count only results with `HasParticipated == true` and `Grade > 0.0`.
+- Statistics count only results with `HasParticipated == true` and `Grade > 0.0`. [ADR 0006](0006-not-graded-yet-state.md) adds a third condition: the result must be graded.
 
 ## Consequences
 
