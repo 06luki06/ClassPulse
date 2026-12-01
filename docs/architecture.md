@@ -119,7 +119,7 @@ Loads run through `ViewModelBase.RunSequentiallyAsync`. A load that starts while
 
 | Dialog | View model | Opened by |
 |---|---|---|
-| `InputDialogWindow` | `InputDialogViewModel` | `IDialogService.ShowInputDialogAsync` |
+| `InputDialogWindow` | `InputDialogViewModel` | `IDialogService.ShowInputDialogAsync`, and `IDialogService.ShowConfirmationAsync` without fields |
 | `MessageDialogWindow` | `MessageDialogViewModel` | `IDialogService.ShowMessageAsync`, for example to report invalid input, load errors and unhandled exceptions |
 | `AssessmentGradeEditWindow` | `AssessmentGradeEditViewModel` | `IDialogService.ShowAssessmentGradeEditorAsync` |
 

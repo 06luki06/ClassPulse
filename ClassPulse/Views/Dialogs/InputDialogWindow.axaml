@@ -63,7 +63,7 @@
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,10,0,0">
             <Button Content="{x:Static res:Resources.Label_Cancel}" 
                     Command="{Binding CancelCommand}"/>
-            <Button Content="{x:Static res:Resources.Label_Save}" 
+            <Button Content="{Binding ConfirmLabel}" 
                     Command="{Binding ConfirmCommand}" 
                     Background="{DynamicResource AccentButtonBrush}"
                     Foreground="White"/>

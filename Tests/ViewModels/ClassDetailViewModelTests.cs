@@ -238,9 +238,41 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             Assert.That(vm.StudentRows, Has.Count.EqualTo(1));
 
             StudentMatrixRow student = vm.StudentRows[0];
+            _dialogService.NextConfirmationResult = true;
 
             await vm.RemoveStudentCommand.ExecuteAsync(student);
             Assert.That(vm.StudentRows, Has.Count.EqualTo(0));
+            Assert.That(await _classService.GetStudentsByClassIdAsync(_testClass.Id), Is.Empty);
+        }
+
+        [Test]
+        public async Task RemoveStudentCommand_AsksForConfirmationNamingThePupil()
+        {
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
+            await _classService.AddStudentToSchoolClassAsync(_testClass.Id, "Max", "Mustermann");
+            await vm.LoadDataAsync();
+            _dialogService.NextConfirmationResult = true;
+
+            await vm.RemoveStudentCommand.ExecuteAsync(vm.StudentRows[0]);
+
+            Assert.That(_dialogService.ShownConfirmations, Has.Count.EqualTo(1));
+            Assert.That(_dialogService.ShownConfirmations[0].Title, Is.EqualTo(Resources.Resources.Dialog_RemovePupil_Title));
+            Assert.That(_dialogService.ShownConfirmations[0].Message, Does.Contain("Max Mustermann"));
+            Assert.That(_dialogService.ShownConfirmations[0].ConfirmLabel, Is.EqualTo(Resources.Resources.Label_Delete));
+        }
+
+        [Test]
+        public async Task RemoveStudentCommand_WhenCanceled_DeletesNothing()
+        {
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
+            await _classService.AddStudentToSchoolClassAsync(_testClass.Id, "Max", "Mustermann");
+            await vm.LoadDataAsync();
+            _dialogService.NextConfirmationResult = false;
+
+            await vm.RemoveStudentCommand.ExecuteAsync(vm.StudentRows[0]);
+
+            Assert.That(vm.StudentRows, Has.Count.EqualTo(1));
+            Assert.That(await _classService.GetStudentsByClassIdAsync(_testClass.Id), Has.Count.EqualTo(1));
         }
 
         [Test]

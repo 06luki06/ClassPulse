@@ -22,6 +22,10 @@ namespace At.luki0606.ClassPulse.ViewModels.Dialogs
         /// Gets the input fields.
         /// </summary>
         public List<InputField>? Fields { get; }
+        /// <summary>
+        /// Gets the label of the button that confirms the dialog.
+        /// </summary>
+        public string ConfirmLabel { get; }
 
         /// <summary>
         /// Gets a value indicating whether the user confirmed the dialog.
@@ -39,11 +43,13 @@ namespace At.luki0606.ClassPulse.ViewModels.Dialogs
         /// <param name="title">The window title.</param>
         /// <param name="message">The message above the fields.</param>
         /// <param name="fields">The input fields.</param>
-        public InputDialogViewModel(string title, string message, IEnumerable<InputField> fields)
+        /// <param name="confirmLabel">The label of the confirm button, or <see langword="null"/> for the save label.</param>
+        public InputDialogViewModel(string title, string message, IEnumerable<InputField> fields, string? confirmLabel = null)
         {
             Title = title;
             Message = message;
             Fields = [.. fields];
+            ConfirmLabel = confirmLabel ?? Resources.Resources.Label_Save;
         }
 
         [RelayCommand]

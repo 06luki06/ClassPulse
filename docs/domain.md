@@ -102,5 +102,6 @@ Entities trim names, notes, feedback and note text, and convert subject codes to
 
 - Deleting a class deletes its students and their results and notes.
 - "Removing" a student from a class permanently deletes the student and their results and notes. Students cannot move between classes in the UI.
-- The UI deletes both without a confirmation dialog. See TD-08 in [tech-debt.md](tech-debt.md).
+- The UI asks before both through `IDialogService.ShowConfirmationAsync`. The message names the class with its school year, or the pupil, and says that grades and notes are deleted too and that this cannot be undone. Only the button labelled with the delete text deletes. Cancelling or closing the dialog deletes nothing.
+- Commit `5743d3e` had removed the confirmation for pupils on purpose. The owner decided to bring it back in issue [#19](https://github.com/06luki06/ClassPulse/issues/19), because the app has no undo.
 - The app has no function to delete a subject or a single assessment.

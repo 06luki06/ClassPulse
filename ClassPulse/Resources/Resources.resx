@@ -276,4 +276,19 @@
   <data name="Label_Ok" xml:space="preserve">
     <value>OK</value>
   </data>
+  <data name="Label_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Dialog_DeleteClass_Title" xml:space="preserve">
+    <value>Delete class</value>
+  </data>
+  <data name="Dialog_DeleteClass_Message" xml:space="preserve">
+    <value>Delete the class {0}? All its pupils are deleted too, with their grades and notes. This cannot be undone.</value>
+  </data>
+  <data name="Dialog_RemovePupil_Title" xml:space="preserve">
+    <value>Remove pupil</value>
+  </data>
+  <data name="Dialog_RemovePupil_Message" xml:space="preserve">
+    <value>Remove {0}? The pupil is deleted with all grades and notes. This cannot be undone.</value>
+  </data>
 </root>

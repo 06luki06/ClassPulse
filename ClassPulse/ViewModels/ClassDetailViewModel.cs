@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace At.luki0606.ClassPulse.ViewModels
@@ -242,6 +243,15 @@ namespace At.luki0606.ClassPulse.ViewModels
         [RelayCommand]
         private async Task RemoveStudent(StudentMatrixRow row)
         {
+            bool isConfirmed = await _dialogService.ShowConfirmationAsync(
+                Resources.Resources.Dialog_RemovePupil_Title,
+                string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Resources.Resources.Dialog_RemovePupil_Message), row.FullName),
+                Resources.Resources.Label_Delete);
+            if (!isConfirmed)
+            {
+                return;
+            }
+
             await _classService.RemoveStudentFromClassAsync(SelectedClass.Id, row.Id);
             await LoadDataAsync();
         }

@@ -50,7 +50,7 @@ EF Core InMemory does not behave like SQLite. It ignores relational constraints 
 - `TestDbContextFactory` creates a new `AppDbContext` on each call, as the app's factory does. Pass it to `ClassService` and `AssessmentService`. After a service call, check the database with a new context from the same factory.
 
 - `NavigationServiceStub` records each navigation. Assert on it to test that a command changes the page.
-- `DialogServiceStub` returns the configured results and records the messages and grade editors it was asked to show.
+- `DialogServiceStub` returns the configured results and records the messages, confirmations and grade editors it was asked to show. `NextConfirmationResult` is `false` by default, so a test that deletes must confirm first.
 - `ClassServiceStub` can make page loads fail with `ReadException`. With `HoldReads` and `ReleaseHeldReads`, it holds reads and then releases them one at a time on the test thread, so a test can make two loads overlap without depending on thread timing.
 - Page view models do not load in their constructors. Call `LoadAsync` (through `ILoadablePage`) or the page's load method before asserting on loaded data. Never wait with `Task.Delay`.
 

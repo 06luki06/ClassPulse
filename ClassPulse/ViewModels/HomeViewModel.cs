@@ -6,7 +6,9 @@ using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace At.luki0606.ClassPulse.ViewModels
@@ -116,6 +118,15 @@ namespace At.luki0606.ClassPulse.ViewModels
         private async Task DeleteClassAsync()
         {
             if (SelectedClass == null)
+            {
+                return;
+            }
+
+            bool isConfirmed = await _dialogService.ShowConfirmationAsync(
+                Resources.Resources.Dialog_DeleteClass_Title,
+                string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Resources.Resources.Dialog_DeleteClass_Message), $"{SelectedClass.Name} ({SelectedClass.SchoolYear})"),
+                Resources.Resources.Label_Delete);
+            if (!isConfirmed)
             {
                 return;
             }

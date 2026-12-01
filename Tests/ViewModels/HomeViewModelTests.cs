@@ -85,6 +85,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             SchoolClass createdClass = await _classServiceStub.CreateClassAsync("1A", "2025/2026");
             await _viewModel.LoadClassesAsync();
             _viewModel.SelectedClass = createdClass;
+            _dialogServiceStub.NextConfirmationResult = true;
 
             await _viewModel.DeleteClassCommand.ExecuteAsync(null);
 
@@ -154,11 +155,41 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
 
             Assert.That(_viewModel.SelectedClass, Is.EqualTo(createdClass1));
             Assert.That(_viewModel.SchoolClasses, Has.Count.EqualTo(2));
+            _dialogServiceStub.NextConfirmationResult = true;
 
             await _viewModel.DeleteClassCommand.ExecuteAsync(null);
 
             Assert.That(_viewModel.SchoolClasses, Has.Count.EqualTo(1));
             Assert.That(_viewModel.SelectedClass, Is.EqualTo(createdClass2));
+        }
+
+        [Test]
+        public async Task DeleteClassCommand_AsksForConfirmationNamingTheClass()
+        {
+            SchoolClass createdClass = await _classServiceStub.CreateClassAsync("1A", "2025/2026");
+            await _viewModel.LoadClassesAsync();
+            _dialogServiceStub.NextConfirmationResult = true;
+
+            await _viewModel.DeleteClassCommand.ExecuteAsync(null);
+
+            Assert.That(_dialogServiceStub.ShownConfirmations, Has.Count.EqualTo(1));
+            Assert.That(_dialogServiceStub.ShownConfirmations[0].Title, Is.EqualTo(Resources.Resources.Dialog_DeleteClass_Title));
+            Assert.That(_dialogServiceStub.ShownConfirmations[0].Message, Does.Contain("1A (2025/2026)"));
+            Assert.That(_dialogServiceStub.ShownConfirmations[0].ConfirmLabel, Is.EqualTo(Resources.Resources.Label_Delete));
+        }
+
+        [Test]
+        public async Task DeleteClassCommand_WhenCanceled_DeletesNothing()
+        {
+            SchoolClass createdClass = await _classServiceStub.CreateClassAsync("1A", "2025/2026");
+            await _viewModel.LoadClassesAsync();
+            _dialogServiceStub.NextConfirmationResult = false;
+
+            await _viewModel.DeleteClassCommand.ExecuteAsync(null);
+
+            Assert.That(_viewModel.SchoolClasses, Is.EqualTo(new[] { createdClass }));
+            Assert.That(_viewModel.SelectedClass, Is.EqualTo(createdClass));
+            Assert.That(await _classServiceStub.GetAllClassesAsync(), Is.EqualTo(new[] { createdClass }));
         }
 
         [Test]
