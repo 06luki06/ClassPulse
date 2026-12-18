@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text;
 using System.Threading;
 
 namespace At.luki0606.ClassPulse.ViewModels
@@ -18,6 +19,8 @@ namespace At.luki0606.ClassPulse.ViewModels
     {
         private readonly SettingsService _settingsService;
         private readonly INavigationService _navigationService;
+        private readonly IDialogService _dialogService;
+        private bool _isUpdatingLabels;
 
         /// <summary>
         /// The selected theme.
@@ -45,10 +48,12 @@ namespace At.luki0606.ClassPulse.ViewModels
         /// </summary>
         /// <param name="settingsService">The service that persists changes.</param>
         /// <param name="navigationService">The service that changes the page.</param>
-        public SettingsViewModel(SettingsService settingsService, INavigationService navigationService)
+        /// <param name="dialogService">The service that reports save failures.</param>
+        public SettingsViewModel(SettingsService settingsService, INavigationService navigationService, IDialogService dialogService)
         {
             _settingsService = settingsService;
             _navigationService = navigationService;
+            _dialogService = dialogService;
 
             AvailableThemes = BuildThemeOptions();
             AvailableLanguages = BuildLanguageOptions();
@@ -62,6 +67,11 @@ namespace At.luki0606.ClassPulse.ViewModels
 
         partial void OnSelectedThemeOptionChanged(ThemeOption? value)
         {
+            if (_isUpdatingLabels)
+            {
+                return;
+            }
+
             if (Application.Current != null && value != null)
             {
                 Application.Current.RequestedThemeVariant = value.Variant;
@@ -71,7 +81,7 @@ namespace At.luki0606.ClassPulse.ViewModels
 
         partial void OnSelectedLanguageOptionChanged(LanguageOption? value)
         {
-            if (value == null)
+            if (_isUpdatingLabels || value == null)
             {
                 return;
             }
@@ -92,29 +102,42 @@ namespace At.luki0606.ClassPulse.ViewModels
 
             string langStr = SelectedLanguageOption?.Code ?? "de";
 
-            _settingsService.SaveSettings(new AppSettings
+            if (!_settingsService.SaveSettings(new AppSettings
             {
                 Theme = themeStr,
                 Language = langStr
-            });
+            }, out string? errorMessage))
+            {
+                _ = _dialogService.ShowMessageAsync(
+                    Resources.Resources.Dialog_SettingsSaveFailed_Title,
+                    string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Resources.Resources.Dialog_SettingsSaveFailed_Message), errorMessage));
+            }
         }
 
         private void UpdateOptionLabels()
         {
-            AvailableThemes = BuildThemeOptions();
-            AvailableLanguages = BuildLanguageOptions();
+            _isUpdatingLabels = true;
+            try
+            {
+                AvailableThemes = BuildThemeOptions();
+                AvailableLanguages = BuildLanguageOptions();
 
-            OnPropertyChanged(nameof(AvailableThemes));
-            OnPropertyChanged(nameof(AvailableLanguages));
+                OnPropertyChanged(nameof(AvailableThemes));
+                OnPropertyChanged(nameof(AvailableLanguages));
 
-            ThemeVariant? currentTheme = Application.Current?.RequestedThemeVariant;
-            SelectedThemeOption = AvailableThemes.FirstOrDefault(t => t.Variant == currentTheme) ?? AvailableThemes[0];
+                ThemeVariant? currentTheme = Application.Current?.RequestedThemeVariant;
+                SelectedThemeOption = AvailableThemes.FirstOrDefault(t => t.Variant == currentTheme) ?? AvailableThemes[0];
 
-            string currentCode = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
-            SelectedLanguageOption = AvailableLanguages.FirstOrDefault(l => l.Code == currentCode) ?? AvailableLanguages[0];
+                string currentCode = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
+                SelectedLanguageOption = AvailableLanguages.FirstOrDefault(l => l.Code == currentCode) ?? AvailableLanguages[0];
 
-            OnPropertyChanged(nameof(SelectedThemeOption));
-            OnPropertyChanged(nameof(SelectedLanguageOption));
+                OnPropertyChanged(nameof(SelectedThemeOption));
+                OnPropertyChanged(nameof(SelectedLanguageOption));
+            }
+            finally
+            {
+                _isUpdatingLabels = false;
+            }
         }
 
         private static List<ThemeOption> BuildThemeOptions()

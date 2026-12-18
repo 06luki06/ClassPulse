@@ -111,6 +111,40 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             Assert.That(_dialogService.ShownMessages[0].Title, Is.EqualTo(Resources.Resources.Dialog_LoadFailed_Title));
         }
 
+        [Test]
+        public async Task InitializeAsync_WhenSettingsLoadFailed_ShowsSettingsErrorOnce()
+        {
+            string settingsFilePath = Path.Combine(Path.GetTempPath(), $"settings_test_{Guid.NewGuid()}.json");
+            try
+            {
+                File.WriteAllText(settingsFilePath, "{ invalid json");
+                SettingsService settingsService = new(settingsFilePath);
+                settingsService.LoadSettings();
+
+                HomeViewModel homeViewModel = new(_classService, _dialogService, _assessmentService, _navigationService);
+                MainWindowViewModel viewModel = new(homeViewModel, settingsService, _navigationService, _dialogService);
+
+                await viewModel.InitializeAsync();
+                await viewModel.InitializeAsync();
+
+                Assert.That(_dialogService.ShownMessages, Has.Count.EqualTo(1));
+                Assert.That(_dialogService.ShownMessages[0].Title, Is.EqualTo(Resources.Resources.Dialog_SettingsLoadFailed_Title));
+            }
+            finally
+            {
+                if (File.Exists(settingsFilePath))
+                {
+                    File.Delete(settingsFilePath);
+                }
+
+                string corruptBackupPath = $"{settingsFilePath}.corrupt";
+                if (File.Exists(corruptBackupPath))
+                {
+                    File.Delete(corruptBackupPath);
+                }
+            }
+        }
+
         private ClassDetailViewModel CreateClassPage()
         {
             return new ClassDetailViewModel(_schoolClass, _classService, _dialogService, _assessmentService, _navigationService);

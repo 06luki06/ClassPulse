@@ -1,6 +1,8 @@
 using At.luki0606.ClassPulse.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
+using System.Globalization;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace At.luki0606.ClassPulse.ViewModels
@@ -43,12 +45,19 @@ namespace At.luki0606.ClassPulse.ViewModels
         }
 
         /// <summary>
-        /// Loads the start page. Call it once, when the main window has opened.
+        /// Loads the start page and reports any settings load failure that occurred before the window opened.
         /// </summary>
-        /// <returns>A task that completes when the page has loaded or its error has been shown.</returns>
-        public Task InitializeAsync()
+        /// <returns>A task that completes when the page has loaded and any startup messages have been shown.</returns>
+        public async Task InitializeAsync()
         {
-            return LoadPageAsync(HomeVm);
+            await LoadPageAsync(HomeVm);
+
+            if (_settingsService.ConsumeLoadError() is string loadError)
+            {
+                await _dialogService.ShowMessageAsync(
+                    Resources.Resources.Dialog_SettingsLoadFailed_Title,
+                    string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Resources.Resources.Dialog_SettingsLoadFailed_Message), loadError));
+            }
         }
 
         /// <summary>
@@ -75,7 +84,7 @@ namespace At.luki0606.ClassPulse.ViewModels
         /// </summary>
         public void NavigateToSettings()
         {
-            CurrentView = new SettingsViewModel(_settingsService, _navigationService);
+            CurrentView = new SettingsViewModel(_settingsService, _navigationService, _dialogService);
         }
 
         /// <summary>

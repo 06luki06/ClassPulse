@@ -131,8 +131,8 @@ A dialog's view model raises `OnCloseRequested`, and `AvaloniaDialogService` sub
 
 ## Settings, theme and language
 
-- `SettingsService` stores `AppSettings` in `%LOCALAPPDATA%\ClassPulse\settings.json`. If reading fails it uses the defaults, and it ignores write failures.
-- `SettingsViewModel` applies and saves changes immediately.
+- `SettingsService` stores `AppSettings` in `%LOCALAPPDATA%\ClassPulse\settings.json`. If reading or parsing fails, it falls back to defaults, backs up a corrupt JSON file to `settings.json.corrupt`, and keeps the error so `MainWindowViewModel.InitializeAsync` reports it once the window is open.
+- `SettingsViewModel` applies and saves changes immediately, and shows an error dialog if saving fails.
 - Supported languages are `de` (default) and `en`. The neutral resources are English.
 - AXAML reads text through `x:Static`, which is evaluated when a view is created. Text changes after a language switch only in views created afterward.
 

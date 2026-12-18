@@ -250,6 +250,42 @@ namespace At.luki0606.ClassPulse.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The saved settings could not be loaded ({0}). Default settings are used for now..
+        /// </summary>
+        public static string Dialog_SettingsLoadFailed_Message {
+            get {
+                return ResourceManager.GetString("Dialog_SettingsLoadFailed_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not load settings.
+        /// </summary>
+        public static string Dialog_SettingsLoadFailed_Title {
+            get {
+                return ResourceManager.GetString("Dialog_SettingsLoadFailed_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The settings could not be saved ({0}). Your changes will not persist after closing the app..
+        /// </summary>
+        public static string Dialog_SettingsSaveFailed_Message {
+            get {
+                return ResourceManager.GetString("Dialog_SettingsSaveFailed_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not save settings.
+        /// </summary>
+        public static string Dialog_SettingsSaveFailed_Title {
+            get {
+                return ResourceManager.GetString("Dialog_SettingsSaveFailed_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to An unexpected error has occured:.
         /// </summary>
         public static string General_ExceptionHasOccured {
