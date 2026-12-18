@@ -106,6 +106,15 @@ namespace At.luki0606.ClassPulse.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The class was not saved. The school year must be in the format YYYY/YYYY, for example 2025/2026..
+        /// </summary>
+        public static string Dialog_InvalidSchoolYear_Message {
+            get {
+                return ResourceManager.GetString("Dialog_InvalidSchoolYear_Message", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The exam was not saved. The weight must be a number greater than 0, for example 1 or 0.5..
         /// </summary>
         public static string Dialog_InvalidWeight_Message {
@@ -219,6 +228,15 @@ namespace At.luki0606.ClassPulse.Resources {
         public static string Dialog_RemovePupil_Title {
             get {
                 return ResourceManager.GetString("Dialog_RemovePupil_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing was saved. Please fill in all required fields..
+        /// </summary>
+        public static string Dialog_RequiredFields_Message {
+            get {
+                return ResourceManager.GetString("Dialog_RequiredFields_Message", resourceCulture);
             }
         }
         

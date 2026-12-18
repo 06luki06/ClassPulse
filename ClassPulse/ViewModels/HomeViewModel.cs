@@ -85,7 +85,7 @@ namespace At.luki0606.ClassPulse.ViewModels
         }
 
         /// <summary>
-        /// Asks for a name and school year and creates a class if the user confirms with non-blank values.
+        /// Asks for a name and school year and creates a class if the user confirms with valid values.
         /// </summary>
         /// <returns>A task that completes when the dialog is closed and the class is saved.</returns>
         [RelayCommand]
@@ -105,12 +105,25 @@ namespace At.luki0606.ClassPulse.ViewModels
                 string name = result.ViewModel.GetValue(Resources.Resources.Label_ClassName);
                 string schoolYear = result.ViewModel.GetValue(Resources.Resources.Label_SchoolYear);
 
-                if (!string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(schoolYear))
+                if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(schoolYear))
                 {
-                    SchoolClass newClass = await _classService.CreateClassAsync(name, schoolYear);
-                    SchoolClasses.Add(newClass);
-                    SelectedClass = newClass;
+                    await _dialogService.ShowMessageAsync(
+                        Resources.Resources.Dialog_InvalidInput_Title,
+                        Resources.Resources.Dialog_RequiredFields_Message);
+                    return;
                 }
+
+                if (!SchoolClass.IsValidSchoolYear(schoolYear))
+                {
+                    await _dialogService.ShowMessageAsync(
+                        Resources.Resources.Dialog_InvalidInput_Title,
+                        Resources.Resources.Dialog_InvalidSchoolYear_Message);
+                    return;
+                }
+
+                SchoolClass newClass = await _classService.CreateClassAsync(name, schoolYear);
+                SchoolClasses.Add(newClass);
+                SelectedClass = newClass;
             }
         }
 
