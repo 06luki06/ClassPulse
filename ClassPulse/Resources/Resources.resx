@@ -264,8 +264,14 @@
   <data name="Dialog_InvalidInput_Title" xml:space="preserve">
     <value>Invalid input</value>
   </data>
+  <data name="Dialog_InvalidSchoolYear_Message" xml:space="preserve">
+    <value>The class was not saved. The school year must be in the format YYYY/YYYY, for example 2025/2026.</value>
+  </data>
   <data name="Dialog_InvalidWeight_Message" xml:space="preserve">
     <value>The exam was not saved. The weight must be a number greater than 0, for example 1 or 0.5.</value>
+  </data>
+  <data name="Dialog_RequiredFields_Message" xml:space="preserve">
+    <value>Nothing was saved. Please fill in all required fields.</value>
   </data>
   <data name="Dialog_LoadFailed_Title" xml:space="preserve">
     <value>Loading failed</value>

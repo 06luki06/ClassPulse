@@ -67,6 +67,16 @@ namespace At.luki0606.ClassPulse.Data.Entities
             SchoolYear = schoolYear;
         }
 
+        /// <summary>
+        /// Checks whether a school year matches the required <c>YYYY/YYYY</c> format, so that callers can reject input without duplicating the rule.
+        /// </summary>
+        /// <param name="schoolYear">The school year to check.</param>
+        /// <returns><see langword="true"/> if <paramref name="schoolYear"/> matches <c>YYYY/YYYY</c>; otherwise <see langword="false"/>.</returns>
+        public static bool IsValidSchoolYear(string? schoolYear)
+        {
+            return schoolYear != null && _schoolYearRegex.IsMatch(schoolYear);
+        }
+
         private static void ValidateName(string name)
         {
             if (string.IsNullOrWhiteSpace(name))
@@ -77,7 +87,7 @@ namespace At.luki0606.ClassPulse.Data.Entities
 
         private static void ValidateSchoolYear(string schoolYear)
         {
-            if (schoolYear == null || !_schoolYearRegex.IsMatch(schoolYear))
+            if (!IsValidSchoolYear(schoolYear))
             {
                 throw new ArgumentException("Invalid school year format.", nameof(schoolYear));
             }

@@ -212,5 +212,71 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
 
             Assert.That(_navigationServiceStub.SettingsNavigationCount, Is.EqualTo(1));
         }
+
+        [TestCase("", "2025/2026")]
+        [TestCase("   ", "2025/2026")]
+        [TestCase("1A", "")]
+        [TestCase("1A", "   ")]
+        public async Task CreateClassAsync_WithBlankFields_CreatesNothingAndReportsProblem(string className, string schoolYear)
+        {
+            _dialogServiceStub.NextInputResult = new InputDialogResult(
+                IsConfirmed: true,
+                ViewModel: new InputDialogViewModel("Title", "Message",
+                [
+                    new InputField(Resources.Resources.Label_ClassName, "", className),
+                    new InputField(Resources.Resources.Label_SchoolYear, "", schoolYear)
+                ])
+            );
+
+            await _viewModel.CreateClassCommand.ExecuteAsync(null);
+
+            Assert.That(_viewModel.SchoolClasses, Is.Empty);
+            Assert.That(await _classServiceStub.GetAllClassesAsync(), Is.Empty);
+            Assert.That(_dialogServiceStub.ShownMessages, Has.Count.EqualTo(1));
+            Assert.That(_dialogServiceStub.ShownMessages[0].Title, Is.EqualTo(Resources.Resources.Dialog_InvalidInput_Title));
+            Assert.That(_dialogServiceStub.ShownMessages[0].Message, Is.EqualTo(Resources.Resources.Dialog_RequiredFields_Message));
+        }
+
+        [TestCase("2025")]
+        [TestCase("25/26")]
+        [TestCase("2025-2026")]
+        [TestCase("2025/26")]
+        public async Task CreateClassAsync_WithInvalidSchoolYear_CreatesNothingAndReportsProblem(string invalidSchoolYear)
+        {
+            _dialogServiceStub.NextInputResult = new InputDialogResult(
+                IsConfirmed: true,
+                ViewModel: new InputDialogViewModel("Title", "Message",
+                [
+                    new InputField(Resources.Resources.Label_ClassName, "", "1A"),
+                    new InputField(Resources.Resources.Label_SchoolYear, "", invalidSchoolYear)
+                ])
+            );
+
+            await _viewModel.CreateClassCommand.ExecuteAsync(null);
+
+            Assert.That(_viewModel.SchoolClasses, Is.Empty);
+            Assert.That(await _classServiceStub.GetAllClassesAsync(), Is.Empty);
+            Assert.That(_dialogServiceStub.ShownMessages, Has.Count.EqualTo(1));
+            Assert.That(_dialogServiceStub.ShownMessages[0].Title, Is.EqualTo(Resources.Resources.Dialog_InvalidInput_Title));
+            Assert.That(_dialogServiceStub.ShownMessages[0].Message, Is.EqualTo(Resources.Resources.Dialog_InvalidSchoolYear_Message));
+        }
+
+        [Test]
+        public async Task CreateClassAsync_WhenCanceledWithInvalidSchoolYear_ShowsNoMessage()
+        {
+            _dialogServiceStub.NextInputResult = new InputDialogResult(
+                IsConfirmed: false,
+                ViewModel: new InputDialogViewModel("Title", "Message",
+                [
+                    new InputField(Resources.Resources.Label_ClassName, "", "1A"),
+                    new InputField(Resources.Resources.Label_SchoolYear, "", "2025")
+                ])
+            );
+
+            await _viewModel.CreateClassCommand.ExecuteAsync(null);
+
+            Assert.That(_viewModel.SchoolClasses, Is.Empty);
+            Assert.That(_dialogServiceStub.ShownMessages, Is.Empty);
+        }
     }
 }

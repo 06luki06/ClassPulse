@@ -400,5 +400,87 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             Assert.That(_navigationService.StudentDetailNavigations, Has.Count.EqualTo(1));
             Assert.That(_navigationService.StudentDetailNavigations[0].StudentId, Is.EqualTo(student.Id));
         }
+
+        [TestCase("", "Mustermann")]
+        [TestCase("   ", "Mustermann")]
+        [TestCase("Max", "")]
+        [TestCase("Max", "   ")]
+        public async Task AddStudentCommand_WithBlankFields_CreatesNothingAndReportsProblem(string firstName, string lastName)
+        {
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
+            await vm.LoadDataAsync();
+
+            _dialogService.NextInputResult = new InputDialogResult(
+                IsConfirmed: true,
+                ViewModel: new InputDialogViewModel("Title", "Message",
+                [
+                    new InputField(Resources.Resources.Label_FirstName, "", firstName),
+                    new InputField(Resources.Resources.Label_LastName, "", lastName)
+                ])
+            );
+
+            await vm.AddStudentCommand.ExecuteAsync(null);
+
+            Assert.That(await _classService.GetStudentsByClassIdAsync(_testClass.Id), Is.Empty);
+            AssertRequiredFieldsWereReported();
+        }
+
+        [TestCase("")]
+        [TestCase("   ")]
+        public async Task AddAssessmentCommand_WithBlankTitle_CreatesNothingAndReportsProblem(string title)
+        {
+            Subject subject = await _classService.CreateSubjectAsync("Mathematics", "M");
+            Student student = await _classService.AddStudentToSchoolClassAsync(_testClass.Id, "Max", "Mustermann");
+            _assessmentService.RegisterStudentToClass(student.Id, _testClass.Id);
+
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
+            await vm.LoadDataAsync();
+
+            _dialogService.NextInputResult = new InputDialogResult(
+                IsConfirmed: true,
+                ViewModel: new InputDialogViewModel("Title", "Message",
+                [
+                    new InputField(Resources.Resources.Label_Subject, "", "M - Mathematics"),
+                    new InputField(Resources.Resources.Label_Titel, "", title),
+                    new InputField(Resources.Resources.Label_Weight, "1", "1")
+                ])
+            );
+
+            await vm.AddAssessmentCommand.ExecuteAsync(null);
+
+            Assert.That(await _assessmentService.GetAssessmentsByTitleAndSubjectAsync(_testClass.Id, subject.Id, title), Is.Empty);
+            AssertRequiredFieldsWereReported();
+        }
+
+        [TestCase("", "M")]
+        [TestCase("   ", "M")]
+        [TestCase("Mathematics", "")]
+        [TestCase("Mathematics", "   ")]
+        public async Task AddSubjectCommand_WithBlankFields_CreatesNothingAndReportsProblem(string subjectName, string shortName)
+        {
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
+            await vm.LoadDataAsync();
+
+            _dialogService.NextInputResult = new InputDialogResult(
+                IsConfirmed: true,
+                ViewModel: new InputDialogViewModel("Title", "Message",
+                [
+                    new InputField(Resources.Resources.Label_SubjectName, "", subjectName),
+                    new InputField(Resources.Resources.Label_ShortName, "", shortName)
+                ])
+            );
+
+            await vm.AddSubjectCommand.ExecuteAsync(null);
+
+            Assert.That(await _classService.GetAllSubjectsAsync(), Is.Empty);
+            AssertRequiredFieldsWereReported();
+        }
+
+        private void AssertRequiredFieldsWereReported()
+        {
+            Assert.That(_dialogService.ShownMessages, Has.Count.EqualTo(1));
+            Assert.That(_dialogService.ShownMessages[0].Title, Is.EqualTo(Resources.Resources.Dialog_InvalidInput_Title));
+            Assert.That(_dialogService.ShownMessages[0].Message, Is.EqualTo(Resources.Resources.Dialog_RequiredFields_Message));
+        }
     }
 }
