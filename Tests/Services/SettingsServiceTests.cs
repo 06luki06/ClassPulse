@@ -23,6 +23,12 @@ namespace At.luki0606.ClassPulse.Tests.Services
             {
                 File.Delete(_tempFilePath);
             }
+
+            string corruptBackupPath = $"{_tempFilePath}.corrupt";
+            if (File.Exists(corruptBackupPath))
+            {
+                File.Delete(corruptBackupPath);
+            }
         }
 
         [Test]
@@ -33,6 +39,7 @@ namespace At.luki0606.ClassPulse.Tests.Services
             Assert.That(settings, Is.Not.Null);
             Assert.That(settings.Theme, Is.EqualTo("System"));
             Assert.That(settings.Language, Is.EqualTo("de"));
+            Assert.That(_service.LastLoadError, Is.Null);
         }
 
         [Test]
@@ -44,8 +51,10 @@ namespace At.luki0606.ClassPulse.Tests.Services
                 Language = "en"
             };
 
-            _service.SaveSettings(newSettings);
+            bool saved = _service.SaveSettings(newSettings, out string? errorMessage);
 
+            Assert.That(saved, Is.True);
+            Assert.That(errorMessage, Is.Null);
             Assert.That(File.Exists(_tempFilePath), Is.True);
 
             AppSettings loadedSettings = _service.LoadSettings();
@@ -54,14 +63,52 @@ namespace At.luki0606.ClassPulse.Tests.Services
         }
 
         [Test]
-        public void LoadSettings_WhenFileIsCorrupted_ShouldCatchExceptionAndReturnDefaults()
+        public void LoadSettings_WhenFileIsCorrupted_ShouldReportErrorBackUpFileAndReturnDefaults()
         {
-            File.WriteAllText(_tempFilePath, "{ invalid_json: ... }");
+            const string corruptJson = "{ invalid_json: ... }";
+            File.WriteAllText(_tempFilePath, corruptJson);
 
             AppSettings settings = _service.LoadSettings();
 
             Assert.That(settings, Is.Not.Null);
             Assert.That(settings.Theme, Is.EqualTo("System"));
+            Assert.That(_service.LastLoadError, Is.Not.Null.And.Not.Empty);
+            Assert.That(File.Exists($"{_tempFilePath}.corrupt"), Is.True);
+            Assert.That(File.ReadAllText($"{_tempFilePath}.corrupt"), Is.EqualTo(corruptJson));
+            Assert.That(_service.ConsumeLoadError(), Is.Not.Null.And.Not.Empty);
+            Assert.That(_service.ConsumeLoadError(), Is.Null);
+        }
+
+        [Test]
+        public void LoadSettings_WhenFileCannotBeRead_ShouldReportErrorAndReturnDefaults()
+        {
+            File.WriteAllText(_tempFilePath, "{\"Theme\":\"Dark\"}");
+            using FileStream lockStream = new(_tempFilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+
+            AppSettings settings = _service.LoadSettings();
+
+            Assert.That(settings.Theme, Is.EqualTo("System"));
+            Assert.That(_service.LastLoadError, Is.Not.Null.And.Not.Empty);
+        }
+
+        [Test]
+        public void SaveSettings_WhenWriteFails_ShouldReturnFalseAndReportError()
+        {
+            string missingDirectoryPath = Path.Combine(Path.GetTempPath(), $"missing_{Guid.NewGuid()}", "settings.json");
+            SettingsService service = new(missingDirectoryPath);
+
+            bool saved = service.SaveSettings(new AppSettings(), out string? errorMessage);
+
+            Assert.That(saved, Is.False);
+            Assert.That(errorMessage, Is.Not.Null.And.Not.Empty);
+        }
+
+        [Test]
+        public void SaveSettings_WithUnexpectedException_DoesNotSwallowIt()
+        {
+            SettingsService service = new(null!);
+
+            Assert.Throws<ArgumentNullException>(() => service.SaveSettings(new AppSettings(), out _));
         }
     }
 }

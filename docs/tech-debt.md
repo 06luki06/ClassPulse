@@ -8,9 +8,7 @@ Each item links to the GitHub issue that describes what to do.
 
 ## Possible defects
 
-| ID | Issue | Location | Problem | Effect |
-|---|---|---|---|---|
-| TD-10 | [#21](https://github.com/06luki06/ClassPulse/issues/21) | `SettingsService` | Empty `catch` blocks hide read and write failures. | Settings can be lost without any message. |
+All items in this section have been resolved.
 
 ## Architecture
 

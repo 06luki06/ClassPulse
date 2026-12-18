@@ -1,4 +1,5 @@
 using At.luki0606.ClassPulse.Data;
+using System;
 using System.IO;
 using System.Text.Json;
 
@@ -14,6 +15,11 @@ namespace At.luki0606.ClassPulse.Services
         {
             WriteIndented = true
         };
+
+        /// <summary>
+        /// Gets the error message from the last <see cref="LoadSettings"/> call, or <see langword="null"/> if loading succeeded or no file existed.
+        /// </summary>
+        public string? LastLoadError { get; private set; }
 
         /// <summary>
         /// Initializes a new instance that uses <c>settings.json</c> in the application data folder.
@@ -32,11 +38,14 @@ namespace At.luki0606.ClassPulse.Services
         }
 
         /// <summary>
-        /// Loads the settings.
+        /// Loads the settings. If reading or parsing fails, <see cref="LastLoadError"/> is set and defaults are returned.
+        /// A corrupt JSON file is copied to <c>.corrupt</c> so it is not lost on the next save.
         /// </summary>
         /// <returns>The stored settings, or the defaults if the file is missing or cannot be read.</returns>
         public AppSettings LoadSettings()
         {
+            LastLoadError = null;
+
             if (!File.Exists(_settingsFilePath))
             {
                 return new AppSettings();
@@ -46,28 +55,79 @@ namespace At.luki0606.ClassPulse.Services
             {
                 string json = File.ReadAllText(_settingsFilePath);
                 return JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
-
             }
-            catch
+            catch (JsonException ex)
             {
+                LastLoadError = ex.Message;
+                TryBackupCorruptFile();
+                return new AppSettings();
+            }
+            catch (IOException ex)
+            {
+                LastLoadError = ex.Message;
+                return new AppSettings();
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                LastLoadError = ex.Message;
                 return new AppSettings();
             }
         }
 
         /// <summary>
-        /// Saves the settings. Failures are ignored.
+        /// Returns and clears <see cref="LastLoadError"/> so a startup load failure is reported once.
+        /// </summary>
+        /// <returns>The error message if the last load failed; otherwise <see langword="null"/>.</returns>
+        public string? ConsumeLoadError()
+        {
+            string? error = LastLoadError;
+            LastLoadError = null;
+            return error;
+        }
+
+        /// <summary>
+        /// Saves the settings to disk.
         /// </summary>
         /// <param name="settings">The settings to save.</param>
-        public void SaveSettings(AppSettings settings)
+        /// <param name="errorMessage">The error message if saving failed; otherwise <see langword="null"/>.</param>
+        /// <returns><see langword="true"/> if the settings were saved; <see langword="false"/> if an I/O or permission error occurred.</returns>
+        public bool SaveSettings(AppSettings settings, out string? errorMessage)
         {
             try
             {
                 string json = JsonSerializer.Serialize(settings, _jsonOptions);
                 File.WriteAllText(_settingsFilePath, json);
+                errorMessage = null;
+                return true;
             }
-            catch
+            catch (IOException ex)
             {
-                // Handle exceptions if needed
+                errorMessage = ex.Message;
+                return false;
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                errorMessage = ex.Message;
+                return false;
+            }
+            catch (JsonException ex)
+            {
+                errorMessage = ex.Message;
+                return false;
+            }
+        }
+
+        private void TryBackupCorruptFile()
+        {
+            try
+            {
+                File.Copy(_settingsFilePath, $"{_settingsFilePath}.corrupt", overwrite: true);
+            }
+            catch (IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
             }
         }
     }
