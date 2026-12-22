@@ -105,7 +105,7 @@ Tests rely on these exception types, so changing one is a behavior change.
 
 ### Normalization
 
-Entities trim names, notes, feedback and note text, and convert subject codes to upper case. `Assessment.Title` is not trimmed, and the school year is not trimmed.
+Entities trim names, titles, notes, feedback and note text, and convert subject codes to upper case. The school year is not trimmed.
 
 ## Deleting
 

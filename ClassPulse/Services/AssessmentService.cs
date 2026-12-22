@@ -136,10 +136,11 @@ namespace At.luki0606.ClassPulse.Services
         /// <inheritdoc/>
         public async Task<List<Assessment>> GetAssessmentsByTitleAndSubjectAsync(Guid schoolClassId, Guid subjectId, string title)
         {
+            string trimmedTitle = title.Trim();
             await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
             return await dbContext.Assessments
                 .Where(a => a.SubjectId == subjectId &&
-                            a.Title == title &&
+                            a.Title.Trim() == trimmedTitle &&
                             a.Student != null &&
                             a.Student.SchoolClassId == schoolClassId)
                 .OrderBy(a => a.Student!.LastName)

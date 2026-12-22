@@ -15,7 +15,7 @@ namespace At.luki0606.ClassPulse.Services
         /// </summary>
         /// <param name="schoolClassId">The identifier of the class.</param>
         /// <param name="subjectId">The identifier of the subject.</param>
-        /// <param name="title">The title. It must not be blank.</param>
+        /// <param name="title">The title. It must not be blank and is trimmed.</param>
         /// <param name="assessmentDate">The date of the assessment.</param>
         /// <param name="weight">The weight. It must be greater than zero.</param>
         /// <returns>The created results.</returns>
@@ -82,7 +82,7 @@ namespace At.luki0606.ClassPulse.Services
         /// </summary>
         /// <param name="schoolClassId">The identifier of the class.</param>
         /// <param name="subjectId">The identifier of the subject.</param>
-        /// <param name="title">The exact title of the assessment.</param>
+        /// <param name="title">The title of the assessment. Surrounding whitespace is ignored when matching.</param>
         /// <returns>The matching results.</returns>
         Task<List<Assessment>> GetAssessmentsByTitleAndSubjectAsync(Guid schoolClassId, Guid subjectId, string title);
     }

@@ -53,11 +53,11 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <exception cref="ArgumentException"><paramref name="text"/> is empty or whitespace, or <paramref name="studentId"/> or <paramref name="subjectId"/> is empty.</exception>
         public SubjectNote(string text, Guid studentId, Guid subjectId)
         {
-            EntityValidation.ThrowIfNullOrWhiteSpace(text);
+            string trimmedText = EntityValidation.RequireTrimmed(text);
             EntityValidation.ThrowIfEmpty(studentId);
             EntityValidation.ThrowIfEmpty(subjectId);
             Id = Guid.NewGuid();
-            Text = text.Trim();
+            Text = trimmedText;
             CreatedAt = DateTime.Now;
             StudentId = studentId;
             SubjectId = subjectId;
@@ -71,8 +71,7 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <exception cref="ArgumentException"><paramref name="text"/> is empty or whitespace.</exception>
         public void UpdateText(string text)
         {
-            EntityValidation.ThrowIfNullOrWhiteSpace(text);
-            Text = text.Trim();
+            Text = EntityValidation.RequireTrimmed(text);
         }
     }
 }

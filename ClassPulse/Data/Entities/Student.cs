@@ -69,14 +69,14 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <exception cref="ArgumentException"><paramref name="firstName"/> or <paramref name="lastName"/> is empty or whitespace, or <paramref name="schoolClassId"/> is empty.</exception>
         public Student(string firstName, string lastName, Guid schoolClassId, string? generalNotes = null)
         {
-            EntityValidation.ThrowIfNullOrWhiteSpace(firstName);
-            EntityValidation.ThrowIfNullOrWhiteSpace(lastName);
+            string trimmedFirstName = EntityValidation.RequireTrimmed(firstName);
+            string trimmedLastName = EntityValidation.RequireTrimmed(lastName);
             EntityValidation.ThrowIfEmpty(schoolClassId);
             Id = Guid.NewGuid();
-            FirstName = firstName.Trim();
-            LastName = lastName.Trim();
+            FirstName = trimmedFirstName;
+            LastName = trimmedLastName;
             SchoolClassId = schoolClassId;
-            GeneralNotes = generalNotes?.Trim();
+            GeneralNotes = EntityValidation.TrimOptional(generalNotes);
         }
 
         /// <summary>
@@ -90,13 +90,13 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <exception cref="ArgumentException"><paramref name="firstName"/> or <paramref name="lastName"/> is empty or whitespace, or <paramref name="schoolClassId"/> is empty.</exception>
         public void UpdateDetails(string firstName, string lastName, Guid schoolClassId, string? generalNotes = null)
         {
-            EntityValidation.ThrowIfNullOrWhiteSpace(firstName);
-            EntityValidation.ThrowIfNullOrWhiteSpace(lastName);
+            string trimmedFirstName = EntityValidation.RequireTrimmed(firstName);
+            string trimmedLastName = EntityValidation.RequireTrimmed(lastName);
             EntityValidation.ThrowIfEmpty(schoolClassId);
-            FirstName = firstName.Trim();
-            LastName = lastName.Trim();
+            FirstName = trimmedFirstName;
+            LastName = trimmedLastName;
             SchoolClassId = schoolClassId;
-            GeneralNotes = generalNotes?.Trim();
+            GeneralNotes = EntityValidation.TrimOptional(generalNotes);
         }
 
         /// <summary>
@@ -105,7 +105,7 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <param name="generalNotes">The new notes, or <see langword="null"/> to clear them. They are trimmed.</param>
         public void UpdateGeneralNotes(string? generalNotes)
         {
-            GeneralNotes = generalNotes?.Trim();
+            GeneralNotes = EntityValidation.TrimOptional(generalNotes);
         }
 
         /// <summary>
