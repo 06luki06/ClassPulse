@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
 	<Version>1.0.0</Version>
 	<NeutralLanguage>en</NeutralLanguage>
 	<GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -26,12 +26,12 @@
     <PackageReference Include="FluentIcons.Avalonia" Version="2.1.345" />
 	  <PackageReference Include="HotAvalonia" Version="3.1.5" />
 <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="12.2.1" PrivateAssets="All" Publish="True" />
-	<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
-	<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.15">
+	<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
+	<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="11.0.1">
 		<PrivateAssets>all</PrivateAssets>
 		<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 	</PackageReference>
-	<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+	<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>

@@ -7,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -78,7 +77,7 @@ namespace At.luki0606.ClassPulse.ViewModels
                 SchoolClasses.Add(schoolClass);
             }
 
-            if (SchoolClasses.Any())
+            if (SchoolClasses.Count > 0)
             {
                 SelectedClass = SchoolClasses[0];
             }
@@ -147,7 +146,7 @@ namespace At.luki0606.ClassPulse.ViewModels
             await _classService.DeleteClassAsync(SelectedClass.Id);
             SchoolClasses.Remove(SelectedClass);
 
-            if (SchoolClasses.Any())
+            if (SchoolClasses.Count > 0)
             {
                 SelectedClass = SchoolClasses[0];
             }
