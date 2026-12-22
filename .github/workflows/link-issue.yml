@@ -1,0 +1,38 @@
+name: Link issue
+
+on:
+  pull_request:
+    types: [opened, edited]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    if: startsWith(github.head_ref, 'issue/')
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const match = /^issue\/(\d+)$/.exec(context.payload.pull_request.head.ref);
+            if (!match) {
+              return;
+            }
+
+            const issueNumber = match[1];
+            const body = context.payload.pull_request.body ?? '';
+            const closingPattern = new RegExp(`\\b(?:close|closes|closed|fix|fixes|fixed|resolve|resolves|resolved)\\s+#${issueNumber}\\b`, 'i');
+            if (closingPattern.test(body)) {
+              return;
+            }
+
+            const separator = body.trim().length > 0 ? '\n\n' : '';
+            const updatedBody = `${body}${separator}Closes #${issueNumber}`;
+
+            await github.rest.pulls.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+              body: updatedBody
+            });

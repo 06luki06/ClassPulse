@@ -73,8 +73,8 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
 
             List<Student> results = [.. _schoolClasses
                 .SelectMany(c => c.Students ?? Enumerable.Empty<Student>())
-                .Where(s => s.FirstName!.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
-                            s.LastName!.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))];
+                .Where(s => s.FirstName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+                            s.LastName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))];
 
             return Task.FromResult(results);
         }

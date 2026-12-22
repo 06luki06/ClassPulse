@@ -93,6 +93,9 @@ namespace At.luki0606.ClassPulse.Data
 
             modelBuilder.Entity<Student>(entity =>
             {
+                // Keep these columns nullable in SQLite so the schema stays identical to existing databases.
+                entity.Property(s => s.FirstName).IsRequired(false);
+                entity.Property(s => s.LastName).IsRequired(false);
                 entity.Navigation(s => s.SchoolClass).AutoInclude();
                 entity.Navigation(s => s.Assessments).AutoInclude();
                 entity.Navigation(s => s.SubjectNotes).AutoInclude();
@@ -105,6 +108,8 @@ namespace At.luki0606.ClassPulse.Data
 
             modelBuilder.Entity<SubjectNote>(entity =>
             {
+                // Keep this column nullable in SQLite so the schema stays identical to existing databases.
+                entity.Property(sn => sn.Text).IsRequired(false);
                 entity.Navigation(sn => sn.Subject).AutoInclude();
             });
         }

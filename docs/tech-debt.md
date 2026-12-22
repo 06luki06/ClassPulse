@@ -18,7 +18,6 @@ All items in this section have been resolved.
 
 | ID | Issue | Location | Problem |
 |---|---|---|---|
-| TD-13 | [#24](https://github.com/06luki06/ClassPulse/issues/24) | `Student.FirstName`, `Student.LastName`, `SubjectNote.Text` | These are declared nullable, although the constructors reject blank values. |
 | TD-14 | [#25](https://github.com/06luki06/ClassPulse/issues/25) | Entities | Blank strings and empty IDs throw different exception types across entities. See [domain.md](domain.md#validation). |
 | TD-15 | [#26](https://github.com/06luki06/ClassPulse/issues/26) | `Assessment.Title` | Unlike other text, the title is not trimmed. |
 | TD-16 | [#27](https://github.com/06luki06/ClassPulse/issues/27) | `SubjectNote` constructor | It reads `DateTime.Now` directly, so tests cannot control the time. |

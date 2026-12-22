@@ -27,6 +27,7 @@ All primary keys are GUIDs created in the entity constructor.
 - Each entity has a private parameterless constructor for EF Core.
 - Public constructors and methods validate their input.
 - Collections are private `List<T>` fields, exposed as `IReadOnlyCollection<T>`.
+- `Student.FirstName`, `Student.LastName` and `SubjectNote.Text` are non-nullable in C#, but mapped with `IsRequired(false)` in `AppDbContext` so the SQLite schema stays identical to existing databases.
 
 ## Automatic loading
 

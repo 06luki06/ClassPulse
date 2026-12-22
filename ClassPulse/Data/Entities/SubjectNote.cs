@@ -14,7 +14,7 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <summary>
         /// Gets the note text.
         /// </summary>
-        public string? Text { get; private set; }
+        public string Text { get; private set; }
         /// <summary>
         /// Gets the local time at which the note was created.
         /// </summary>
