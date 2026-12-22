@@ -151,7 +151,7 @@ namespace At.luki0606.ClassPulse.ViewModels
         [RelayCommand]
         private async Task AddAssessmentAsync()
         {
-            if (!Subjects.Any())
+            if (Subjects.Count == 0)
             {
                 return;
             }

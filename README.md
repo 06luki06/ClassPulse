@@ -4,7 +4,7 @@ ClassPulse is a Windows desktop app that helps teachers manage classes, students
 
 ## Development
 
-You need Windows and the .NET SDK version from `global.json`, which includes the .NET 10 runtime.
+You need Windows and the .NET SDK version from `global.json`, which includes the .NET 11 runtime.
 
 ```powershell
 dotnet build ClassPulse.slnx
