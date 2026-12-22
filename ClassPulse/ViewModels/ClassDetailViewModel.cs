@@ -135,18 +135,23 @@ namespace At.luki0606.ClassPulse.ViewModels
             {
                 string firstName = result.ViewModel.GetValue(Resources.Resources.Label_FirstName);
                 string lastName = result.ViewModel.GetValue(Resources.Resources.Label_LastName);
-                if (!string.IsNullOrWhiteSpace(firstName) && !string.IsNullOrWhiteSpace(lastName))
+                if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName))
                 {
-                    await _classService.AddStudentToSchoolClassAsync(SelectedClass.Id, firstName, lastName);
-                    await LoadDataAsync();
+                    await _dialogService.ShowMessageAsync(
+                        Resources.Resources.Dialog_InvalidInput_Title,
+                        Resources.Resources.Dialog_RequiredFields_Message);
+                    return;
                 }
+
+                await _classService.AddStudentToSchoolClassAsync(SelectedClass.Id, firstName, lastName);
+                await LoadDataAsync();
             }
         }
 
         [RelayCommand]
         private async Task AddAssessmentAsync()
         {
-            if (!Subjects.Any())
+            if (Subjects.Count == 0)
             {
                 return;
             }
@@ -187,6 +192,14 @@ namespace At.luki0606.ClassPulse.ViewModels
                 string shortName = selectedOption.Split(" - ")[0];
                 SubjectDto? selectedSubject = Subjects.FirstOrDefault(s => s.ShortName == shortName) ?? Subjects[0];
 
+                if (string.IsNullOrWhiteSpace(title))
+                {
+                    await _dialogService.ShowMessageAsync(
+                        Resources.Resources.Dialog_InvalidInput_Title,
+                        Resources.Resources.Dialog_RequiredFields_Message);
+                    return;
+                }
+
                 // NumberStyles.Float excludes AllowThousands. Otherwise "0.5" under German culture would parse as 5.
                 if (!double.TryParse(weightStr, NumberStyles.Float, CultureInfo.CurrentCulture, out double weight)
                     || !Assessment.IsValidWeight(weight))
@@ -197,18 +210,15 @@ namespace At.luki0606.ClassPulse.ViewModels
                     return;
                 }
 
-                if (!string.IsNullOrWhiteSpace(title))
-                {
-                    await _assessmentService.CreateClassAssessmentAsync(
-                        schoolClassId: SelectedClass.Id,
-                        subjectId: selectedSubject.Id,
-                        title: title,
-                        weight: weight,
-                        assessmentDate: DateTime.Now
-                    );
+                await _assessmentService.CreateClassAssessmentAsync(
+                    schoolClassId: SelectedClass.Id,
+                    subjectId: selectedSubject.Id,
+                    title: title,
+                    weight: weight,
+                    assessmentDate: DateTime.Now
+                );
 
-                    await LoadDataAsync();
-                }
+                await LoadDataAsync();
             }
         }
 
@@ -225,11 +235,16 @@ namespace At.luki0606.ClassPulse.ViewModels
             {
                 string name = result.ViewModel.GetValue(Resources.Resources.Label_SubjectName);
                 string code = result.ViewModel.GetValue(Resources.Resources.Label_ShortName);
-                if (!string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(code))
+                if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(code))
                 {
-                    await _classService.CreateSubjectAsync(name, code);
-                    await LoadDataAsync();
+                    await _dialogService.ShowMessageAsync(
+                        Resources.Resources.Dialog_InvalidInput_Title,
+                        Resources.Resources.Dialog_RequiredFields_Message);
+                    return;
                 }
+
+                await _classService.CreateSubjectAsync(name, code);
+                await LoadDataAsync();
             }
         }
 

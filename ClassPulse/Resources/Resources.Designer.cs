@@ -106,6 +106,15 @@ namespace At.luki0606.ClassPulse.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The class was not saved. The school year must be in the format YYYY/YYYY, for example 2025/2026..
+        /// </summary>
+        public static string Dialog_InvalidSchoolYear_Message {
+            get {
+                return ResourceManager.GetString("Dialog_InvalidSchoolYear_Message", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The exam was not saved. The weight must be a number greater than 0, for example 1 or 0.5..
         /// </summary>
         public static string Dialog_InvalidWeight_Message {
@@ -223,11 +232,56 @@ namespace At.luki0606.ClassPulse.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Nothing was saved. Please fill in all required fields..
+        /// </summary>
+        public static string Dialog_RequiredFields_Message {
+            get {
+                return ResourceManager.GetString("Dialog_RequiredFields_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Select a subject:.
         /// </summary>
         public static string Dialog_SelectSubject_Message {
             get {
                 return ResourceManager.GetString("Dialog_SelectSubject_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The saved settings could not be loaded ({0}). Default settings are used for now..
+        /// </summary>
+        public static string Dialog_SettingsLoadFailed_Message {
+            get {
+                return ResourceManager.GetString("Dialog_SettingsLoadFailed_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not load settings.
+        /// </summary>
+        public static string Dialog_SettingsLoadFailed_Title {
+            get {
+                return ResourceManager.GetString("Dialog_SettingsLoadFailed_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The settings could not be saved ({0}). Your changes will not persist after closing the app..
+        /// </summary>
+        public static string Dialog_SettingsSaveFailed_Message {
+            get {
+                return ResourceManager.GetString("Dialog_SettingsSaveFailed_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not save settings.
+        /// </summary>
+        public static string Dialog_SettingsSaveFailed_Title {
+            get {
+                return ResourceManager.GetString("Dialog_SettingsSaveFailed_Title", resourceCulture);
             }
         }
         

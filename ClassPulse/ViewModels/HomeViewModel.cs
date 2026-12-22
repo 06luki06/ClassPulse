@@ -7,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -78,14 +77,14 @@ namespace At.luki0606.ClassPulse.ViewModels
                 SchoolClasses.Add(schoolClass);
             }
 
-            if (SchoolClasses.Any())
+            if (SchoolClasses.Count > 0)
             {
                 SelectedClass = SchoolClasses[0];
             }
         }
 
         /// <summary>
-        /// Asks for a name and school year and creates a class if the user confirms with non-blank values.
+        /// Asks for a name and school year and creates a class if the user confirms with valid values.
         /// </summary>
         /// <returns>A task that completes when the dialog is closed and the class is saved.</returns>
         [RelayCommand]
@@ -105,12 +104,25 @@ namespace At.luki0606.ClassPulse.ViewModels
                 string name = result.ViewModel.GetValue(Resources.Resources.Label_ClassName);
                 string schoolYear = result.ViewModel.GetValue(Resources.Resources.Label_SchoolYear);
 
-                if (!string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(schoolYear))
+                if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(schoolYear))
                 {
-                    SchoolClass newClass = await _classService.CreateClassAsync(name, schoolYear);
-                    SchoolClasses.Add(newClass);
-                    SelectedClass = newClass;
+                    await _dialogService.ShowMessageAsync(
+                        Resources.Resources.Dialog_InvalidInput_Title,
+                        Resources.Resources.Dialog_RequiredFields_Message);
+                    return;
                 }
+
+                if (!SchoolClass.IsValidSchoolYear(schoolYear))
+                {
+                    await _dialogService.ShowMessageAsync(
+                        Resources.Resources.Dialog_InvalidInput_Title,
+                        Resources.Resources.Dialog_InvalidSchoolYear_Message);
+                    return;
+                }
+
+                SchoolClass newClass = await _classService.CreateClassAsync(name, schoolYear);
+                SchoolClasses.Add(newClass);
+                SelectedClass = newClass;
             }
         }
 
@@ -134,7 +146,7 @@ namespace At.luki0606.ClassPulse.ViewModels
             await _classService.DeleteClassAsync(SelectedClass.Id);
             SchoolClasses.Remove(SelectedClass);
 
-            if (SchoolClasses.Any())
+            if (SchoolClasses.Count > 0)
             {
                 SelectedClass = SchoolClasses[0];
             }

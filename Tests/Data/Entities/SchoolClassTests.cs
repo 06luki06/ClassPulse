@@ -102,5 +102,17 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
             Assert.That(schoolClass.Students, Is.Not.Null);
             Assert.That(schoolClass.Students, Is.InstanceOf<IReadOnlyCollection<Student>>());
         }
+
+        [TestCase("2025/2026", true)]
+        [TestCase("2025", false)]
+        [TestCase("25/26", false)]
+        [TestCase("2025-2026", false)]
+        [TestCase("2025/26", false)]
+        [TestCase("", false)]
+        [TestCase(null, false)]
+        public void IsValidSchoolYear_ReturnsExpectedResult(string? schoolYear, bool expected)
+        {
+            Assert.That(SchoolClass.IsValidSchoolYear(schoolYear), Is.EqualTo(expected));
+        }
     }
 }

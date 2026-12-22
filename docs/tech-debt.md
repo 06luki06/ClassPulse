@@ -8,10 +8,7 @@ Each item links to the GitHub issue that describes what to do.
 
 ## Possible defects
 
-| ID | Issue | Location | Problem | Effect |
-|---|---|---|---|---|
-| TD-09 | [#20](https://github.com/06luki06/ClassPulse/issues/20) | `HomeViewModel.CreateClassAsync` and others | Input is not validated before it reaches the entity. | An invalid school year appears as a general error dialog. |
-| TD-10 | [#21](https://github.com/06luki06/ClassPulse/issues/21) | `SettingsService` | Empty `catch` blocks hide read and write failures. | Settings can be lost without any message. |
+All items in this section have been resolved.
 
 ## Architecture
 

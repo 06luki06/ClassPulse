@@ -264,8 +264,26 @@
   <data name="Dialog_InvalidInput_Title" xml:space="preserve">
     <value>Ungültige Eingabe</value>
   </data>
+  <data name="Dialog_InvalidSchoolYear_Message" xml:space="preserve">
+    <value>Die Klasse wurde nicht gespeichert. Das Schuljahr muss das Format JJJJ/JJJJ haben, zum Beispiel 2025/2026.</value>
+  </data>
   <data name="Dialog_InvalidWeight_Message" xml:space="preserve">
     <value>Die Prüfung wurde nicht gespeichert. Die Gewichtung muss eine Zahl größer als 0 sein, zum Beispiel 1 oder 0,5.</value>
+  </data>
+  <data name="Dialog_RequiredFields_Message" xml:space="preserve">
+    <value>Es wurde nichts gespeichert. Bitte fülle alle Pflichtfelder aus.</value>
+  </data>
+  <data name="Dialog_SettingsLoadFailed_Title" xml:space="preserve">
+    <value>Einstellungen nicht geladen</value>
+  </data>
+  <data name="Dialog_SettingsLoadFailed_Message" xml:space="preserve">
+    <value>Die gespeicherten Einstellungen konnten nicht geladen werden ({0}). Es werden vorerst die Standardeinstellungen verwendet.</value>
+  </data>
+  <data name="Dialog_SettingsSaveFailed_Title" xml:space="preserve">
+    <value>Einstellungen nicht gespeichert</value>
+  </data>
+  <data name="Dialog_SettingsSaveFailed_Message" xml:space="preserve">
+    <value>Die Einstellungen konnten nicht gespeichert werden ({0}). Deine Änderungen bleiben nach dem Schließen der App nicht erhalten.</value>
   </data>
   <data name="Dialog_LoadFailed_Title" xml:space="preserve">
     <value>Laden fehlgeschlagen</value>

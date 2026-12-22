@@ -264,8 +264,26 @@
   <data name="Dialog_InvalidInput_Title" xml:space="preserve">
     <value>Invalid input</value>
   </data>
+  <data name="Dialog_InvalidSchoolYear_Message" xml:space="preserve">
+    <value>The class was not saved. The school year must be in the format YYYY/YYYY, for example 2025/2026.</value>
+  </data>
   <data name="Dialog_InvalidWeight_Message" xml:space="preserve">
     <value>The exam was not saved. The weight must be a number greater than 0, for example 1 or 0.5.</value>
+  </data>
+  <data name="Dialog_RequiredFields_Message" xml:space="preserve">
+    <value>Nothing was saved. Please fill in all required fields.</value>
+  </data>
+  <data name="Dialog_SettingsLoadFailed_Title" xml:space="preserve">
+    <value>Could not load settings</value>
+  </data>
+  <data name="Dialog_SettingsLoadFailed_Message" xml:space="preserve">
+    <value>The saved settings could not be loaded ({0}). Default settings are used for now.</value>
+  </data>
+  <data name="Dialog_SettingsSaveFailed_Title" xml:space="preserve">
+    <value>Could not save settings</value>
+  </data>
+  <data name="Dialog_SettingsSaveFailed_Message" xml:space="preserve">
+    <value>The settings could not be saved ({0}). Your changes will not persist after closing the app.</value>
   </data>
   <data name="Dialog_LoadFailed_Title" xml:space="preserve">
     <value>Loading failed</value>
