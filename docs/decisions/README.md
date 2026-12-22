@@ -11,6 +11,7 @@ An ADR records a significant decision and its consequences. Agents must follow a
 | [0005](0005-git-hooks.md) | Check changes locally with Git hooks | Accepted |
 | [0006](0006-not-graded-yet-state.md) | A "not graded yet" state for results | Accepted |
 | [0007](0007-upgrade-to-dotnet-11.md) | Upgrade to .NET 11 and EF Core 11 | Accepted |
+| [0008](0008-localized-initial-subject-seeding.md) | Seed default subjects in the first-start language | Accepted |
 
 ADRs 0001, 0003 and 0004 were written afterward from the code. Their original reasoning was not recorded, so any inferred reasons are marked as such.
 

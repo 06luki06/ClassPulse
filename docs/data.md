@@ -40,9 +40,12 @@ All primary keys are GUIDs created in the entity constructor.
 
 ## Seed data
 
-`OnModelCreating` seeds three subjects with fixed IDs: Mathematik (`M`), Deutsch (`D`) and Sachunterricht (`SU`).
+When `DatabaseSchemaUpdater.EnsureCreatedAndUpToDate` creates a new database, it seeds three subjects with fixed IDs in the active language (see [ADR 0008](decisions/0008-localized-initial-subject-seeding.md)):
 
-Seed data is written only when `EnsureCreated` creates a new database. **Changing it does not affect existing databases.**
+- German (`de`): Mathematik (`M`), Deutsch (`D`), Sachunterricht (`SU`)
+- English (`en`): Mathematics (`M`), German (`G`), General Studies (`GS`)
+
+Seed data is written only when `EnsureCreated` creates a new database. **Existing databases are not modified, and later language changes do not rename stored subjects.**
 
 ## Schema updates
 
@@ -50,7 +53,7 @@ The app does not use EF Core migrations, although the tools package is reference
 
 At each start, `DatabaseSchemaUpdater.EnsureCreatedAndUpToDate` does the following:
 
-1. Calls `EnsureCreated`, which only creates a database that does not exist yet.
+1. Calls `EnsureCreated`, which only creates a database that does not exist yet. If it created the database, seeds the three default subjects in the active language.
 2. Compares every mapped column with `PRAGMA table_info`, and runs `ALTER TABLE ... ADD COLUMN` for each missing one.
 
 ### What reaches existing databases

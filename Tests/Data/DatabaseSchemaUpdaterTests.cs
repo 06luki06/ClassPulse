@@ -3,6 +3,7 @@ using At.luki0606.ClassPulse.Data.Entities;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using System.Data.Common;
+using System.Globalization;
 
 namespace At.luki0606.ClassPulse.Tests.Data
 {
@@ -21,7 +22,7 @@ namespace At.luki0606.ClassPulse.Tests.Data
                 .UseSqlite(_connection)
                 .Options;
             _context = new AppDbContext(options);
-            _context.Database.EnsureCreated();
+            DatabaseSchemaUpdater.EnsureCreatedAndUpToDate(_context, new CultureInfo("de"));
         }
 
         [TearDown]
@@ -105,6 +106,72 @@ namespace At.luki0606.ClassPulse.Tests.Data
             Assert.That(loaded.IsGraded, Is.False);
             Assert.That(loaded.Grade, Is.EqualTo(0.0));
             Assert.That(loaded.HasParticipated, Is.True);
+        }
+
+        [TestCase("de", "Mathematik", "M", "Deutsch", "D", "Sachunterricht", "SU")]
+        [TestCase("en", "Mathematics", "M", "German", "G", "General Studies", "GS")]
+        public void EnsureCreatedAndUpToDate_OnNewDatabase_SeedsSubjectsInGivenLanguage(
+            string cultureName,
+            string expectedMathName,
+            string expectedMathCode,
+            string expectedGermanName,
+            string expectedGermanCode,
+            string expectedGeneralStudiesName,
+            string expectedGeneralStudiesCode)
+        {
+            using SqliteConnection connection = new("Data Source=:memory:");
+            connection.Open();
+            DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite(connection)
+                .Options;
+
+            using (AppDbContext setupContext = new(options))
+            {
+                DatabaseSchemaUpdater.EnsureCreatedAndUpToDate(setupContext, new CultureInfo(cultureName));
+            }
+
+            using AppDbContext verifyContext = new(options);
+            Dictionary<Guid, Subject> subjects = verifyContext.Subjects.ToDictionary(s => s.Id);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(subjects, Has.Count.EqualTo(3));
+                Assert.That(subjects[Guid.Parse("00000000-0000-0000-0000-000000000001")].Name, Is.EqualTo(expectedMathName));
+                Assert.That(subjects[Guid.Parse("00000000-0000-0000-0000-000000000001")].Code, Is.EqualTo(expectedMathCode));
+                Assert.That(subjects[Guid.Parse("00000000-0000-0000-0000-000000000002")].Name, Is.EqualTo(expectedGermanName));
+                Assert.That(subjects[Guid.Parse("00000000-0000-0000-0000-000000000002")].Code, Is.EqualTo(expectedGermanCode));
+                Assert.That(subjects[Guid.Parse("00000000-0000-0000-0000-000000000003")].Name, Is.EqualTo(expectedGeneralStudiesName));
+                Assert.That(subjects[Guid.Parse("00000000-0000-0000-0000-000000000003")].Code, Is.EqualTo(expectedGeneralStudiesCode));
+            });
+        }
+
+        [Test]
+        public void EnsureCreatedAndUpToDate_WhenCalledAgainWithDifferentLanguage_KeepsExistingSubjects()
+        {
+            using SqliteConnection connection = new("Data Source=:memory:");
+            connection.Open();
+            DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite(connection)
+                .Options;
+
+            using (AppDbContext firstContext = new(options))
+            {
+                DatabaseSchemaUpdater.EnsureCreatedAndUpToDate(firstContext, new CultureInfo("de"));
+            }
+
+            using (AppDbContext secondContext = new(options))
+            {
+                DatabaseSchemaUpdater.EnsureCreatedAndUpToDate(secondContext, new CultureInfo("en"));
+            }
+
+            using AppDbContext verifyContext = new(options);
+            List<Subject> subjects = [.. verifyContext.Subjects];
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(subjects, Has.Count.EqualTo(3));
+                Assert.That(subjects.Select(s => s.Name), Is.EquivalentTo(["Mathematik", "Deutsch", "Sachunterricht"]));
+            });
         }
 
         private Guid InsertStudent()

@@ -715,5 +715,59 @@ namespace At.luki0606.ClassPulse.Resources {
                 return ResourceManager.GetString("General_ViewNotFound", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to GS.
+        /// </summary>
+        public static string Seed_Subject_GeneralStudies_Code {
+            get {
+                return ResourceManager.GetString("Seed_Subject_GeneralStudies_Code", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to General Studies.
+        /// </summary>
+        public static string Seed_Subject_GeneralStudies_Name {
+            get {
+                return ResourceManager.GetString("Seed_Subject_GeneralStudies_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to G.
+        /// </summary>
+        public static string Seed_Subject_German_Code {
+            get {
+                return ResourceManager.GetString("Seed_Subject_German_Code", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to German.
+        /// </summary>
+        public static string Seed_Subject_German_Name {
+            get {
+                return ResourceManager.GetString("Seed_Subject_German_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to M.
+        /// </summary>
+        public static string Seed_Subject_Math_Code {
+            get {
+                return ResourceManager.GetString("Seed_Subject_Math_Code", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mathematics.
+        /// </summary>
+        public static string Seed_Subject_Math_Name {
+            get {
+                return ResourceManager.GetString("Seed_Subject_Math_Name", resourceCulture);
+            }
+        }
     }
 }
