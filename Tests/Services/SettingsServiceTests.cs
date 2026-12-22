@@ -1,5 +1,6 @@
 using At.luki0606.ClassPulse.Data;
 using At.luki0606.ClassPulse.Services;
+using System.Globalization;
 
 namespace At.luki0606.ClassPulse.Tests.Services
 {
@@ -31,15 +32,27 @@ namespace At.luki0606.ClassPulse.Tests.Services
             }
         }
 
-        [Test]
-        public void LoadSettings_WhenFileDoesNotExist_ShouldReturnDefaultSettings()
+        [TestCase("de-DE", "de")]
+        [TestCase("de-AT", "de")]
+        [TestCase("en-US", "en")]
+        [TestCase("fr-FR", "en")]
+        public void LoadSettings_WhenFileDoesNotExist_ShouldReturnDefaultSettingsForSystemLanguage(string uiCultureName, string expectedLanguage)
         {
-            AppSettings settings = _service.LoadSettings();
+            CultureInfo originalUiCulture = Thread.CurrentThread.CurrentUICulture;
+            Thread.CurrentThread.CurrentUICulture = new CultureInfo(uiCultureName);
+            try
+            {
+                AppSettings settings = _service.LoadSettings();
 
-            Assert.That(settings, Is.Not.Null);
-            Assert.That(settings.Theme, Is.EqualTo("System"));
-            Assert.That(settings.Language, Is.EqualTo("de"));
-            Assert.That(_service.LastLoadError, Is.Null);
+                Assert.That(settings, Is.Not.Null);
+                Assert.That(settings.Theme, Is.EqualTo("System"));
+                Assert.That(settings.Language, Is.EqualTo(expectedLanguage));
+                Assert.That(_service.LastLoadError, Is.Null);
+            }
+            finally
+            {
+                Thread.CurrentThread.CurrentUICulture = originalUiCulture;
+            }
         }
 
         [Test]

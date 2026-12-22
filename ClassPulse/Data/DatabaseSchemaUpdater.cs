@@ -1,3 +1,4 @@
+using At.luki0606.ClassPulse.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -5,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
+using System.Globalization;
 
 namespace At.luki0606.ClassPulse.Data
 {
@@ -16,14 +18,41 @@ namespace At.luki0606.ClassPulse.Data
     /// </summary>
     public static class DatabaseSchemaUpdater
     {
+        private static readonly Guid _mathSubjectId = Guid.Parse("00000000-0000-0000-0000-000000000001");
+        private static readonly Guid _germanSubjectId = Guid.Parse("00000000-0000-0000-0000-000000000002");
+        private static readonly Guid _generalStudiesSubjectId = Guid.Parse("00000000-0000-0000-0000-000000000003");
+
         /// <summary>
-        /// Creates the database if it does not exist and then adds any missing columns.
+        /// Creates the database if it does not exist, seeds the default subjects for a newly created database in the active language,
+        /// and then adds any missing columns.
         /// </summary>
         /// <param name="dbContext">The context of the database to update.</param>
-        public static void EnsureCreatedAndUpToDate(AppDbContext dbContext)
+        /// <param name="culture">The language used to seed default subjects for a newly created database, or <see langword="null"/> to use the active UI culture.</param>
+        public static void EnsureCreatedAndUpToDate(AppDbContext dbContext, CultureInfo? culture = null)
         {
-            dbContext.Database.EnsureCreated();
+            if (dbContext.Database.EnsureCreated())
+            {
+                SeedDefaultSubjects(dbContext, culture);
+            }
+
             AddMissingColumns(dbContext);
+        }
+
+        private static void SeedDefaultSubjects(AppDbContext dbContext, CultureInfo? culture)
+        {
+            CultureInfo effectiveCulture = culture ?? Resources.Resources.Culture ?? CultureInfo.CurrentUICulture;
+
+            dbContext.Subjects.AddRange(
+                new Subject(_mathSubjectId, GetSeedText("Seed_Subject_Math_Name", effectiveCulture), GetSeedText("Seed_Subject_Math_Code", effectiveCulture)),
+                new Subject(_germanSubjectId, GetSeedText("Seed_Subject_German_Name", effectiveCulture), GetSeedText("Seed_Subject_German_Code", effectiveCulture)),
+                new Subject(_generalStudiesSubjectId, GetSeedText("Seed_Subject_GeneralStudies_Name", effectiveCulture), GetSeedText("Seed_Subject_GeneralStudies_Code", effectiveCulture)));
+            dbContext.SaveChanges();
+        }
+
+        private static string GetSeedText(string key, CultureInfo culture)
+        {
+            return Resources.Resources.ResourceManager.GetString(key, culture)
+                ?? throw new InvalidOperationException($"Missing resource '{key}'.");
         }
 
         /// <summary>

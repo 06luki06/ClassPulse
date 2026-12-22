@@ -336,4 +336,22 @@
   <data name="General_ViewNotFound" xml:space="preserve">
     <value>Not Found: {0}</value>
   </data>
+  <data name="Seed_Subject_Math_Name" xml:space="preserve">
+    <value>Mathematics</value>
+  </data>
+  <data name="Seed_Subject_Math_Code" xml:space="preserve">
+    <value>M</value>
+  </data>
+  <data name="Seed_Subject_German_Name" xml:space="preserve">
+    <value>German</value>
+  </data>
+  <data name="Seed_Subject_German_Code" xml:space="preserve">
+    <value>G</value>
+  </data>
+  <data name="Seed_Subject_GeneralStudies_Name" xml:space="preserve">
+    <value>General Studies</value>
+  </data>
+  <data name="Seed_Subject_GeneralStudies_Code" xml:space="preserve">
+    <value>GS</value>
+  </data>
 </root>

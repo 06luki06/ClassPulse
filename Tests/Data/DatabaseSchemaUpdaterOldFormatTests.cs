@@ -3,6 +3,7 @@ using At.luki0606.ClassPulse.Data.Entities;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using System.Data.Common;
+using System.Globalization;
 
 namespace At.luki0606.ClassPulse.Tests.Data
 {
@@ -199,6 +200,29 @@ namespace At.luki0606.ClassPulse.Tests.Data
                 {
                     Assert.That(GetColumns("old.db", table), Is.EquivalentTo(GetColumns("new.db", table)), table);
                 }
+            });
+        }
+
+        [Test]
+        public void EnsureCreatedAndUpToDate_OnOldFormatFileUnderEnglish_KeepsExistingGermanSubjects()
+        {
+            using (AppDbContext updateContext = CreateContext("old.db"))
+            {
+                DatabaseSchemaUpdater.EnsureCreatedAndUpToDate(updateContext, new CultureInfo("en"));
+            }
+
+            using AppDbContext verifyContext = CreateContext("old.db");
+            List<Subject> subjects = [.. verifyContext.Subjects];
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(subjects, Has.Count.EqualTo(3));
+                Assert.That(subjects.Select(s => (s.Name, s.Code)), Is.EquivalentTo(
+                [
+                    ("Mathematik", "M"),
+                    ("Deutsch", "D"),
+                    ("Sachunterricht", "SU")
+                ]));
             });
         }
 

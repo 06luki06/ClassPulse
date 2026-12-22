@@ -12,9 +12,7 @@ All items in this section have been resolved.
 
 ## Architecture
 
-| ID | Issue | Location | Problem | Effect |
-|---|---|---|---|---|
-| TD-12 | [#23](https://github.com/06luki06/ClassPulse/issues/23) | `AppDbContext` | Seeded subject names are German only. | English users see German names. |
+All items in this section have been resolved.
 
 ## Model consistency
 

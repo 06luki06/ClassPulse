@@ -46,12 +46,21 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <param name="name">The name. It must not be blank and is trimmed.</param>
         /// <param name="code">The short code. It must not be blank, is trimmed and is converted to upper case.</param>
         /// <exception cref="ArgumentNullException"><paramref name="name"/> or <paramref name="code"/> is blank.</exception>
-        public Subject(string name, string code)
+        public Subject(string name, string code) : this(Guid.NewGuid(), name, code)
         {
+        }
+
+        internal Subject(Guid id, string name, string code)
+        {
+            if (id == Guid.Empty)
+            {
+                throw new ArgumentException("Subject ID cannot be empty.", nameof(id));
+            }
+
             ValidateName(name);
             ValidateCode(code);
 
-            Id = Guid.NewGuid();
+            Id = id;
             Name = name.Trim();
             Code = code.Trim().ToUpperInvariant();
         }

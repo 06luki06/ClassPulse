@@ -1,6 +1,5 @@
 using At.luki0606.ClassPulse.Data.Entities;
 using Microsoft.EntityFrameworkCore;
-using System;
 
 namespace At.luki0606.ClassPulse.Data
 {
@@ -37,22 +36,12 @@ namespace At.luki0606.ClassPulse.Data
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
         /// <summary>
-        /// Configures seed subjects, relationships, delete behavior and automatically included navigations.
+        /// Configures relationships, delete behavior and automatically included navigations.
         /// </summary>
         /// <param name="modelBuilder">The builder for the entity model.</param>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-
-            Guid mathId = Guid.Parse("00000000-0000-0000-0000-000000000001");
-            Guid germanId = Guid.Parse("00000000-0000-0000-0000-000000000002");
-            Guid scienceId = Guid.Parse("00000000-0000-0000-0000-000000000003");
-
-            modelBuilder.Entity<Subject>().HasData(
-                new { Id = mathId, Name = "Mathematik", Code = "M" },
-                new { Id = germanId, Name = "Deutsch", Code = "D" },
-                new { Id = scienceId, Name = "Sachunterricht", Code = "SU" }
-            );
 
             modelBuilder.Entity<Student>()
                 .HasOne(s => s.SchoolClass)
