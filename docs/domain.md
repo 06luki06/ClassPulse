@@ -85,16 +85,18 @@ The calculation ignores weights. `StudentDetailViewModel` runs it per subject.
 
 ## Validation
 
+Shared rules are enforced through `EntityValidation`: required text uses `ArgumentException.ThrowIfNullOrWhiteSpace` (`ArgumentNullException` for `null`, `ArgumentException` for empty or whitespace), and required IDs reject `Guid.Empty` with `ArgumentException`.
+
 | Entity | Rule | Exception |
 |---|---|---|
-| `SchoolClass` | Name not blank | `ArgumentNullException` |
+| `SchoolClass` | Name not blank | `ArgumentNullException` on `null`, `ArgumentException` on empty or whitespace |
 | `SchoolClass` | School year matches `^\d{4}/\d{4}$` | `ArgumentException` |
-| `Student` | First and last name not blank | `ArgumentNullException` |
-| `Student` | Class ID not empty | `ArgumentNullException` |
-| `Subject` | Name and code not blank | `ArgumentNullException` |
-| `SubjectNote` | Text not blank | `ArgumentNullException` |
+| `Student` | First and last name not blank | `ArgumentNullException` on `null`, `ArgumentException` on empty or whitespace |
+| `Student` | Class ID not empty | `ArgumentException` |
+| `Subject` | Name and code not blank | `ArgumentNullException` on `null`, `ArgumentException` on empty or whitespace |
+| `SubjectNote` | Text not blank | `ArgumentNullException` on `null`, `ArgumentException` on empty or whitespace |
 | `SubjectNote` | Student and subject IDs not empty | `ArgumentException` |
-| `Assessment` | Title not blank | `ArgumentNullException` |
+| `Assessment` | Title not blank | `ArgumentNullException` on `null`, `ArgumentException` on empty or whitespace |
 | `Assessment` | Grade valid (see above) | `ArgumentOutOfRangeException` |
 | `Assessment` | Weight finite and greater than 0 (`IsValidWeight`) | `ArgumentOutOfRangeException` |
 | `Assessment` | Student and subject IDs not empty | `ArgumentException` |

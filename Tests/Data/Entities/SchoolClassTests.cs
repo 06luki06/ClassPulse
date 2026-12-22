@@ -20,17 +20,17 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
             Assert.That(schoolClass.Students, Is.Empty);
         }
 
-        [TestCase(null)]
+        [Test]
+        public void Constructor_WithNullName_ThrowsArgumentNullException()
+        {
+            Assert.Throws<ArgumentNullException>(() => _ = new SchoolClass(null!, "2025/2026"));
+        }
+
         [TestCase("")]
         [TestCase("   ")]
-        public void Constructor_WithInvalidName_ThrowsArgumentNullException(string? invalidName)
+        public void Constructor_WithBlankName_ThrowsArgumentException(string invalidName)
         {
-            void action()
-            {
-                _ = new SchoolClass(invalidName!, "2025/2026");
-            }
-
-            Assert.Throws<ArgumentNullException>((Action)action);
+            Assert.Throws<ArgumentException>(() => _ = new SchoolClass(invalidName, "2025/2026"));
         }
 
         [TestCase("2025")]
@@ -43,12 +43,7 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
         [TestCase(null)]
         public void Constructor_WithInvalidSchoolYearFormat_ThrowsArgumentException(string? invalidSchoolYear)
         {
-            void action()
-            {
-                _ = new SchoolClass("4AHIF", invalidSchoolYear!);
-            }
-
-            Assert.Throws<ArgumentException>((Action)action);
+            Assert.Throws<ArgumentException>(() => _ = new SchoolClass("4AHIF", invalidSchoolYear!));
         }
 
         [Test]
@@ -64,19 +59,21 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
             Assert.That(schoolClass.SchoolYear, Is.EqualTo(newSchoolYear));
         }
 
-        [TestCase(null)]
-        [TestCase("")]
-        [TestCase("   ")]
-        public void Update_WithInvalidName_ThrowsArgumentNullException(string? invalidName)
+        [Test]
+        public void Update_WithNullName_ThrowsArgumentNullException()
         {
             SchoolClass schoolClass = new("4AHIF", "2025/2026");
 
-            void action()
-            {
-                schoolClass.Update(invalidName!, "2025/2026");
-            }
+            Assert.Throws<ArgumentNullException>(() => schoolClass.Update(null!, "2025/2026"));
+        }
 
-            Assert.Throws<ArgumentNullException>((Action)action);
+        [TestCase("")]
+        [TestCase("   ")]
+        public void Update_WithBlankName_ThrowsArgumentException(string invalidName)
+        {
+            SchoolClass schoolClass = new("4AHIF", "2025/2026");
+
+            Assert.Throws<ArgumentException>(() => schoolClass.Update(invalidName, "2025/2026"));
         }
 
         [TestCase("2026")]
@@ -86,12 +83,7 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
         {
             SchoolClass schoolClass = new("4AHIF", "2025/2026");
 
-            void action()
-            {
-                schoolClass.Update("4AHIF", invalidSchoolYear);
-            }
-
-            Assert.Throws<ArgumentException>((Action)action);
+            Assert.Throws<ArgumentException>(() => schoolClass.Update("4AHIF", invalidSchoolYear));
         }
 
         [Test]

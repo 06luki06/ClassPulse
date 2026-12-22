@@ -41,11 +41,11 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// </summary>
         /// <param name="name">The class name. It must not be blank and is trimmed.</param>
         /// <param name="schoolYear">The school year in the format <c>YYYY/YYYY</c>.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="name"/> is blank.</exception>
-        /// <exception cref="ArgumentException"><paramref name="schoolYear"/> has an invalid format.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentException"><paramref name="name"/> is empty or whitespace, or <paramref name="schoolYear"/> has an invalid format.</exception>
         public SchoolClass(string name, string schoolYear)
         {
-            ValidateName(name);
+            EntityValidation.ThrowIfNullOrWhiteSpace(name);
             ValidateSchoolYear(schoolYear);
             Id = Guid.NewGuid();
             Name = name.Trim();
@@ -57,11 +57,11 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// </summary>
         /// <param name="name">The class name. It must not be blank and is trimmed.</param>
         /// <param name="schoolYear">The school year in the format <c>YYYY/YYYY</c>.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="name"/> is blank.</exception>
-        /// <exception cref="ArgumentException"><paramref name="schoolYear"/> has an invalid format.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentException"><paramref name="name"/> is empty or whitespace, or <paramref name="schoolYear"/> has an invalid format.</exception>
         public void Update(string name, string schoolYear)
         {
-            ValidateName(name);
+            EntityValidation.ThrowIfNullOrWhiteSpace(name);
             ValidateSchoolYear(schoolYear);
             Name = name.Trim();
             SchoolYear = schoolYear;
@@ -75,14 +75,6 @@ namespace At.luki0606.ClassPulse.Data.Entities
         public static bool IsValidSchoolYear(string? schoolYear)
         {
             return schoolYear != null && _schoolYearRegex.IsMatch(schoolYear);
-        }
-
-        private static void ValidateName(string name)
-        {
-            if (string.IsNullOrWhiteSpace(name))
-            {
-                throw new ArgumentNullException(nameof(name));
-            }
         }
 
         private static void ValidateSchoolYear(string schoolYear)

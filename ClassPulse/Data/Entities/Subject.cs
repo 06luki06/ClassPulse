@@ -45,20 +45,17 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// </summary>
         /// <param name="name">The name. It must not be blank and is trimmed.</param>
         /// <param name="code">The short code. It must not be blank, is trimmed and is converted to upper case.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="name"/> or <paramref name="code"/> is blank.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="name"/> or <paramref name="code"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentException"><paramref name="name"/> or <paramref name="code"/> is empty or whitespace.</exception>
         public Subject(string name, string code) : this(Guid.NewGuid(), name, code)
         {
         }
 
         internal Subject(Guid id, string name, string code)
         {
-            if (id == Guid.Empty)
-            {
-                throw new ArgumentException("Subject ID cannot be empty.", nameof(id));
-            }
-
-            ValidateName(name);
-            ValidateCode(code);
+            EntityValidation.ThrowIfEmpty(id);
+            EntityValidation.ThrowIfNullOrWhiteSpace(name);
+            EntityValidation.ThrowIfNullOrWhiteSpace(code);
 
             Id = id;
             Name = name.Trim();
@@ -70,30 +67,15 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// </summary>
         /// <param name="name">The name. It must not be blank and is trimmed.</param>
         /// <param name="code">The short code. It must not be blank, is trimmed and is converted to upper case.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="name"/> or <paramref name="code"/> is blank.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="name"/> or <paramref name="code"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentException"><paramref name="name"/> or <paramref name="code"/> is empty or whitespace.</exception>
         public void Update(string name, string code)
         {
-            ValidateName(name);
-            ValidateCode(code);
+            EntityValidation.ThrowIfNullOrWhiteSpace(name);
+            EntityValidation.ThrowIfNullOrWhiteSpace(code);
 
             Name = name.Trim();
             Code = code.Trim().ToUpperInvariant();
-        }
-
-        private static void ValidateName(string name)
-        {
-            if (string.IsNullOrWhiteSpace(name))
-            {
-                throw new ArgumentNullException(nameof(name));
-            }
-        }
-
-        private static void ValidateCode(string code)
-        {
-            if (string.IsNullOrWhiteSpace(code))
-            {
-                throw new ArgumentNullException(nameof(code));
-            }
         }
     }
 }
