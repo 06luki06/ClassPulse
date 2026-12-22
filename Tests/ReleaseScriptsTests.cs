@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 
 namespace At.luki0606.ClassPulse.Tests
 {
@@ -75,6 +76,30 @@ namespace At.luki0606.ClassPulse.Tests
                 Assert.That(script, Does.Contain(@"$version = dotnet msbuild ClassPulse\ClassPulse.csproj -getProperty:Version"));
                 Assert.That(script, Does.Contain("$commit = git rev-parse --short HEAD"));
                 Assert.That(script, Does.Contain("iscc.exe \"/DMyAppVersion=$version\" \"/DMyAppCommit=$commit\" ClassPulseSetup.iss"));
+            });
+        }
+
+        [TestCase("AvaloniaUI.DiagnosticsSupport")]
+        [TestCase("HotAvalonia")]
+        [TestCase("Avalonia.Markup.Xaml.Loader")]
+        public void ProjectFile_DevelopmentPackages_AreRestrictedToDebugAndNotForcedIntoPublish(string packageId)
+        {
+            XDocument project = XDocument.Parse(ReadRepositoryFile(@"ClassPulse\ClassPulse.csproj"));
+            XElement? packageRef = project
+                .Descendants("PackageReference")
+                .FirstOrDefault(e => string.Equals((string?)e.Attribute("Include"), packageId, StringComparison.Ordinal));
+
+            Assert.That(packageRef, Is.Not.Null, $"PackageReference '{packageId}' not found.");
+            string? itemCondition = (string?)packageRef!.Attribute("Condition");
+            string? groupCondition = (string?)packageRef.Parent?.Attribute("Condition");
+            bool isDebugOnly =
+                string.Equals(itemCondition, "'$(Configuration)' == 'Debug'", StringComparison.Ordinal) ||
+                string.Equals(groupCondition, "'$(Configuration)' == 'Debug'", StringComparison.Ordinal);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(isDebugOnly, Is.True, $"Package '{packageId}' must be restricted to Debug.");
+                Assert.That((string?)packageRef.Attribute("Publish"), Is.Null, $"Package '{packageId}' must not set Publish.");
             });
         }
     }
