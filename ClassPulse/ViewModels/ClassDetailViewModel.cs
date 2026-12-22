@@ -127,8 +127,8 @@ namespace At.luki0606.ClassPulse.ViewModels
             InputDialogResult? result = await _dialogService.ShowInputDialogAsync(
                 Resources.Resources.Dialog_NewPupil_Title,
                 Resources.Resources.Dialog_NewPupil_Message,
-                    new InputField(Resources.Resources.Label_FirstName, "Max"),
-                    new InputField(Resources.Resources.Label_LastName, "Mustermann")
+                    new InputField(Resources.Resources.Label_FirstName, Resources.Resources.Dialog_NewPupil_FirstNamePlaceholder),
+                    new InputField(Resources.Resources.Label_LastName, Resources.Resources.Dialog_NewPupil_LastNamePlaceholder)
             );
 
             if (result is { IsConfirmed: true })
@@ -229,7 +229,7 @@ namespace At.luki0606.ClassPulse.ViewModels
                 Resources.Resources.Dialog_NewSubject_Title,
                 Resources.Resources.Dialog_NewSubject_Message,
                 new InputField(Resources.Resources.Label_SubjectName, Resources.Resources.Label_Mathematics),
-                new InputField(Resources.Resources.Label_ShortName, "M")
+                new InputField(Resources.Resources.Label_ShortName, Resources.Resources.Dialog_NewSubject_ShortNamePlaceholder)
             );
             if (result is { IsConfirmed: true })
             {

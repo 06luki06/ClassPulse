@@ -652,5 +652,68 @@ namespace At.luki0606.ClassPulse.Resources {
                 return ResourceManager.GetString("Label_NotAttended", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Async Task Error.
+        /// </summary>
+        public static string Dialog_AsyncTaskError_Title {
+            get {
+                return ResourceManager.GetString("Dialog_AsyncTaskError_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fatal Application Error.
+        /// </summary>
+        public static string Dialog_FatalApplicationError_Title {
+            get {
+                return ResourceManager.GetString("Dialog_FatalApplicationError_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to John.
+        /// </summary>
+        public static string Dialog_NewPupil_FirstNamePlaceholder {
+            get {
+                return ResourceManager.GetString("Dialog_NewPupil_FirstNamePlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Doe.
+        /// </summary>
+        public static string Dialog_NewPupil_LastNamePlaceholder {
+            get {
+                return ResourceManager.GetString("Dialog_NewPupil_LastNamePlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to M.
+        /// </summary>
+        public static string Dialog_NewSubject_ShortNamePlaceholder {
+            get {
+                return ResourceManager.GetString("Dialog_NewSubject_ShortNamePlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to UI Thread Error.
+        /// </summary>
+        public static string Dialog_UiThreadError_Title {
+            get {
+                return ResourceManager.GetString("Dialog_UiThreadError_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not Found: {0}.
+        /// </summary>
+        public static string General_ViewNotFound {
+            get {
+                return ResourceManager.GetString("General_ViewNotFound", resourceCulture);
+            }
+        }
     }
 }

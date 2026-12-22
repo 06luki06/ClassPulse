@@ -482,5 +482,52 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             Assert.That(_dialogService.ShownMessages[0].Title, Is.EqualTo(Resources.Resources.Dialog_InvalidInput_Title));
             Assert.That(_dialogService.ShownMessages[0].Message, Is.EqualTo(Resources.Resources.Dialog_RequiredFields_Message));
         }
+
+        [TestCase("en", "John", "Doe")]
+        [TestCase("de", "Max", "Mustermann")]
+        public async Task AddStudentCommand_UsesLocalizedNamePlaceholders(string cultureName, string expectedFirstName, string expectedLastName)
+        {
+            System.Globalization.CultureInfo? previousCulture = Resources.Resources.Culture;
+            Resources.Resources.Culture = new System.Globalization.CultureInfo(cultureName);
+            try
+            {
+                ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
+
+                await vm.AddStudentCommand.ExecuteAsync(null);
+
+                Assert.That(_dialogService.ShownInputDialogs, Has.Count.EqualTo(1));
+                IReadOnlyList<InputField> fields = _dialogService.ShownInputDialogs[0].Fields;
+                Assert.That(fields, Has.Count.EqualTo(2));
+                Assert.That(fields[0].Placeholder, Is.EqualTo(expectedFirstName));
+                Assert.That(fields[1].Placeholder, Is.EqualTo(expectedLastName));
+            }
+            finally
+            {
+                Resources.Resources.Culture = previousCulture;
+            }
+        }
+
+        [TestCase("en")]
+        [TestCase("de")]
+        public async Task AddSubjectCommand_UsesLocalizedShortNamePlaceholder(string cultureName)
+        {
+            System.Globalization.CultureInfo? previousCulture = Resources.Resources.Culture;
+            Resources.Resources.Culture = new System.Globalization.CultureInfo(cultureName);
+            try
+            {
+                ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
+
+                await vm.AddSubjectCommand.ExecuteAsync(null);
+
+                Assert.That(_dialogService.ShownInputDialogs, Has.Count.EqualTo(1));
+                IReadOnlyList<InputField> fields = _dialogService.ShownInputDialogs[0].Fields;
+                Assert.That(fields, Has.Count.EqualTo(2));
+                Assert.That(fields[1].Placeholder, Is.EqualTo(Resources.Resources.Dialog_NewSubject_ShortNamePlaceholder));
+            }
+            finally
+            {
+                Resources.Resources.Culture = previousCulture;
+            }
+        }
     }
 }

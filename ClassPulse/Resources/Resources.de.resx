@@ -315,4 +315,25 @@
   <data name="Label_UngradedCount" xml:space="preserve">
     <value>{0} unbenotet</value>
   </data>
+  <data name="Dialog_UiThreadError_Title" xml:space="preserve">
+    <value>UI-Thread-Fehler</value>
+  </data>
+  <data name="Dialog_AsyncTaskError_Title" xml:space="preserve">
+    <value>Asynchroner Aufgabenfehler</value>
+  </data>
+  <data name="Dialog_FatalApplicationError_Title" xml:space="preserve">
+    <value>Schwerwiegender Anwendungsfehler</value>
+  </data>
+  <data name="Dialog_NewPupil_FirstNamePlaceholder" xml:space="preserve">
+    <value>Max</value>
+  </data>
+  <data name="Dialog_NewPupil_LastNamePlaceholder" xml:space="preserve">
+    <value>Mustermann</value>
+  </data>
+  <data name="Dialog_NewSubject_ShortNamePlaceholder" xml:space="preserve">
+    <value>M</value>
+  </data>
+  <data name="General_ViewNotFound" xml:space="preserve">
+    <value>Nicht gefunden: {0}</value>
+  </data>
 </root>

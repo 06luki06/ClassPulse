@@ -3,6 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using System.Text;
 
 namespace At.luki0606.ClassPulse
 {
@@ -35,7 +37,13 @@ namespace At.luki0606.ClassPulse
                 return (Control)Activator.CreateInstance(type)!;
             }
 
-            return new TextBlock { Text = "Not Found: " + name };
+            return new TextBlock
+            {
+                Text = string.Format(
+                    CultureInfo.CurrentCulture,
+                    CompositeFormat.Parse(Resources.Resources.General_ViewNotFound),
+                    name)
+            };
         }
 
         /// <summary>
