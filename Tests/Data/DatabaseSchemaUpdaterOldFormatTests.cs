@@ -136,6 +136,7 @@ namespace At.luki0606.ClassPulse.Tests.Data
 
             Assert.Multiple(() =>
             {
+                Assert.That(student.FirstName, Is.EqualTo("Max"));
                 Assert.That(student.LastName, Is.EqualTo("Mustermann"));
                 Assert.That(student.GeneralNotes, Is.EqualTo("Testnotiz"));
                 Assert.That(student.SchoolClass?.SchoolYear, Is.EqualTo("2025/2026"));

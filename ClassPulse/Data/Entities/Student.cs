@@ -16,11 +16,11 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <summary>
         /// Gets the first name.
         /// </summary>
-        public string? FirstName { get; private set; }
+        public string FirstName { get; private set; }
         /// <summary>
         /// Gets the last name.
         /// </summary>
-        public string? LastName { get; private set; }
+        public string LastName { get; private set; }
         /// <summary>
         /// Gets the optional general notes about the student.
         /// </summary>
