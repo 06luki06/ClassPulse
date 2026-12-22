@@ -17,7 +17,7 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
 
         public Task<SubjectNote> AddSubjectNoteAsync(Guid studentId, Guid subjectId, string noteText)
         {
-            SubjectNote subjectNote = new(noteText, studentId, subjectId);
+            SubjectNote subjectNote = new(noteText, studentId, subjectId, DateTime.Now);
             _subjectNotes.Add(subjectNote);
             return Task.FromResult(subjectNote);
         }

@@ -16,9 +16,7 @@ All items in this section have been resolved.
 
 ## Model consistency
 
-| ID | Issue | Location | Problem |
-|---|---|---|---|
-| TD-16 | [#27](https://github.com/06luki06/ClassPulse/issues/27) | `SubjectNote` constructor | It reads `DateTime.Now` directly, so tests cannot control the time. |
+All items in this section have been resolved.
 
 ## Unused code
 

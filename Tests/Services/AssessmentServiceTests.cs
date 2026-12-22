@@ -56,6 +56,37 @@ namespace At.luki0606.ClassPulse.Tests.Services
         }
 
         [Test]
+        public async Task AddSubjectNoteAsync_UsesInjectedTimeProviderForCreatedAt()
+        {
+            DateTimeOffset fixedUtcNow = new(2026, 6, 15, 8, 30, 0, TimeSpan.Zero);
+            FixedTimeProvider timeProvider = new(fixedUtcNow, TimeZoneInfo.Utc);
+            AssessmentService service = new(_factory, timeProvider);
+
+            SchoolClass schoolClass = new("4AHIF", "2025/2026");
+            Student student = new("Max", "Mustermann", schoolClass.Id);
+            Subject subject = new("Mathematik", "M");
+
+            _dbContext.SchoolClasses.Add(schoolClass);
+            _dbContext.Students.Add(student);
+            _dbContext.Subjects.Add(subject);
+            await _dbContext.SaveChangesAsync();
+
+            SubjectNote result = await service.AddSubjectNoteAsync(student.Id, subject.Id, "Fixed timestamp note");
+
+            Assert.That(result.CreatedAt, Is.EqualTo(new DateTime(2026, 6, 15, 8, 30, 0)));
+        }
+
+        private sealed class FixedTimeProvider(DateTimeOffset utcNow, TimeZoneInfo localTimeZone) : TimeProvider
+        {
+            public override DateTimeOffset GetUtcNow()
+            {
+                return utcNow;
+            }
+
+            public override TimeZoneInfo LocalTimeZone => localTimeZone;
+        }
+
+        [Test]
         public void CalculateSubjectAverage_WithEmptyList_ReturnsZero()
         {
             double result = _assessmentService.CalculateSubjectAverage([]);
