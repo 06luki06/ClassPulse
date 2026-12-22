@@ -20,30 +20,30 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
             Assert.That(subject.SubjectNotes, Is.Empty);
         }
 
-        [TestCase(null)]
-        [TestCase("")]
-        [TestCase("   ")]
-        public void Constructor_WithInvalidName_ThrowsArgumentNullException(string? invalidName)
+        [Test]
+        public void Constructor_WithNullName_ThrowsArgumentNullException()
         {
-            void action()
-            {
-                _ = new Subject(invalidName!, "M");
-            }
-
-            Assert.Throws<ArgumentNullException>((Action)action);
+            Assert.Throws<ArgumentNullException>(() => _ = new Subject(null!, "M"));
         }
 
-        [TestCase(null)]
         [TestCase("")]
         [TestCase("   ")]
-        public void Constructor_WithInvalidCode_ThrowsArgumentNullException(string? invalidCode)
+        public void Constructor_WithBlankName_ThrowsArgumentException(string invalidName)
         {
-            void action()
-            {
-                _ = new Subject("Mathematik", invalidCode!);
-            }
+            Assert.Throws<ArgumentException>(() => _ = new Subject(invalidName, "M"));
+        }
 
-            Assert.Throws<ArgumentNullException>((Action)action);
+        [Test]
+        public void Constructor_WithNullCode_ThrowsArgumentNullException()
+        {
+            Assert.Throws<ArgumentNullException>(() => _ = new Subject("Mathematik", null!));
+        }
+
+        [TestCase("")]
+        [TestCase("   ")]
+        public void Constructor_WithBlankCode_ThrowsArgumentException(string invalidCode)
+        {
+            Assert.Throws<ArgumentException>(() => _ = new Subject("Mathematik", invalidCode));
         }
 
         [Test]
@@ -60,34 +60,38 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
             Assert.That(subject.Code, Is.EqualTo("INF"));
         }
 
-        [TestCase(null)]
-        [TestCase("")]
-        [TestCase("   ")]
-        public void Update_WithInvalidName_ThrowsArgumentNullException(string? invalidName)
+        [Test]
+        public void Update_WithNullName_ThrowsArgumentNullException()
         {
             Subject subject = new("Mathematik", "M");
 
-            void action()
-            {
-                subject.Update(invalidName!, "INF");
-            }
-
-            Assert.Throws<ArgumentNullException>((Action)action);
+            Assert.Throws<ArgumentNullException>(() => subject.Update(null!, "INF"));
         }
 
-        [TestCase(null)]
         [TestCase("")]
         [TestCase("   ")]
-        public void Update_WithInvalidCode_ThrowsArgumentNullException(string? invalidCode)
+        public void Update_WithBlankName_ThrowsArgumentException(string invalidName)
         {
             Subject subject = new("Mathematik", "M");
 
-            void action()
-            {
-                subject.Update("Informatik", invalidCode!);
-            }
+            Assert.Throws<ArgumentException>(() => subject.Update(invalidName, "INF"));
+        }
 
-            Assert.Throws<ArgumentNullException>((Action)action);
+        [Test]
+        public void Update_WithNullCode_ThrowsArgumentNullException()
+        {
+            Subject subject = new("Mathematik", "M");
+
+            Assert.Throws<ArgumentNullException>(() => subject.Update("Informatik", null!));
+        }
+
+        [TestCase("")]
+        [TestCase("   ")]
+        public void Update_WithBlankCode_ThrowsArgumentException(string invalidCode)
+        {
+            Subject subject = new("Mathematik", "M");
+
+            Assert.Throws<ArgumentException>(() => subject.Update("Informatik", invalidCode));
         }
 
         [Test]

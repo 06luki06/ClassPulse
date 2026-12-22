@@ -28,39 +28,29 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
             Assert.That(note.Subject, Is.Null);
         }
 
-        [TestCase(null)]
+        [Test]
+        public void Constructor_WithNullText_ThrowsArgumentNullException()
+        {
+            Assert.Throws<ArgumentNullException>(() => _ = new SubjectNote(null!, _validStudentId, _validSubjectId));
+        }
+
         [TestCase("")]
         [TestCase("   ")]
-        public void Constructor_WithInvalidText_ThrowsArgumentNullException(string? invalidText)
+        public void Constructor_WithBlankText_ThrowsArgumentException(string invalidText)
         {
-            void action()
-            {
-                _ = new SubjectNote(invalidText!, _validStudentId, _validSubjectId);
-            }
-
-            Assert.Throws<ArgumentNullException>((Action)action);
+            Assert.Throws<ArgumentException>(() => _ = new SubjectNote(invalidText, _validStudentId, _validSubjectId));
         }
 
         [Test]
         public void Constructor_WithEmptyStudentId_ThrowsArgumentException()
         {
-            void action()
-            {
-                _ = new SubjectNote("Valid text", Guid.Empty, _validSubjectId);
-            }
-
-            Assert.Throws<ArgumentException>((Action)action);
+            Assert.Throws<ArgumentException>(() => _ = new SubjectNote("Valid text", Guid.Empty, _validSubjectId));
         }
 
         [Test]
         public void Constructor_WithEmptySubjectId_ThrowsArgumentException()
         {
-            void action()
-            {
-                _ = new SubjectNote("Valid text", _validStudentId, Guid.Empty);
-            }
-
-            Assert.Throws<ArgumentException>((Action)action);
+            Assert.Throws<ArgumentException>(() => _ = new SubjectNote("Valid text", _validStudentId, Guid.Empty));
         }
 
         [Test]
@@ -74,19 +64,21 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
             Assert.That(note.Text, Is.EqualTo("Updated note text."));
         }
 
-        [TestCase(null)]
-        [TestCase("")]
-        [TestCase("   ")]
-        public void UpdateText_WithInvalidText_ThrowsArgumentNullException(string? invalidText)
+        [Test]
+        public void UpdateText_WithNullText_ThrowsArgumentNullException()
         {
             SubjectNote note = new("Initial text", _validStudentId, _validSubjectId);
 
-            void action()
-            {
-                note.UpdateText(invalidText!);
-            }
+            Assert.Throws<ArgumentNullException>(() => note.UpdateText(null!));
+        }
 
-            Assert.Throws<ArgumentNullException>((Action)action);
+        [TestCase("")]
+        [TestCase("   ")]
+        public void UpdateText_WithBlankText_ThrowsArgumentException(string invalidText)
+        {
+            SubjectNote note = new("Initial text", _validStudentId, _validSubjectId);
+
+            Assert.Throws<ArgumentException>(() => note.UpdateText(invalidText));
         }
     }
 }

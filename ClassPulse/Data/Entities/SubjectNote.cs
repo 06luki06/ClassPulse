@@ -49,13 +49,13 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <param name="text">The note text. It must not be blank and is trimmed.</param>
         /// <param name="studentId">The identifier of the student. It must not be empty.</param>
         /// <param name="subjectId">The identifier of the subject. It must not be empty.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="text"/> is blank.</exception>
-        /// <exception cref="ArgumentException"><paramref name="studentId"/> or <paramref name="subjectId"/> is empty.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentException"><paramref name="text"/> is empty or whitespace, or <paramref name="studentId"/> or <paramref name="subjectId"/> is empty.</exception>
         public SubjectNote(string text, Guid studentId, Guid subjectId)
         {
-            ValidateText(text);
-            ValidateId(studentId);
-            ValidateId(subjectId);
+            EntityValidation.ThrowIfNullOrWhiteSpace(text);
+            EntityValidation.ThrowIfEmpty(studentId);
+            EntityValidation.ThrowIfEmpty(subjectId);
             Id = Guid.NewGuid();
             Text = text.Trim();
             CreatedAt = DateTime.Now;
@@ -67,27 +67,12 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// Replaces the note text.
         /// </summary>
         /// <param name="text">The note text. It must not be blank and is trimmed.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="text"/> is blank.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentException"><paramref name="text"/> is empty or whitespace.</exception>
         public void UpdateText(string text)
         {
-            ValidateText(text);
+            EntityValidation.ThrowIfNullOrWhiteSpace(text);
             Text = text.Trim();
-        }
-
-        private static void ValidateText(string text)
-        {
-            if (string.IsNullOrWhiteSpace(text))
-            {
-                throw new ArgumentNullException(nameof(text));
-            }
-        }
-
-        private static void ValidateId(Guid id)
-        {
-            if (id == Guid.Empty)
-            {
-                throw new ArgumentException("Id cannot be empty.", nameof(id));
-            }
         }
     }
 }

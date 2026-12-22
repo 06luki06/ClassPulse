@@ -65,12 +65,13 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <param name="lastName">The last name. It must not be blank and is trimmed.</param>
         /// <param name="schoolClassId">The identifier of the school class. It must not be empty.</param>
         /// <param name="generalNotes">The optional general notes. They are trimmed.</param>
-        /// <exception cref="ArgumentNullException">A name is blank or <paramref name="schoolClassId"/> is empty.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="firstName"/> or <paramref name="lastName"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentException"><paramref name="firstName"/> or <paramref name="lastName"/> is empty or whitespace, or <paramref name="schoolClassId"/> is empty.</exception>
         public Student(string firstName, string lastName, Guid schoolClassId, string? generalNotes = null)
         {
-            ValidateName(firstName);
-            ValidateName(lastName);
-            ValidateSchoolClassId(schoolClassId);
+            EntityValidation.ThrowIfNullOrWhiteSpace(firstName);
+            EntityValidation.ThrowIfNullOrWhiteSpace(lastName);
+            EntityValidation.ThrowIfEmpty(schoolClassId);
             Id = Guid.NewGuid();
             FirstName = firstName.Trim();
             LastName = lastName.Trim();
@@ -85,12 +86,13 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <param name="lastName">The last name. It must not be blank and is trimmed.</param>
         /// <param name="schoolClassId">The identifier of the school class. It must not be empty.</param>
         /// <param name="generalNotes">The optional general notes. They are trimmed.</param>
-        /// <exception cref="ArgumentNullException">A name is blank or <paramref name="schoolClassId"/> is empty.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="firstName"/> or <paramref name="lastName"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentException"><paramref name="firstName"/> or <paramref name="lastName"/> is empty or whitespace, or <paramref name="schoolClassId"/> is empty.</exception>
         public void UpdateDetails(string firstName, string lastName, Guid schoolClassId, string? generalNotes = null)
         {
-            ValidateName(firstName);
-            ValidateName(lastName);
-            ValidateSchoolClassId(schoolClassId);
+            EntityValidation.ThrowIfNullOrWhiteSpace(firstName);
+            EntityValidation.ThrowIfNullOrWhiteSpace(lastName);
+            EntityValidation.ThrowIfEmpty(schoolClassId);
             FirstName = firstName.Trim();
             LastName = lastName.Trim();
             SchoolClassId = schoolClassId;
@@ -104,23 +106,6 @@ namespace At.luki0606.ClassPulse.Data.Entities
         public void UpdateGeneralNotes(string? generalNotes)
         {
             GeneralNotes = generalNotes?.Trim();
-        }
-
-
-        private static void ValidateName(string name)
-        {
-            if (string.IsNullOrWhiteSpace(name))
-            {
-                throw new ArgumentNullException(nameof(name));
-            }
-        }
-
-        private static void ValidateSchoolClassId(Guid schoolClassId)
-        {
-            if (schoolClassId == Guid.Empty)
-            {
-                throw new ArgumentNullException(nameof(schoolClassId));
-            }
         }
 
         /// <summary>

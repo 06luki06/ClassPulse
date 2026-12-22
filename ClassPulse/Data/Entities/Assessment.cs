@@ -89,9 +89,9 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <param name="positiveFeedback">The optional positive feedback. It is trimmed.</param>
         /// <param name="improvementNotes">The optional improvement notes. They are trimmed.</param>
         /// <param name="hasParticipated">Whether the student participated.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="title"/> is blank.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="title"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="grade"/> or <paramref name="weight"/> is out of range.</exception>
-        /// <exception cref="ArgumentException"><paramref name="studentId"/> or <paramref name="subjectId"/> is empty.</exception>
+        /// <exception cref="ArgumentException"><paramref name="title"/> is empty or whitespace, or <paramref name="studentId"/> or <paramref name="subjectId"/> is empty.</exception>
         public Assessment(
             string title,
             DateTime date,
@@ -108,11 +108,11 @@ namespace At.luki0606.ClassPulse.Data.Entities
                 hasParticipated = false;
             }
 
-            ValidateTitle(title);
+            EntityValidation.ThrowIfNullOrWhiteSpace(title);
             ValidateGrade(grade, hasParticipated);
             ValidateWeight(weight);
-            ValidateId(studentId);
-            ValidateId(subjectId);
+            EntityValidation.ThrowIfEmpty(studentId);
+            EntityValidation.ThrowIfEmpty(subjectId);
 
             Id = Guid.NewGuid();
             Title = title;
@@ -136,15 +136,15 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <param name="subjectId">The identifier of the subject. It must not be empty.</param>
         /// <param name="weight">The weight. It must be greater than zero.</param>
         /// <returns>The new result, with <see cref="IsGraded"/> set to <see langword="false"/>.</returns>
-        /// <exception cref="ArgumentNullException"><paramref name="title"/> is blank.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="title"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="weight"/> is out of range.</exception>
-        /// <exception cref="ArgumentException"><paramref name="studentId"/> or <paramref name="subjectId"/> is empty.</exception>
+        /// <exception cref="ArgumentException"><paramref name="title"/> is empty or whitespace, or <paramref name="studentId"/> or <paramref name="subjectId"/> is empty.</exception>
         public static Assessment CreateUngraded(string title, DateTime date, Guid studentId, Guid subjectId, double weight = 1.0)
         {
-            ValidateTitle(title);
+            EntityValidation.ThrowIfNullOrWhiteSpace(title);
             ValidateWeight(weight);
-            ValidateId(studentId);
-            ValidateId(subjectId);
+            EntityValidation.ThrowIfEmpty(studentId);
+            EntityValidation.ThrowIfEmpty(subjectId);
 
             return new Assessment
             {
@@ -170,7 +170,8 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <param name="positiveFeedback">The optional positive feedback. It is trimmed.</param>
         /// <param name="improvementNotes">The optional improvement notes. They are trimmed.</param>
         /// <param name="hasParticipated">Whether the student participated.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="title"/> is blank.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="title"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentException"><paramref name="title"/> is empty or whitespace.</exception>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="grade"/> or <paramref name="weight"/> is out of range.</exception>
         public void Update(
             string title,
@@ -186,7 +187,7 @@ namespace At.luki0606.ClassPulse.Data.Entities
                 hasParticipated = false;
             }
 
-            ValidateTitle(title);
+            EntityValidation.ThrowIfNullOrWhiteSpace(title);
             ValidateGrade(grade, hasParticipated);
             ValidateWeight(weight);
             Title = title;
@@ -220,14 +221,6 @@ namespace At.luki0606.ClassPulse.Data.Entities
             return double.IsFinite(weight) && weight > 0.0;
         }
 
-        private static void ValidateTitle(string title)
-        {
-            if (string.IsNullOrWhiteSpace(title))
-            {
-                throw new ArgumentNullException(nameof(title));
-            }
-        }
-
         private static void ValidateGrade(double grade, bool hasParticipated = true)
         {
             if (!hasParticipated && grade == 0.0)
@@ -246,14 +239,6 @@ namespace At.luki0606.ClassPulse.Data.Entities
             if (!IsValidWeight(weight))
             {
                 throw new ArgumentOutOfRangeException(nameof(weight));
-            }
-        }
-
-        private static void ValidateId(Guid id)
-        {
-            if (id == Guid.Empty)
-            {
-                throw new ArgumentException(null, nameof(id));
             }
         }
     }

@@ -59,17 +59,17 @@ EF Core InMemory does not behave like SQLite. It ignores relational constraints 
 Testing that invalid input is rejected:
 
 ```csharp
-[TestCase(null)]
+[Test]
+public void Constructor_WithNullName_ThrowsArgumentNullException()
+{
+    Assert.Throws<ArgumentNullException>(() => _ = new Subject(null!, "M"));
+}
+
 [TestCase("")]
 [TestCase("   ")]
-public void Constructor_WithInvalidName_ThrowsArgumentNullException(string? invalidName)
+public void Constructor_WithBlankName_ThrowsArgumentException(string invalidName)
 {
-    void action()
-    {
-        _ = new Subject(invalidName!, "M");
-    }
-
-    Assert.Throws<ArgumentNullException>((Action)action);
+    Assert.Throws<ArgumentException>(() => _ = new Subject(invalidName, "M"));
 }
 ```
 

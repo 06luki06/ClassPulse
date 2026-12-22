@@ -35,41 +35,36 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
             Assert.That(student.GeneralNotes, Is.Null);
         }
 
-        [TestCase(null)]
-        [TestCase("")]
-        [TestCase("   ")]
-        public void Constructor_WithInvalidFirstName_ThrowsArgumentNullException(string? invalidFirstName)
+        [Test]
+        public void Constructor_WithNullFirstName_ThrowsArgumentNullException()
         {
-            void action()
-            {
-                _ = new Student(invalidFirstName!, "Mustermann", _validSchoolClassId);
-            }
-
-            Assert.Throws<ArgumentNullException>((Action)action);
+            Assert.Throws<ArgumentNullException>(() => _ = new Student(null!, "Mustermann", _validSchoolClassId));
         }
 
-        [TestCase(null)]
         [TestCase("")]
         [TestCase("   ")]
-        public void Constructor_WithInvalidLastName_ThrowsArgumentNullException(string? invalidLastName)
+        public void Constructor_WithBlankFirstName_ThrowsArgumentException(string invalidFirstName)
         {
-            void action()
-            {
-                _ = new Student("Max", invalidLastName!, _validSchoolClassId);
-            }
-
-            Assert.Throws<ArgumentNullException>((Action)action);
+            Assert.Throws<ArgumentException>(() => _ = new Student(invalidFirstName, "Mustermann", _validSchoolClassId));
         }
 
         [Test]
-        public void Constructor_WithEmptySchoolClassId_ThrowsArgumentNullException()
+        public void Constructor_WithNullLastName_ThrowsArgumentNullException()
         {
-            static void action()
-            {
-                _ = new Student("Max", "Mustermann", Guid.Empty);
-            }
+            Assert.Throws<ArgumentNullException>(() => _ = new Student("Max", null!, _validSchoolClassId));
+        }
 
-            Assert.Throws<ArgumentNullException>((Action)action);
+        [TestCase("")]
+        [TestCase("   ")]
+        public void Constructor_WithBlankLastName_ThrowsArgumentException(string invalidLastName)
+        {
+            Assert.Throws<ArgumentException>(() => _ = new Student("Max", invalidLastName, _validSchoolClassId));
+        }
+
+        [Test]
+        public void Constructor_WithEmptySchoolClassId_ThrowsArgumentException()
+        {
+            Assert.Throws<ArgumentException>(() => _ = new Student("Max", "Mustermann", Guid.Empty));
         }
 
         [Test]
@@ -91,47 +86,46 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
             Assert.That(student.GeneralNotes, Is.EqualTo("Neue Notiz."));
         }
 
-        [TestCase(null)]
-        [TestCase("")]
-        [TestCase("   ")]
-        public void UpdateDetails_WithInvalidFirstName_ThrowsArgumentNullException(string? invalidFirstName)
+        [Test]
+        public void UpdateDetails_WithNullFirstName_ThrowsArgumentNullException()
         {
             Student student = new("Max", "Mustermann", _validSchoolClassId);
 
-            void action()
-            {
-                student.UpdateDetails(invalidFirstName!, "Mustermann", _validSchoolClassId);
-            }
-
-            Assert.Throws<ArgumentNullException>((Action)action);
+            Assert.Throws<ArgumentNullException>(() => student.UpdateDetails(null!, "Mustermann", _validSchoolClassId));
         }
 
-        [TestCase(null)]
         [TestCase("")]
         [TestCase("   ")]
-        public void UpdateDetails_WithInvalidLastName_ThrowsArgumentNullException(string? invalidLastName)
+        public void UpdateDetails_WithBlankFirstName_ThrowsArgumentException(string invalidFirstName)
         {
             Student student = new("Max", "Mustermann", _validSchoolClassId);
 
-            void action()
-            {
-                student.UpdateDetails("Max", invalidLastName!, _validSchoolClassId);
-            }
-
-            Assert.Throws<ArgumentNullException>((Action)action);
+            Assert.Throws<ArgumentException>(() => student.UpdateDetails(invalidFirstName, "Mustermann", _validSchoolClassId));
         }
 
         [Test]
-        public void UpdateDetails_WithEmptySchoolClassId_ThrowsArgumentNullException()
+        public void UpdateDetails_WithNullLastName_ThrowsArgumentNullException()
         {
             Student student = new("Max", "Mustermann", _validSchoolClassId);
 
-            void action()
-            {
-                student.UpdateDetails("Max", "Mustermann", Guid.Empty);
-            }
+            Assert.Throws<ArgumentNullException>(() => student.UpdateDetails("Max", null!, _validSchoolClassId));
+        }
 
-            Assert.Throws<ArgumentNullException>((Action)action);
+        [TestCase("")]
+        [TestCase("   ")]
+        public void UpdateDetails_WithBlankLastName_ThrowsArgumentException(string invalidLastName)
+        {
+            Student student = new("Max", "Mustermann", _validSchoolClassId);
+
+            Assert.Throws<ArgumentException>(() => student.UpdateDetails("Max", invalidLastName, _validSchoolClassId));
+        }
+
+        [Test]
+        public void UpdateDetails_WithEmptySchoolClassId_ThrowsArgumentException()
+        {
+            Student student = new("Max", "Mustermann", _validSchoolClassId);
+
+            Assert.Throws<ArgumentException>(() => student.UpdateDetails("Max", "Mustermann", Guid.Empty));
         }
 
         [TestCase("  Updated notes.  ", "Updated notes.")]

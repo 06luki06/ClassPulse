@@ -53,17 +53,17 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
             Assert.That(assessment.HasParticipated, Is.True);
         }
 
-        [TestCase(null)]
+        [Test]
+        public void Constructor_WithNullTitle_ThrowsArgumentNullException()
+        {
+            Assert.Throws<ArgumentNullException>(() => _ = new Assessment(null!, DateTime.Now, 2.0, _validStudentId, _validSubjectId));
+        }
+
         [TestCase("")]
         [TestCase("   ")]
-        public void Constructor_WithInvalidTitle_ThrowsArgumentNullException(string? invalidTitle)
+        public void Constructor_WithBlankTitle_ThrowsArgumentException(string invalidTitle)
         {
-            void action()
-            {
-                _ = new Assessment(invalidTitle!, DateTime.Now, 2.0, _validStudentId, _validSubjectId);
-            }
-
-            Assert.Throws<ArgumentNullException>((Action)action);
+            Assert.Throws<ArgumentException>(() => _ = new Assessment(invalidTitle, DateTime.Now, 2.0, _validStudentId, _validSubjectId));
         }
 
         [TestCase(0.9)]
@@ -71,12 +71,7 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
         [TestCase(-1.0)]
         public void Constructor_WithInvalidGrade_ThrowsArgumentOutOfRangeException(double invalidGrade)
         {
-            void action()
-            {
-                _ = new Assessment("Test", DateTime.Now, invalidGrade, _validStudentId, _validSubjectId);
-            }
-
-            Assert.Throws<ArgumentOutOfRangeException>((Action)action);
+            Assert.Throws<ArgumentOutOfRangeException>(() => _ = new Assessment("Test", DateTime.Now, invalidGrade, _validStudentId, _validSubjectId));
         }
 
         [TestCase(0.0)]
@@ -86,34 +81,19 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
         [TestCase(double.PositiveInfinity)]
         public void Constructor_WithInvalidWeight_ThrowsArgumentOutOfRangeException(double invalidWeight)
         {
-            void action()
-            {
-                _ = new Assessment("Test", DateTime.Now, 2.0, _validStudentId, _validSubjectId, invalidWeight);
-            }
-
-            Assert.Throws<ArgumentOutOfRangeException>((Action)action);
+            Assert.Throws<ArgumentOutOfRangeException>(() => _ = new Assessment("Test", DateTime.Now, 2.0, _validStudentId, _validSubjectId, invalidWeight));
         }
 
         [Test]
         public void Constructor_WithEmptyStudentId_ThrowsArgumentException()
         {
-            void action()
-            {
-                _ = new Assessment("Test", DateTime.Now, 2.0, Guid.Empty, _validSubjectId);
-            }
-
-            Assert.Throws<ArgumentException>((Action)action);
+            Assert.Throws<ArgumentException>(() => _ = new Assessment("Test", DateTime.Now, 2.0, Guid.Empty, _validSubjectId));
         }
 
         [Test]
         public void Constructor_WithEmptySubjectId_ThrowsArgumentException()
         {
-            void action()
-            {
-                _ = new Assessment("Test", DateTime.Now, 2.0, _validStudentId, Guid.Empty);
-            }
-
-            Assert.Throws<ArgumentException>((Action)action);
+            Assert.Throws<ArgumentException>(() => _ = new Assessment("Test", DateTime.Now, 2.0, _validStudentId, Guid.Empty));
         }
 
         [Test]
@@ -190,19 +170,21 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
             Assert.That(assessment.Grade, Is.EqualTo(0.0));
         }
 
-        [TestCase(null)]
-        [TestCase("")]
-        [TestCase("   ")]
-        public void Update_WithInvalidTitle_ThrowsArgumentNullException(string? invalidTitle)
+        [Test]
+        public void Update_WithNullTitle_ThrowsArgumentNullException()
         {
             Assessment assessment = new("Valid Title", DateTime.Now, 2.0, _validStudentId, _validSubjectId);
 
-            void action()
-            {
-                assessment.Update(invalidTitle!, DateTime.Now, 2.0);
-            }
+            Assert.Throws<ArgumentNullException>(() => assessment.Update(null!, DateTime.Now, 2.0));
+        }
 
-            Assert.Throws<ArgumentNullException>((Action)action);
+        [TestCase("")]
+        [TestCase("   ")]
+        public void Update_WithBlankTitle_ThrowsArgumentException(string invalidTitle)
+        {
+            Assessment assessment = new("Valid Title", DateTime.Now, 2.0, _validStudentId, _validSubjectId);
+
+            Assert.Throws<ArgumentException>(() => assessment.Update(invalidTitle, DateTime.Now, 2.0));
         }
 
         [TestCase(0.5)]
@@ -211,12 +193,7 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
         {
             Assessment assessment = new("Valid Title", DateTime.Now, 2.0, _validStudentId, _validSubjectId);
 
-            void action()
-            {
-                assessment.Update("New Title", DateTime.Now, invalidGrade);
-            }
-
-            Assert.Throws<ArgumentOutOfRangeException>((Action)action);
+            Assert.Throws<ArgumentOutOfRangeException>(() => assessment.Update("New Title", DateTime.Now, invalidGrade));
         }
 
         [TestCase(0.5, true)]
@@ -239,12 +216,7 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
         {
             Assessment assessment = new("Valid Title", DateTime.Now, 2.0, _validStudentId, _validSubjectId);
 
-            void action()
-            {
-                assessment.Update("New Title", DateTime.Now, 2.0, invalidWeight);
-            }
-
-            Assert.Throws<ArgumentOutOfRangeException>((Action)action);
+            Assert.Throws<ArgumentOutOfRangeException>(() => assessment.Update("New Title", DateTime.Now, 2.0, invalidWeight));
         }
 
         [Test]
@@ -273,39 +245,29 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
             Assert.That(assessment.CountsInStatistics, Is.False);
         }
 
-        [TestCase(null)]
+        [Test]
+        public void CreateUngraded_WithNullTitle_ThrowsArgumentNullException()
+        {
+            Assert.Throws<ArgumentNullException>(() => _ = Assessment.CreateUngraded(null!, DateTime.Now, _validStudentId, _validSubjectId));
+        }
+
         [TestCase("")]
         [TestCase("   ")]
-        public void CreateUngraded_WithInvalidTitle_ThrowsArgumentNullException(string? invalidTitle)
+        public void CreateUngraded_WithBlankTitle_ThrowsArgumentException(string invalidTitle)
         {
-            void action()
-            {
-                _ = Assessment.CreateUngraded(invalidTitle!, DateTime.Now, _validStudentId, _validSubjectId);
-            }
-
-            Assert.Throws<ArgumentNullException>((Action)action);
+            Assert.Throws<ArgumentException>(() => _ = Assessment.CreateUngraded(invalidTitle, DateTime.Now, _validStudentId, _validSubjectId));
         }
 
         [Test]
         public void CreateUngraded_WithEmptyStudentId_ThrowsArgumentException()
         {
-            void action()
-            {
-                _ = Assessment.CreateUngraded("Test", DateTime.Now, Guid.Empty, _validSubjectId);
-            }
-
-            Assert.Throws<ArgumentException>((Action)action);
+            Assert.Throws<ArgumentException>(() => _ = Assessment.CreateUngraded("Test", DateTime.Now, Guid.Empty, _validSubjectId));
         }
 
         [Test]
         public void CreateUngraded_WithInvalidWeight_ThrowsArgumentOutOfRangeException()
         {
-            void action()
-            {
-                _ = Assessment.CreateUngraded("Test", DateTime.Now, _validStudentId, _validSubjectId, 0.0);
-            }
-
-            Assert.Throws<ArgumentOutOfRangeException>((Action)action);
+            Assert.Throws<ArgumentOutOfRangeException>(() => _ = Assessment.CreateUngraded("Test", DateTime.Now, _validStudentId, _validSubjectId, 0.0));
         }
 
         [Test]
