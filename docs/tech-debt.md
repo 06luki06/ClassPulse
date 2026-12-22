@@ -29,6 +29,4 @@ Nothing in the app calls these members. Check with the user before removing them
 
 ## Build and platform
 
-| ID | Issue | Location | Problem |
-|---|---|---|---|
-| TD-18 | [#29](https://github.com/06luki06/ClassPulse/issues/29) | `ClassPulse.csproj` | `AvaloniaUI.DiagnosticsSupport` and `Avalonia.Markup.Xaml.Loader` are copied to Release output. A comment describes a condition that does not exist. HotAvalonia's hot reload is enabled only in Debug by default. |
+All items in this section have been resolved.
