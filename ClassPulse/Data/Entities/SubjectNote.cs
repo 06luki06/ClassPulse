@@ -44,21 +44,22 @@ namespace At.luki0606.ClassPulse.Data.Entities
         }
 
         /// <summary>
-        /// Initializes a new note with the current local time.
+        /// Initializes a new note with the given creation time.
         /// </summary>
         /// <param name="text">The note text. It must not be blank and is trimmed.</param>
         /// <param name="studentId">The identifier of the student. It must not be empty.</param>
         /// <param name="subjectId">The identifier of the subject. It must not be empty.</param>
+        /// <param name="createdAt">The local time at which the note was created.</param>
         /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException"><paramref name="text"/> is empty or whitespace, or <paramref name="studentId"/> or <paramref name="subjectId"/> is empty.</exception>
-        public SubjectNote(string text, Guid studentId, Guid subjectId)
+        public SubjectNote(string text, Guid studentId, Guid subjectId, DateTime createdAt)
         {
             string trimmedText = EntityValidation.RequireTrimmed(text);
             EntityValidation.ThrowIfEmpty(studentId);
             EntityValidation.ThrowIfEmpty(subjectId);
             Id = Guid.NewGuid();
             Text = trimmedText;
-            CreatedAt = DateTime.Now;
+            CreatedAt = createdAt;
             StudentId = studentId;
             SubjectId = subjectId;
         }

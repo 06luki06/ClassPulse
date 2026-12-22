@@ -68,6 +68,7 @@ Registrations are in `AppServices.Build`.
 | Service | Registered lifetime |
 |---|---|
 | `IDbContextFactory<AppDbContext>` | Singleton |
+| `TimeProvider` / `TimeProvider.System` | Singleton |
 | `IClassService` / `ClassService` | Singleton |
 | `IAssessmentService` / `AssessmentService` | Singleton |
 | `IDialogService` / `AvaloniaDialogService` | Singleton |

@@ -14,21 +14,24 @@ namespace At.luki0606.ClassPulse.Services
     public class AssessmentService : IAssessmentService
     {
         private readonly IDbContextFactory<AppDbContext> _dbContextFactory;
+        private readonly TimeProvider _timeProvider;
 
         /// <summary>
         /// Initializes a new instance.
         /// </summary>
         /// <param name="dbContextFactory">Creates a short-lived database context for each operation.</param>
-        public AssessmentService(IDbContextFactory<AppDbContext> dbContextFactory)
+        /// <param name="timeProvider">Provides the current time when creating notes. Defaults to <see cref="TimeProvider.System"/> if omitted.</param>
+        public AssessmentService(IDbContextFactory<AppDbContext> dbContextFactory, TimeProvider? timeProvider = null)
         {
             _dbContextFactory = dbContextFactory;
+            _timeProvider = timeProvider ?? TimeProvider.System;
         }
 
         /// <inheritdoc/>
         public async Task<SubjectNote> AddSubjectNoteAsync(Guid studentId, Guid subjectId, string noteText)
         {
             await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
-            SubjectNote subjectNote = new(noteText, studentId, subjectId);
+            SubjectNote subjectNote = new(noteText, studentId, subjectId, _timeProvider.GetLocalNow().DateTime);
             dbContext.SubjectNotes.Add(subjectNote);
             await dbContext.SaveChangesAsync();
             return subjectNote;

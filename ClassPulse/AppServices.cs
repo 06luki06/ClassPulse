@@ -3,6 +3,7 @@ using At.luki0606.ClassPulse.Services;
 using At.luki0606.ClassPulse.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using System;
 
 namespace At.luki0606.ClassPulse
 {
@@ -26,6 +27,7 @@ namespace At.luki0606.ClassPulse
 
             services.AddDbContextFactory<AppDbContext>(options => options.UseSqlite($"Data Source={databasePath}"));
 
+            services.AddSingleton(TimeProvider.System);
             services.AddSingleton<IClassService, ClassService>();
             services.AddSingleton<IAssessmentService, AssessmentService>();
             services.AddSingleton<IDialogService, AvaloniaDialogService>();
