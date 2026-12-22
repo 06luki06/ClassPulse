@@ -5,11 +5,17 @@ namespace At.luki0606.ClassPulse.Data.Entities
 {
     internal static class EntityValidation
     {
-        public static void ThrowIfNullOrWhiteSpace(
+        public static string RequireTrimmed(
             string? value,
             [CallerArgumentExpression(nameof(value))] string? paramName = null)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(value, paramName);
+            return value.Trim();
+        }
+
+        public static string? TrimOptional(string? value)
+        {
+            return value?.Trim();
         }
 
         public static void ThrowIfEmpty(

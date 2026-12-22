@@ -45,10 +45,10 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <exception cref="ArgumentException"><paramref name="name"/> is empty or whitespace, or <paramref name="schoolYear"/> has an invalid format.</exception>
         public SchoolClass(string name, string schoolYear)
         {
-            EntityValidation.ThrowIfNullOrWhiteSpace(name);
+            string trimmedName = EntityValidation.RequireTrimmed(name);
             ValidateSchoolYear(schoolYear);
             Id = Guid.NewGuid();
-            Name = name.Trim();
+            Name = trimmedName;
             SchoolYear = schoolYear;
         }
 
@@ -61,9 +61,9 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <exception cref="ArgumentException"><paramref name="name"/> is empty or whitespace, or <paramref name="schoolYear"/> has an invalid format.</exception>
         public void Update(string name, string schoolYear)
         {
-            EntityValidation.ThrowIfNullOrWhiteSpace(name);
+            string trimmedName = EntityValidation.RequireTrimmed(name);
             ValidateSchoolYear(schoolYear);
-            Name = name.Trim();
+            Name = trimmedName;
             SchoolYear = schoolYear;
         }
 

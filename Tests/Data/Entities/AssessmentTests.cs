@@ -11,7 +11,7 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
         [Test]
         public void Constructor_WithValidArguments_SetsPropertiesCorrectly()
         {
-            string title = "Mathematik Schularbeit";
+            string title = "  Mathematik Schularbeit  ";
             DateTime date = new(2026, 6, 15, 0, 0, 0, DateTimeKind.Local);
             double grade = 2.0;
             double weight = 2.0;
@@ -29,7 +29,7 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
                 improvementNotes);
 
             Assert.That(assessment.Id, Is.Not.EqualTo(Guid.Empty));
-            Assert.That(assessment.Title, Is.EqualTo(title));
+            Assert.That(assessment.Title, Is.EqualTo("Mathematik Schularbeit"));
             Assert.That(assessment.Date, Is.EqualTo(date));
             Assert.That(assessment.Grade, Is.EqualTo(grade));
             Assert.That(assessment.Weight, Is.EqualTo(weight));
@@ -130,7 +130,7 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
         {
             Assessment assessment = new("Old Title", DateTime.Now, 3.0, _validStudentId, _validSubjectId);
 
-            string newTitle = "Updated Test";
+            string newTitle = "  Updated Test  ";
             DateTime newDate = new(2026, 6, 20, 0, 0, 0, DateTimeKind.Local);
             double newGrade = 1.0;
             double newWeight = 1.5;
@@ -139,7 +139,7 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
 
             assessment.Update(newTitle, newDate, newGrade, newWeight, newPositive, newImprovement);
 
-            Assert.That(assessment.Title, Is.EqualTo(newTitle));
+            Assert.That(assessment.Title, Is.EqualTo("Updated Test"));
             Assert.That(assessment.Date, Is.EqualTo(newDate));
             Assert.That(assessment.Grade, Is.EqualTo(newGrade));
             Assert.That(assessment.Weight, Is.EqualTo(newWeight));
@@ -233,7 +233,7 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
         {
             DateTime date = new(2026, 6, 15, 0, 0, 0, DateTimeKind.Local);
 
-            Assessment assessment = Assessment.CreateUngraded("Test", date, _validStudentId, _validSubjectId, 2.0);
+            Assessment assessment = Assessment.CreateUngraded("  Test  ", date, _validStudentId, _validSubjectId, 2.0);
 
             Assert.That(assessment.Id, Is.Not.EqualTo(Guid.Empty));
             Assert.That(assessment.Title, Is.EqualTo("Test"));

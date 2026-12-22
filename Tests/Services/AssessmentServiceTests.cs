@@ -2,6 +2,7 @@ using At.luki0606.ClassPulse.Data;
 using At.luki0606.ClassPulse.Data.Entities;
 using At.luki0606.ClassPulse.Services;
 using At.luki0606.ClassPulse.Tests.Stubs;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace At.luki0606.ClassPulse.Tests.Services
@@ -268,7 +269,7 @@ namespace At.luki0606.ClassPulse.Tests.Services
                 await _assessmentService.CreateClassAssessmentAsync(schoolClass.Id, subject.Id, "Test", DateTime.Now);
             }
 
-            InvalidOperationException? ex = await Assert.ThrowsAsync<InvalidOperationException>((Func<Task>)action);
+            InvalidOperationException? ex = await Assert.ThrowsAsync<InvalidOperationException>(action);
 
             Assert.That(ex?.Message, Is.EqualTo("No students found in the specified class."));
         }
@@ -395,9 +396,60 @@ namespace At.luki0606.ClassPulse.Tests.Services
                 await _assessmentService.UpdateAssessmentGradeAsync(Guid.NewGuid(), 2.0);
             }
 
-            InvalidOperationException? ex = await Assert.ThrowsAsync<InvalidOperationException>((Func<Task>)action);
+            InvalidOperationException? ex = await Assert.ThrowsAsync<InvalidOperationException>(action);
 
             Assert.That(ex?.Message, Is.EqualTo("Assessment not found."));
+        }
+
+        [Test]
+        public async Task GetAssessmentsByTitleAndSubjectAsync_AfterEditingLegacyRowWithSurroundingSpaces_StillMatchesAllRows()
+        {
+            using SqliteConnection connection = new("Data Source=:memory:");
+            await connection.OpenAsync();
+            DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite(connection)
+                .Options;
+            TestDbContextFactory sqliteFactory = new(options);
+            AssessmentService sqliteService = new(sqliteFactory);
+
+            SchoolClass schoolClass = new("4AHIF", "2025/2026");
+            Subject subject = new("Mathematik", "M");
+            Student student1 = new("Anna", "Bauer", schoolClass.Id);
+            Student student2 = new("Ben", "Huber", schoolClass.Id);
+            Guid assessment1Id = Guid.NewGuid();
+            Guid assessment2Id = Guid.NewGuid();
+
+            await using (AppDbContext setupContext = sqliteFactory.CreateDbContext())
+            {
+                DatabaseSchemaUpdater.EnsureCreatedAndUpToDate(setupContext);
+                setupContext.SchoolClasses.Add(schoolClass);
+                setupContext.Subjects.Add(subject);
+                setupContext.Students.AddRange(student1, student2);
+                await setupContext.SaveChangesAsync();
+
+                // Simulate legacy rows stored before titles were trimmed.
+                await setupContext.Database.ExecuteSqlRawAsync(
+                    "INSERT INTO Assessments (Id, Title, Date, Grade, Weight, HasParticipated, IsGraded, StudentId, SubjectId) " +
+                    "VALUES ({0}, '  Legacy Test  ', '2026-06-01 08:00:00', 0.0, 1.0, 1, 0, {1}, {2})",
+                    assessment1Id, student1.Id, subject.Id);
+                await setupContext.Database.ExecuteSqlRawAsync(
+                    "INSERT INTO Assessments (Id, Title, Date, Grade, Weight, HasParticipated, IsGraded, StudentId, SubjectId) " +
+                    "VALUES ({0}, '  Legacy Test  ', '2026-06-01 08:00:00', 0.0, 1.0, 1, 0, {1}, {2})",
+                    assessment2Id, student2.Id, subject.Id);
+            }
+
+            await sqliteService.UpdateAssessmentGradeAsync(assessment1Id, 2.0);
+
+            List<Assessment> matchingByTrimmed = await sqliteService.GetAssessmentsByTitleAndSubjectAsync(schoolClass.Id, subject.Id, "Legacy Test");
+            List<Assessment> matchingByLegacy = await sqliteService.GetAssessmentsByTitleAndSubjectAsync(schoolClass.Id, subject.Id, "  Legacy Test  ");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(matchingByTrimmed, Has.Count.EqualTo(2));
+                Assert.That(matchingByTrimmed[0].Title, Is.EqualTo("Legacy Test"));
+                Assert.That(matchingByTrimmed[1].Title, Is.EqualTo("  Legacy Test  "));
+                Assert.That(matchingByLegacy, Has.Count.EqualTo(2));
+            });
         }
 
         private async Task<List<Assessment>> LoadAssessmentsAsync(Guid studentId)

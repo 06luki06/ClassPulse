@@ -54,12 +54,12 @@ namespace At.luki0606.ClassPulse.Data.Entities
         internal Subject(Guid id, string name, string code)
         {
             EntityValidation.ThrowIfEmpty(id);
-            EntityValidation.ThrowIfNullOrWhiteSpace(name);
-            EntityValidation.ThrowIfNullOrWhiteSpace(code);
+            string trimmedName = EntityValidation.RequireTrimmed(name);
+            string trimmedCode = EntityValidation.RequireTrimmed(code);
 
             Id = id;
-            Name = name.Trim();
-            Code = code.Trim().ToUpperInvariant();
+            Name = trimmedName;
+            Code = trimmedCode.ToUpperInvariant();
         }
 
         /// <summary>
@@ -71,11 +71,11 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <exception cref="ArgumentException"><paramref name="name"/> or <paramref name="code"/> is empty or whitespace.</exception>
         public void Update(string name, string code)
         {
-            EntityValidation.ThrowIfNullOrWhiteSpace(name);
-            EntityValidation.ThrowIfNullOrWhiteSpace(code);
+            string trimmedName = EntityValidation.RequireTrimmed(name);
+            string trimmedCode = EntityValidation.RequireTrimmed(code);
 
-            Name = name.Trim();
-            Code = code.Trim().ToUpperInvariant();
+            Name = trimmedName;
+            Code = trimmedCode.ToUpperInvariant();
         }
     }
 }

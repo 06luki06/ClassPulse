@@ -80,7 +80,7 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <summary>
         /// Initializes a new result. A grade of 0.0 always sets <see cref="HasParticipated"/> to <see langword="false"/>.
         /// </summary>
-        /// <param name="title">The title. It must not be blank.</param>
+        /// <param name="title">The title. It must not be blank and is trimmed.</param>
         /// <param name="date">The date of the assessment.</param>
         /// <param name="grade">The grade from 1.0 to 5.0, or 0.0 for non-participation.</param>
         /// <param name="studentId">The identifier of the student. It must not be empty.</param>
@@ -108,19 +108,19 @@ namespace At.luki0606.ClassPulse.Data.Entities
                 hasParticipated = false;
             }
 
-            EntityValidation.ThrowIfNullOrWhiteSpace(title);
+            string trimmedTitle = EntityValidation.RequireTrimmed(title);
             ValidateGrade(grade, hasParticipated);
             ValidateWeight(weight);
             EntityValidation.ThrowIfEmpty(studentId);
             EntityValidation.ThrowIfEmpty(subjectId);
 
             Id = Guid.NewGuid();
-            Title = title;
+            Title = trimmedTitle;
             Date = date;
             Grade = grade;
             Weight = weight;
-            PositiveFeedback = positiveFeedback?.Trim();
-            ImprovementNotes = improvementNotes?.Trim();
+            PositiveFeedback = EntityValidation.TrimOptional(positiveFeedback);
+            ImprovementNotes = EntityValidation.TrimOptional(improvementNotes);
             StudentId = studentId;
             SubjectId = subjectId;
             HasParticipated = hasParticipated;
@@ -130,7 +130,7 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// Creates a result that has no grade yet. It has the grade 0.0, counts as participated, and is excluded from averages
         /// until <see cref="Update"/> grades it.
         /// </summary>
-        /// <param name="title">The title. It must not be blank.</param>
+        /// <param name="title">The title. It must not be blank and is trimmed.</param>
         /// <param name="date">The date of the assessment.</param>
         /// <param name="studentId">The identifier of the student. It must not be empty.</param>
         /// <param name="subjectId">The identifier of the subject. It must not be empty.</param>
@@ -141,7 +141,7 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <exception cref="ArgumentException"><paramref name="title"/> is empty or whitespace, or <paramref name="studentId"/> or <paramref name="subjectId"/> is empty.</exception>
         public static Assessment CreateUngraded(string title, DateTime date, Guid studentId, Guid subjectId, double weight = 1.0)
         {
-            EntityValidation.ThrowIfNullOrWhiteSpace(title);
+            string trimmedTitle = EntityValidation.RequireTrimmed(title);
             ValidateWeight(weight);
             EntityValidation.ThrowIfEmpty(studentId);
             EntityValidation.ThrowIfEmpty(subjectId);
@@ -149,7 +149,7 @@ namespace At.luki0606.ClassPulse.Data.Entities
             return new Assessment
             {
                 Id = Guid.NewGuid(),
-                Title = title,
+                Title = trimmedTitle,
                 Date = date,
                 Grade = 0.0,
                 Weight = weight,
@@ -163,7 +163,7 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <summary>
         /// Replaces the editable values and marks the result as graded. A grade of 0.0 always sets <see cref="HasParticipated"/> to <see langword="false"/>.
         /// </summary>
-        /// <param name="title">The title. It must not be blank.</param>
+        /// <param name="title">The title. It must not be blank and is trimmed.</param>
         /// <param name="date">The date of the assessment.</param>
         /// <param name="grade">The grade from 1.0 to 5.0, or 0.0 for non-participation.</param>
         /// <param name="weight">The weight. It must be greater than zero.</param>
@@ -187,15 +187,15 @@ namespace At.luki0606.ClassPulse.Data.Entities
                 hasParticipated = false;
             }
 
-            EntityValidation.ThrowIfNullOrWhiteSpace(title);
+            string trimmedTitle = EntityValidation.RequireTrimmed(title);
             ValidateGrade(grade, hasParticipated);
             ValidateWeight(weight);
-            Title = title;
+            Title = trimmedTitle;
             Date = date;
             Grade = grade;
             Weight = weight;
-            PositiveFeedback = positiveFeedback?.Trim();
-            ImprovementNotes = improvementNotes?.Trim();
+            PositiveFeedback = EntityValidation.TrimOptional(positiveFeedback);
+            ImprovementNotes = EntityValidation.TrimOptional(improvementNotes);
             HasParticipated = hasParticipated;
             IsGraded = true;
         }
@@ -207,8 +207,8 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <param name="improvementNotes">The optional improvement notes. They are trimmed.</param>
         public void UpdateFeedback(string? positiveFeedback, string? improvementNotes)
         {
-            PositiveFeedback = positiveFeedback?.Trim();
-            ImprovementNotes = improvementNotes?.Trim();
+            PositiveFeedback = EntityValidation.TrimOptional(positiveFeedback);
+            ImprovementNotes = EntityValidation.TrimOptional(improvementNotes);
         }
 
         /// <summary>

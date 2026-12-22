@@ -124,13 +124,14 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
 
         public Task<List<Assessment>> GetAssessmentsByTitleAndSubjectAsync(Guid schoolClassId, Guid subjectId, string title)
         {
+            string trimmedTitle = title.Trim();
             List<Guid> studentIdsInClass = [.. _studentToClassMap
                 .Where(kvp => kvp.Value == schoolClassId)
                 .Select(kvp => kvp.Key)];
 
             List<Assessment> matchingAssessments = [.. _assessments
                 .Where(a => a.SubjectId == subjectId &&
-                            a.Title == title &&
+                            a.Title.Trim() == trimmedTitle &&
                             studentIdsInClass.Contains(a.StudentId))];
 
             return Task.FromResult(matchingAssessments);
