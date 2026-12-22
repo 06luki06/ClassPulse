@@ -88,7 +88,7 @@ namespace At.luki0606.ClassPulse
         private void OnUiThreadUnhandledException(object? sender, DispatcherUnhandledExceptionEventArgs e)
         {
             e.Handled = true;
-            _ = ShowErrorDialog("UI Thread Error", e.Exception);
+            _ = ShowErrorDialog(ClassPulse.Resources.Resources.Dialog_UiThreadError_Title, e.Exception);
         }
 
         private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
@@ -96,7 +96,7 @@ namespace At.luki0606.ClassPulse
             e.SetObserved();
             Dispatcher.UIThread.Post(() =>
             {
-                _ = ShowErrorDialog("Async Task Error", e.Exception.InnerException ?? e.Exception);
+                _ = ShowErrorDialog(ClassPulse.Resources.Resources.Dialog_AsyncTaskError_Title, e.Exception.InnerException ?? e.Exception);
             });
         }
 
@@ -106,7 +106,7 @@ namespace At.luki0606.ClassPulse
             {
                 Dispatcher.UIThread.Post(() =>
                 {
-                    _ = ShowErrorDialog("Fatal Application Error", ex);
+                    _ = ShowErrorDialog(ClassPulse.Resources.Resources.Dialog_FatalApplicationError_Title, ex);
                 });
             }
         }

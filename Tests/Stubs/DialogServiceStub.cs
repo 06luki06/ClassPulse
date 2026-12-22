@@ -7,6 +7,8 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
     {
         public InputDialogResult? NextInputResult { get; set; }
 
+        public List<(string Title, string Message, IReadOnlyList<InputField> Fields)> ShownInputDialogs { get; } = [];
+
         public List<(string Title, string Message)> ShownMessages { get; } = [];
 
         public bool NextGradeEditorResult { get; set; }
@@ -19,6 +21,7 @@ namespace At.luki0606.ClassPulse.Tests.Stubs
 
         public Task<InputDialogResult?> ShowInputDialogAsync(string title, string message, params InputField[] fields)
         {
+            ShownInputDialogs.Add((title, message, fields));
             return Task.FromResult(NextInputResult);
         }
 

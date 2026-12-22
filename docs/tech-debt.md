@@ -14,7 +14,6 @@ All items in this section have been resolved.
 
 | ID | Issue | Location | Problem | Effect |
 |---|---|---|---|---|
-| TD-11 | [#22](https://github.com/06luki06/ClassPulse/issues/22) | `App.axaml.cs`, `ClassDetailViewModel`, `ViewLocator` | Some UI text is hardcoded: error dialog titles, `Max`, `Mustermann`, `M`, `Not Found`. | This text is not translated. |
 | TD-12 | [#23](https://github.com/06luki06/ClassPulse/issues/23) | `AppDbContext` | Seeded subject names are German only. | English users see German names. |
 
 ## Model consistency
