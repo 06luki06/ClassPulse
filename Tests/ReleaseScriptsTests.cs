@@ -67,15 +67,44 @@ namespace At.luki0606.ClassPulse.Tests
         }
 
         [Test]
-        public void BuildScript_Always_PassesVersionFromProjectToInstaller()
+        public void BuildScript_Always_SupportsVersionParameterWithProjectFallback()
         {
             string script = ReadRepositoryFile("build.ps1");
 
             Assert.Multiple(() =>
             {
-                Assert.That(script, Does.Contain(@"$version = dotnet msbuild ClassPulse\ClassPulse.csproj -getProperty:Version"));
+                Assert.That(script, Does.Contain("[string]$Version"));
+                Assert.That(script, Does.Contain(@"$Version = dotnet msbuild ClassPulse\ClassPulse.csproj -getProperty:Version"));
                 Assert.That(script, Does.Contain("$commit = git rev-parse --short HEAD"));
-                Assert.That(script, Does.Contain("iscc.exe \"/DMyAppVersion=$version\" \"/DMyAppCommit=$commit\" ClassPulseSetup.iss"));
+                Assert.That(script, Does.Contain("\"-p:Version=$Version\""));
+                Assert.That(script, Does.Contain("iscc.exe \"/DMyAppVersion=$Version\" \"/DMyAppCommit=$commit\" ClassPulseSetup.iss"));
+            });
+        }
+
+        [Test]
+        public void ProjectFile_Always_SetsDevelopmentFallbackVersion()
+        {
+            XDocument project = XDocument.Parse(ReadRepositoryFile(@"ClassPulse\ClassPulse.csproj"));
+            string? version = project.Descendants("Version").FirstOrDefault()?.Value;
+
+            Assert.That(version, Is.EqualTo("0.0.0"));
+        }
+
+        [Test]
+        public void ReleaseWorkflow_Always_ValidatesTagRunsChecksBuildsInstallerAndPublishesRelease()
+        {
+            string workflow = ReadRepositoryFile(@".github\workflows\release.yml");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(workflow, Does.Contain("'v*.*.*'"));
+                Assert.That(workflow, Does.Contain("runs-on: windows-latest"));
+                Assert.That(workflow, Does.Contain("dotnet restore ClassPulse.slnx"));
+                Assert.That(workflow, Does.Contain("dotnet format whitespace ClassPulse.slnx --verify-no-changes --no-restore"));
+                Assert.That(workflow, Does.Contain("dotnet build ClassPulse.slnx -c Release --no-restore"));
+                Assert.That(workflow, Does.Contain("dotnet test ClassPulse.slnx -c Release --no-build"));
+                Assert.That(workflow, Does.Contain(@".\build.ps1 -Version $env:VERSION"));
+                Assert.That(workflow, Does.Contain("--generate-notes"));
             });
         }
 

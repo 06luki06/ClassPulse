@@ -8,7 +8,7 @@
 
 #define SourcePath ".\ClassPulse\bin\Release\net11.0\win-x64\publish"
 
-; The version is defined only in ClassPulse\ClassPulse.csproj. build.ps1 passes it in.
+; The version is passed in by build.ps1 (from a release tag or the fallback in ClassPulse\ClassPulse.csproj).
 #ifndef MyAppVersion
   #error MyAppVersion is missing. Run build.ps1, or pass /DMyAppVersion=<version> to iscc.exe.
 #endif

@@ -1,0 +1,93 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Validate tag and extract version
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          if ($tag -notmatch '^v(\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?)$') {
+            throw "Tag '$tag' does not match SemVer format vX.Y.Z."
+          }
+          $version = $Matches[1]
+          $isPrerelease = $version.Contains('-').ToString().ToLowerInvariant()
+          "VERSION=$version" >> $env:GITHUB_ENV
+          "IS_PRERELEASE=$isPrerelease" >> $env:GITHUB_ENV
+
+      - name: Check for data files
+        run: scripts/hooks/Test-DataFiles.ps1 @(git -c core.quotepath=off ls-files)
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 11.0.x
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore ClassPulse.slnx
+
+      - name: Check formatting
+        run: dotnet format whitespace ClassPulse.slnx --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build ClassPulse.slnx -c Release --no-restore
+
+      - name: Test
+        run: dotnet test ClassPulse.slnx -c Release --no-build
+
+      - name: Ensure Inno Setup is on PATH
+        run: |
+          if (-not (Get-Command iscc.exe -ErrorAction SilentlyContinue)) {
+            $innoDir = 'C:\Program Files (x86)\Inno Setup 6'
+            if (Test-Path -LiteralPath (Join-Path $innoDir 'ISCC.exe')) {
+              $innoDir >> $env:GITHUB_PATH
+            } else {
+              choco install innosetup -y
+              $innoDir >> $env:GITHUB_PATH
+            }
+          }
+
+      - name: Build installer
+        run: .\build.ps1 -Version $env:VERSION
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $commit = (git rev-parse --short HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($commit)) {
+            throw "Could not read the commit hash."
+          }
+          $installer = "InstallerOutput\ClassPulse_Setup_$($env:VERSION)+$commit.exe"
+          if (-not (Test-Path -LiteralPath $installer)) {
+            throw "Expected installer not found at '$installer'."
+          }
+
+          $ghArgs = @(
+            'release', 'create', $env:GITHUB_REF_NAME,
+            $installer,
+            '--title', "ClassPulse $($env:GITHUB_REF_NAME)",
+            '--generate-notes'
+          )
+          if ($env:IS_PRERELEASE -eq 'true') {
+            $ghArgs += '--prerelease'
+          }
+
+          & gh @ghArgs
+          if ($LASTEXITCODE -ne 0) {
+            throw "gh release create failed with exit code $LASTEXITCODE."
+          }
