@@ -47,8 +47,9 @@ namespace At.luki0606.ClassPulse
 
             Services = AppServices.Build(Path.Combine(Utils.GetAppdataFolderPath(), "classpulse.db"));
 
-            SettingsService settingsService = Services.GetRequiredService<SettingsService>();
-            ApplySettings(settingsService.LoadSettings());
+            ISettingsService settingsService = Services.GetRequiredService<ISettingsService>();
+            IThemeService themeService = Services.GetRequiredService<IThemeService>();
+            ApplySettings(settingsService.LoadSettings(), themeService);
 
             using (AppDbContext dbContext = Services.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext())
             {
@@ -84,17 +85,9 @@ namespace At.luki0606.ClassPulse
             }
         }
 
-        private static void ApplySettings(AppSettings settings)
+        private static void ApplySettings(AppSettings settings, IThemeService themeService)
         {
-            if (Application.Current != null)
-            {
-                Application.Current.RequestedThemeVariant = settings.Theme switch
-                {
-                    "Dark" => Avalonia.Styling.ThemeVariant.Dark,
-                    "Light" => Avalonia.Styling.ThemeVariant.Light,
-                    _ => Avalonia.Styling.ThemeVariant.Default
-                };
-            }
+            themeService.ApplyTheme(settings.Theme);
 
             CultureInfo culture = ResolveCulture(settings.Language);
             CultureInfo.DefaultThreadCurrentCulture = culture;

@@ -142,6 +142,7 @@ namespace At.luki0606.ClassPulse.Services
             string trimmedTitle = title.Trim();
             await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
             return await dbContext.Assessments
+                .AsNoTracking()
                 .Where(a => a.SubjectId == subjectId &&
                             a.Title.Trim() == trimmedTitle &&
                             a.Student != null &&

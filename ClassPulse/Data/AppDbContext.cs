@@ -96,9 +96,6 @@ namespace At.luki0606.ClassPulse.Data
                 // Keep these columns nullable in SQLite so the schema stays identical to existing databases.
                 entity.Property(s => s.FirstName).IsRequired(false);
                 entity.Property(s => s.LastName).IsRequired(false);
-                entity.Navigation(s => s.SchoolClass).AutoInclude();
-                entity.Navigation(s => s.Assessments).AutoInclude();
-                entity.Navigation(s => s.SubjectNotes).AutoInclude();
             });
 
             modelBuilder.Entity<Assessment>(entity =>

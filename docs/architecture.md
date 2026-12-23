@@ -72,7 +72,8 @@ Registrations are in `AppServices.Build`.
 | `IClassService` / `ClassService` | Singleton |
 | `IAssessmentService` / `AssessmentService` | Singleton |
 | `IDialogService` / `AvaloniaDialogService` | Singleton |
-| `SettingsService` | Singleton |
+| `ISettingsService` / `SettingsService` | Singleton |
+| `IThemeService` / `AvaloniaThemeService` | Singleton |
 | `INavigationService` / `NavigationService` | Singleton |
 | `HomeViewModel`, `SettingsViewModel` | Transient |
 | `MainWindowViewModel` | Singleton |
@@ -133,7 +134,7 @@ A dialog's view model raises `OnCloseRequested`, and `AvaloniaDialogService` sub
 ## Settings, theme and language
 
 - `SettingsService` stores `AppSettings` in `%LOCALAPPDATA%\ClassPulse\settings.json`. If reading or parsing fails, it falls back to defaults, backs up a corrupt JSON file to `settings.json.corrupt`, and keeps the error so `MainWindowViewModel.InitializeAsync` reports it once the window is open.
-- `SettingsViewModel` applies and saves changes immediately, and shows an error dialog if saving fails.
+- `SettingsViewModel` applies themes through `IThemeService`, saves changes through `ISettingsService`, and shows an error dialog if saving fails.
 - Supported languages are `de` and `en`. On first start without `settings.json`, the default language is `de` when the system UI language is German and `en` otherwise. The neutral resources are English.
 - AXAML reads text through `x:Static`, which is evaluated when a view is created. Text changes after a language switch only in views created afterward.
 
@@ -141,6 +142,6 @@ A dialog's view model raises `OnCloseRequested`, and `AvaloniaDialogService` sub
 
 `App` handles three kinds of unhandled exceptions: UI thread, unobserved task and app domain. It shows the exception message with `IDialogService.ShowMessageAsync`, so the dialog's button closes it like any other message. Before the service provider is built, or without a main window, nothing is shown. Handled UI thread exceptions do not end the app.
 
-`MainWindowViewModel` is the one place that handles errors of page loads. It shows them with `IDialogService.ShowMessageAsync` and the `Dialog_LoadFailed_*` texts, and the app keeps running with the page shown. A reload inside a command, for example after adding a student, is awaited by the command, so its error reaches the handler for UI thread exceptions.
+`MainWindowViewModel` handles errors of page loads with `IDialogService.ShowMessageAsync` and the `Dialog_LoadFailed_*` texts, and the app keeps running with the page shown. Mutation commands in `HomeViewModel`, `ClassDetailViewModel`, `StudentDetailViewModel`, and `AssessmentGradeEditViewModel` also catch errors and report them through `IDialogService`.
 
 No view model starts a task without awaiting it. Do not add `_ = SomethingAsync()` to a constructor.

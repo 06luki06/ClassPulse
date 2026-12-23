@@ -36,9 +36,10 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             try
             {
                 SettingsService settingsService = new(existingDirectoryPath);
+                ThemeServiceStub themeService = new();
                 NavigationServiceStub navigationService = new();
                 DialogServiceStub dialogService = new();
-                SettingsViewModel viewModel = new(settingsService, navigationService, dialogService);
+                SettingsViewModel viewModel = new(settingsService, themeService, navigationService, dialogService);
 
                 LanguageOption targetLanguage = viewModel.AvailableLanguages.First(l => l.Code != viewModel.SelectedLanguageOption?.Code);
                 viewModel.SelectedLanguageOption = targetLanguage;
@@ -51,6 +52,35 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
                 if (Directory.Exists(existingDirectoryPath))
                 {
                     Directory.Delete(existingDirectoryPath, recursive: true);
+                }
+            }
+        }
+
+        [Test]
+        public void SelectedThemeOption_WhenChanged_AppliesThemeViaServiceAndPersists()
+        {
+            string settingsPath = Path.Combine(Path.GetTempPath(), $"settings_theme_{Guid.NewGuid()}.json");
+            try
+            {
+                SettingsService settingsService = new(settingsPath);
+                ThemeServiceStub themeService = new();
+                NavigationServiceStub navigationService = new();
+                DialogServiceStub dialogService = new();
+                SettingsViewModel viewModel = new(settingsService, themeService, navigationService, dialogService);
+
+                ThemeOption darkOption = viewModel.AvailableThemes.First(t => t.Code == "Dark");
+                viewModel.SelectedThemeOption = darkOption;
+
+                Assert.That(themeService.CurrentTheme, Is.EqualTo("Dark"));
+                Assert.That(themeService.AppliedThemes, Does.Contain("Dark"));
+                Assert.That(settingsService.LoadSettings().Theme, Is.EqualTo("Dark"));
+                Assert.That(dialogService.ShownMessages, Is.Empty);
+            }
+            finally
+            {
+                if (File.Exists(settingsPath))
+                {
+                    File.Delete(settingsPath);
                 }
             }
         }

@@ -9,7 +9,7 @@ namespace At.luki0606.ClassPulse.Services
     /// <summary>
     /// Reads and writes <see cref="AppSettings"/> as a JSON file.
     /// </summary>
-    public class SettingsService
+    public class SettingsService : ISettingsService
     {
         private readonly string _settingsFilePath;
         private readonly JsonSerializerOptions _jsonOptions = new()

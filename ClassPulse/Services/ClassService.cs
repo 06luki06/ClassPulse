@@ -48,10 +48,14 @@ namespace At.luki0606.ClassPulse.Services
         public async Task<SchoolClass?> DeleteClassAsync(Guid classId)
         {
             await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
-            // Loading the students lets EF Core delete them and their results itself,
+            // Loading the students and their dependent rows lets EF Core delete them itself,
             // instead of relying only on the database cascade.
             SchoolClass? schoolClass = await dbContext.SchoolClasses
+                .AsSplitQuery()
                 .Include(c => c.Students)
+                    .ThenInclude(s => s.Assessments)
+                .Include(c => c.Students)
+                    .ThenInclude(s => s.SubjectNotes)
                 .FirstOrDefaultAsync(c => c.Id == classId);
 
             if (schoolClass == null)
@@ -69,6 +73,7 @@ namespace At.luki0606.ClassPulse.Services
         {
             await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
             return await dbContext.SchoolClasses
+                .AsNoTracking()
                 .Include(c => c.Students)
                 .OrderBy(c => c.Name)
                 .ToListAsync();
@@ -79,6 +84,11 @@ namespace At.luki0606.ClassPulse.Services
         {
             await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
             return await dbContext.Students
+                .AsNoTracking()
+                .AsSplitQuery()
+                .Include(s => s.SchoolClass)
+                .Include(s => s.Assessments)
+                .Include(s => s.SubjectNotes)
                 .FirstOrDefaultAsync(s => s.Id == studentId);
         }
 
@@ -99,6 +109,8 @@ namespace At.luki0606.ClassPulse.Services
             await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
 
             return await dbContext.Students
+                .AsNoTracking()
+                .Include(s => s.SchoolClass)
                 .Where(s => EF.Functions.Like(s.FirstName, $"%{escapedTerm}%", "\\") ||
                             EF.Functions.Like(s.LastName, $"%{escapedTerm}%", "\\"))
                 .OrderBy(s => s.LastName)
@@ -111,6 +123,8 @@ namespace At.luki0606.ClassPulse.Services
         {
             await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
             return await dbContext.Students
+                .AsNoTracking()
+                .Include(s => s.Assessments)
                 .Where(s => s.SchoolClassId == classId)
                 .OrderBy(s => s.LastName)
                 .ThenBy(s => s.FirstName)
@@ -122,6 +136,7 @@ namespace At.luki0606.ClassPulse.Services
         {
             await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
             return await dbContext.Subjects
+                .AsNoTracking()
                 .OrderBy(s => s.Name)
                 .ToListAsync();
         }
@@ -141,6 +156,9 @@ namespace At.luki0606.ClassPulse.Services
         {
             await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
             Student? student = await dbContext.Students
+                .AsSplitQuery()
+                .Include(s => s.Assessments)
+                .Include(s => s.SubjectNotes)
                 .FirstOrDefaultAsync(s => s.Id == studentId && s.SchoolClassId == schoolClassId);
 
             if (student == null)

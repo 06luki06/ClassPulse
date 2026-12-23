@@ -12,7 +12,8 @@ namespace At.luki0606.ClassPulse.ViewModels
     /// </summary>
     public partial class MainWindowViewModel : ViewModelBase
     {
-        private readonly SettingsService _settingsService;
+        private readonly ISettingsService _settingsService;
+        private readonly IThemeService _themeService;
         private readonly INavigationService _navigationService;
         private readonly IDialogService _dialogService;
 
@@ -32,12 +33,19 @@ namespace At.luki0606.ClassPulse.ViewModels
         /// </summary>
         /// <param name="homeViewModel">The view model of the start page.</param>
         /// <param name="settingsService">The service passed to the settings page.</param>
+        /// <param name="themeService">The theme service passed to the settings page.</param>
         /// <param name="navigationService">The navigation service passed to the settings page.</param>
         /// <param name="dialogService">The service that shows load errors.</param>
-        public MainWindowViewModel(HomeViewModel homeViewModel, SettingsService settingsService, INavigationService navigationService, IDialogService dialogService)
+        public MainWindowViewModel(
+            HomeViewModel homeViewModel,
+            ISettingsService settingsService,
+            IThemeService themeService,
+            INavigationService navigationService,
+            IDialogService dialogService)
         {
             HomeVm = homeViewModel;
             _settingsService = settingsService;
+            _themeService = themeService;
             _navigationService = navigationService;
             _dialogService = dialogService;
 
@@ -84,7 +92,7 @@ namespace At.luki0606.ClassPulse.ViewModels
         /// </summary>
         public void NavigateToSettings()
         {
-            CurrentView = new SettingsViewModel(_settingsService, _navigationService, _dialogService);
+            CurrentView = new SettingsViewModel(_settingsService, _themeService, _navigationService, _dialogService);
         }
 
         /// <summary>

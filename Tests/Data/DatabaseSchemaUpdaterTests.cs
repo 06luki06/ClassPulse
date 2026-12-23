@@ -190,7 +190,7 @@ namespace At.luki0606.ClassPulse.Tests.Data
             _context.SaveChanges();
             _context.ChangeTracker.Clear();
 
-            Student loadedStudent = _context.Students.Single();
+            Student loadedStudent = _context.Students.Include(s => s.SchoolClass).Single();
             Assessment loadedAssessment = _context.Assessments.Include(a => a.Student).Include(a => a.Subject).Single();
             SubjectNote loadedNote = _context.SubjectNotes.Include(n => n.Student).Include(n => n.Subject).Single();
 

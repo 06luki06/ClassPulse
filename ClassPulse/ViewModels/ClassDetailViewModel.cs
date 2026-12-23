@@ -143,8 +143,11 @@ namespace At.luki0606.ClassPulse.ViewModels
                     return;
                 }
 
-                await _classService.AddStudentToSchoolClassAsync(SelectedClass.Id, firstName, lastName);
-                await LoadDataAsync();
+                await RunMutationAsync(async () =>
+                {
+                    await _classService.AddStudentToSchoolClassAsync(SelectedClass.Id, firstName, lastName);
+                    await LoadDataAsync();
+                });
             }
         }
 
@@ -153,6 +156,9 @@ namespace At.luki0606.ClassPulse.ViewModels
         {
             if (Subjects.Count == 0)
             {
+                await _dialogService.ShowMessageAsync(
+                    Resources.Resources.Dialog_InvalidInput_Title,
+                    Resources.Resources.Dialog_SelectSubject_Message);
                 return;
             }
 
@@ -189,8 +195,16 @@ namespace At.luki0606.ClassPulse.ViewModels
                 string title = result.ViewModel.GetValue(Resources.Resources.Label_Titel);
                 string weightStr = result.ViewModel.GetValue(Resources.Resources.Label_Weight);
 
-                string shortName = selectedOption.Split(" - ")[0];
-                SubjectDto? selectedSubject = Subjects.FirstOrDefault(s => s.ShortName == shortName) ?? Subjects[0];
+                int selectedIndex = subjectOptions.IndexOf(selectedOption);
+                if (selectedIndex < 0)
+                {
+                    await _dialogService.ShowMessageAsync(
+                        Resources.Resources.Dialog_InvalidInput_Title,
+                        Resources.Resources.Dialog_SelectSubject_Message);
+                    return;
+                }
+
+                SubjectDto selectedSubject = Subjects[selectedIndex];
 
                 if (string.IsNullOrWhiteSpace(title))
                 {
@@ -210,15 +224,18 @@ namespace At.luki0606.ClassPulse.ViewModels
                     return;
                 }
 
-                await _assessmentService.CreateClassAssessmentAsync(
-                    schoolClassId: SelectedClass.Id,
-                    subjectId: selectedSubject.Id,
-                    title: title,
-                    weight: weight,
-                    assessmentDate: DateTime.Now
-                );
+                await RunMutationAsync(async () =>
+                {
+                    await _assessmentService.CreateClassAssessmentAsync(
+                        schoolClassId: SelectedClass.Id,
+                        subjectId: selectedSubject.Id,
+                        title: title,
+                        weight: weight,
+                        assessmentDate: DateTime.Now
+                    );
 
-                await LoadDataAsync();
+                    await LoadDataAsync();
+                });
             }
         }
 
@@ -243,8 +260,11 @@ namespace At.luki0606.ClassPulse.ViewModels
                     return;
                 }
 
-                await _classService.CreateSubjectAsync(name, code);
-                await LoadDataAsync();
+                await RunMutationAsync(async () =>
+                {
+                    await _classService.CreateSubjectAsync(name, code);
+                    await LoadDataAsync();
+                });
             }
         }
 
@@ -267,8 +287,11 @@ namespace At.luki0606.ClassPulse.ViewModels
                 return;
             }
 
-            await _classService.RemoveStudentFromClassAsync(SelectedClass.Id, row.Id);
-            await LoadDataAsync();
+            await RunMutationAsync(async () =>
+            {
+                await _classService.RemoveStudentFromClassAsync(SelectedClass.Id, row.Id);
+                await LoadDataAsync();
+            });
         }
 
         [RelayCommand]
@@ -288,8 +311,25 @@ namespace At.luki0606.ClassPulse.ViewModels
             if (result is { IsConfirmed: true })
             {
                 string notes = result.ViewModel.GetValue(Resources.Resources.Label_Notes);
-                await _classService.UpdateStudentGeneralNotesAsync(row.Id, notes);
-                await LoadDataAsync();
+                await RunMutationAsync(async () =>
+                {
+                    await _classService.UpdateStudentGeneralNotesAsync(row.Id, notes);
+                    await LoadDataAsync();
+                });
+            }
+        }
+
+        private async Task RunMutationAsync(Func<Task> action)
+        {
+            try
+            {
+                await action();
+            }
+            catch (Exception ex)
+            {
+                await _dialogService.ShowMessageAsync(
+                    Resources.Resources.Dialog_LoadFailed_Title,
+                    $"{Resources.Resources.General_ExceptionHasOccured}\n\n{ex.Message}");
             }
         }
     }

@@ -15,6 +15,7 @@ namespace At.luki0606.ClassPulse.ViewModels.Dialogs
     public partial class AssessmentGradeEditViewModel : ViewModelBase
     {
         private readonly IAssessmentService _assessmentService;
+        private readonly IDialogService? _dialogService;
 
         /// <summary>
         /// Gets the dialog title.
@@ -40,10 +41,16 @@ namespace At.luki0606.ClassPulse.ViewModels.Dialogs
         /// <param name="title">The dialog title.</param>
         /// <param name="assessments">The results to edit.</param>
         /// <param name="assessmentService">The service that saves the changes.</param>
-        public AssessmentGradeEditViewModel(string title, List<Assessment> assessments, IAssessmentService assessmentService)
+        /// <param name="dialogService">Optional dialog service used to report save errors.</param>
+        public AssessmentGradeEditViewModel(
+            string title,
+            List<Assessment> assessments,
+            IAssessmentService assessmentService,
+            IDialogService? dialogService = null)
         {
             Title = title;
             _assessmentService = assessmentService;
+            _dialogService = dialogService;
 
             foreach (Assessment assessment in assessments)
             {
@@ -62,22 +69,33 @@ namespace At.luki0606.ClassPulse.ViewModels.Dialogs
         [RelayCommand]
         private async Task SaveAsync()
         {
-            foreach (AssessmentGradeEntryDto entry in GradeEntries)
+            try
             {
-                // An entry whose grade and participation were not touched stays not graded, but keeps its feedback.
-                if (!entry.IsGraded)
+                foreach (AssessmentGradeEntryDto entry in GradeEntries)
                 {
-                    await _assessmentService.UpdateAssessmentFeedbackAsync(entry.AssessmentId, entry.PositiveFeedback, entry.ImprovementNotes);
-                    continue;
-                }
+                    // An entry whose grade and participation were not touched stays not graded, but keeps its feedback.
+                    if (!entry.IsGraded)
+                    {
+                        await _assessmentService.UpdateAssessmentFeedbackAsync(entry.AssessmentId, entry.PositiveFeedback, entry.ImprovementNotes);
+                        continue;
+                    }
 
-                await _assessmentService.UpdateAssessmentGradeAsync(
-                    entry.AssessmentId,
-                    entry.Grade,
-                    entry.PositiveFeedback,
-                    entry.ImprovementNotes,
-                    entry.HasParticipated
-                );
+                    await _assessmentService.UpdateAssessmentGradeAsync(
+                        entry.AssessmentId,
+                        entry.Grade,
+                        entry.PositiveFeedback,
+                        entry.ImprovementNotes,
+                        entry.HasParticipated
+                    );
+                }
+            }
+            catch (Exception ex) when (_dialogService is not null)
+            {
+                IsConfirmed = false;
+                await _dialogService.ShowMessageAsync(
+                    Resources.Resources.Dialog_LoadFailed_Title,
+                    $"{Resources.Resources.General_ExceptionHasOccured}\n\n{ex.Message}");
+                return;
             }
 
             IsConfirmed = true;

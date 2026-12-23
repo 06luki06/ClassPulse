@@ -532,5 +532,41 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
                 Resources.Resources.Culture = previousCulture;
             }
         }
+
+        [Test]
+        public async Task AddAssessmentCommand_WhenNoSubjectsExist_ReportsProblem()
+        {
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
+
+            await vm.AddAssessmentCommand.ExecuteAsync(null);
+
+            Assert.That(_dialogService.ShownMessages, Has.Count.EqualTo(1));
+            Assert.That(_dialogService.ShownMessages[0].Title, Is.EqualTo(Resources.Resources.Dialog_InvalidInput_Title));
+        }
+
+        [Test]
+        public async Task AddAssessmentCommand_WithSeparatorInSubjectShortName_MatchesExactSubject()
+        {
+            await _classService.CreateSubjectAsync("Mathematics", "M");
+            Subject secondSubject = await _classService.CreateSubjectAsync("Physics", "PH - Lab");
+            Student student = await _classService.AddStudentToSchoolClassAsync(_testClass.Id, "Max", "Mustermann");
+            _assessmentService.RegisterStudentToClass(student.Id, _testClass.Id);
+
+            ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
+            await vm.LoadDataAsync();
+
+            List<InputField> fields =
+            [
+                new InputField(Resources.Resources.Label_Subject, "Placeholder", "PH - LAB - Physics"),
+                new InputField(Resources.Resources.Label_Titel, "Placeholder", "Lab 1"),
+                new InputField(Resources.Resources.Label_Weight, "1", "1")
+            ];
+            _dialogService.NextInputResult = new InputDialogResult(true, new InputDialogViewModel("Title", "Message", fields));
+
+            await vm.AddAssessmentCommand.ExecuteAsync(null);
+
+            List<Assessment> assessments = await _assessmentService.GetAssessmentsByTitleAndSubjectAsync(_testClass.Id, secondSubject.Id, "Lab 1");
+            Assert.That(assessments, Has.Count.EqualTo(1));
+        }
     }
 }

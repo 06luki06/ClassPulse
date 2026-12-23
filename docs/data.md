@@ -33,11 +33,10 @@ All primary keys are GUIDs created in the entity constructor.
 
 `AppDbContext` configures these navigations with `AutoInclude`, so they load with every query:
 
-- `Student`: `SchoolClass`, `Assessments`, `SubjectNotes`
 - `Assessment`: `Subject`
 - `SubjectNote`: `Subject`
 
-`SchoolClass.Students` does not load automatically, so `GetAllClassesAsync` includes it explicitly.
+`SchoolClass.Students` and `Student` navigations (`SchoolClass`, `Assessments`, `SubjectNotes`) do not load automatically. Services include only what each query needs, using `.AsSplitQuery()` where multiple collections are loaded and `.AsNoTracking()` for read-only queries.
 
 ## Seed data
 
@@ -50,7 +49,7 @@ Seed data is written only when `EnsureCreated` creates a new database. **Existin
 
 ## Schema updates
 
-The app does not use EF Core migrations, although the tools package is referenced. See [ADR 0003](decisions/0003-additive-schema-updates.md).
+The app does not use EF Core migrations. See [ADR 0003](decisions/0003-additive-schema-updates.md).
 
 At each start, `DatabaseSchemaUpdater.EnsureCreatedAndUpToDate` does the following:
 
@@ -96,6 +95,6 @@ Each service operation creates its own `AppDbContext` from `IDbContextFactory<Ap
 - **Every read returns current data**, including changes from other operations.
 - **Overlapping operations are safe**, because they do not share a context. SQLite still serializes writes.
 - **Navigations are loaded only at query time.** `AutoInclude` navigations and explicit `Include` calls are available after the context is disposed. Any other navigation stays `null` or empty, because lazy loading is not enabled. Within one query, EF Core also sets inverse navigations, such as `Assessment.Student` for a loaded student's results.
-- **Deletes load what they cascade to.** `DeleteClassAsync` includes the students, so EF Core deletes them with their results and notes. The database's `ON DELETE CASCADE` also covers these relationships, including in databases created by older versions.
+- **Deletes load what they cascade to.** `DeleteClassAsync` and `RemoveStudentFromClassAsync` explicitly include dependent students, assessments and notes, so EF Core deletes them even on providers without database cascade. The database's `ON DELETE CASCADE` also covers these relationships, including in databases created by older versions.
 
 In tests, `TestDbContextFactory` in `Tests/Stubs/` creates contexts in the same way. Check results with a new context, because a context that arranged the data still holds the old values.
