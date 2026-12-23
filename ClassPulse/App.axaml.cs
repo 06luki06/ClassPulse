@@ -67,6 +67,7 @@ namespace At.luki0606.ClassPulse
                 // This method is synchronous, so the start page loads once the window has opened.
                 // InitializeMainWindowAsync handles unexpected exceptions without using async void.
                 desktop.MainWindow.Opened += (_, _) => _ = InitializeMainWindowAsync(mainViewModel);
+                mainViewModel.ShutdownRequested += () => desktop.Shutdown();
                 desktop.Exit += (_, _) => (Services as IDisposable)?.Dispose();
             }
 

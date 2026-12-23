@@ -104,6 +104,8 @@ namespace At.luki0606.ClassPulse.Tests
                 Assert.That(workflow, Does.Contain("dotnet build ClassPulse.slnx -c Release --no-restore"));
                 Assert.That(workflow, Does.Contain("dotnet test ClassPulse.slnx -c Release --no-build"));
                 Assert.That(workflow, Does.Contain(@".\build.ps1 -Version $env:VERSION"));
+                Assert.That(workflow, Does.Contain("Get-FileHash -LiteralPath $installer -Algorithm SHA256"));
+                Assert.That(workflow, Does.Contain("$checksumFile = \"$installer.sha256\""));
                 Assert.That(workflow, Does.Contain("--generate-notes"));
             });
         }

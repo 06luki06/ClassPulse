@@ -20,7 +20,7 @@ Pushing a SemVer tag (`vX.Y.Z`, or `vX.Y.Z-prerelease`) triggers `.github/workfl
    - validates the tag format (`vX.Y.Z` with optional prerelease suffix) and strips the leading `v`
    - runs the full check suite (`Test-DataFiles.ps1`, `dotnet restore`, `dotnet format whitespace --verify-no-changes`, `dotnet build -c Release`, `dotnet test -c Release`)
    - runs `.\build.ps1 -Version <version>` to publish the self-contained single-file `win-x64` binary and build the Inno Setup installer
-   - creates a GitHub Release with generated release notes and attaches `ClassPulse_Setup_<version>+<hash>.exe` (marking prerelease tags as prereleases)
+   - creates a GitHub Release with generated release notes and attaches `ClassPulse_Setup_<version>+<hash>.exe` along with its `.sha256` checksum file (marking prerelease tags as prereleases)
 
 No manual `<Version>` bump commit in `ClassPulse/ClassPulse.csproj` is needed. Its `<Version>` stays at the development fallback `0.0.0`.
 

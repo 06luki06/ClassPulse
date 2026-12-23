@@ -26,12 +26,42 @@ namespace At.luki0606.ClassPulse.ViewModels
         private ObservableObject _currentView;
 
         /// <summary>
+        /// Raised when the application should shut down after launching a downloaded update installer.
+        /// </summary>
+        public event Action? ShutdownRequested;
+
+        /// <summary>
         /// The available update found on startup, or <see langword="null"/> if none is shown.
         /// </summary>
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasAvailableUpdate))]
         [NotifyPropertyChangedFor(nameof(UpdateAvailableMessage))]
+        [NotifyPropertyChangedFor(nameof(UpdateBannerText))]
+        [NotifyPropertyChangedFor(nameof(CanInstallUpdate))]
         private UpdateInfo? _availableUpdate;
+
+        /// <summary>
+        /// Whether an update installer is currently being downloaded.
+        /// </summary>
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(CanInstallUpdate))]
+        [NotifyPropertyChangedFor(nameof(CanDismissUpdate))]
+        [NotifyPropertyChangedFor(nameof(UpdateBannerText))]
+        private bool _isDownloadingUpdate;
+
+        /// <summary>
+        /// The current update download progress percentage from 0 to 100.
+        /// </summary>
+        [ObservableProperty]
+        private double _updateDownloadProgress;
+
+        /// <summary>
+        /// Whether the last update download or installer launch attempt failed.
+        /// </summary>
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(CanInstallUpdate))]
+        [NotifyPropertyChangedFor(nameof(UpdateBannerText))]
+        private bool _updateDownloadFailed;
 
         /// <summary>
         /// Gets a value indicating whether an update notification banner should be shown.
@@ -39,11 +69,42 @@ namespace At.luki0606.ClassPulse.ViewModels
         public bool HasAvailableUpdate => AvailableUpdate is not null;
 
         /// <summary>
+        /// Gets a value indicating whether the install update button is visible and enabled.
+        /// </summary>
+        public bool CanInstallUpdate => AvailableUpdate is not null && !IsDownloadingUpdate && !UpdateDownloadFailed;
+
+        /// <summary>
+        /// Gets a value indicating whether the update banner can be dismissed.
+        /// </summary>
+        public bool CanDismissUpdate => !IsDownloadingUpdate;
+
+        /// <summary>
         /// Gets the localized update notification message for <see cref="AvailableUpdate"/>.
         /// </summary>
         public string UpdateAvailableMessage => AvailableUpdate is null
             ? string.Empty
             : string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Resources.Resources.UpdateBanner_Message), AvailableUpdate.LatestVersion);
+
+        /// <summary>
+        /// Gets the localized text currently shown in the update banner based on download state.
+        /// </summary>
+        public string UpdateBannerText
+        {
+            get
+            {
+                if (IsDownloadingUpdate)
+                {
+                    return Resources.Resources.UpdateBanner_Downloading;
+                }
+
+                if (UpdateDownloadFailed)
+                {
+                    return Resources.Resources.UpdateBanner_DownloadFailed;
+                }
+
+                return UpdateAvailableMessage;
+            }
+        }
 
         /// <summary>
         /// Gets the view model of the start page, which is kept for the whole application lifetime.
@@ -108,6 +169,46 @@ namespace At.luki0606.ClassPulse.ViewModels
         }
 
         [RelayCommand]
+        private async Task InstallUpdateAsync()
+        {
+            if (AvailableUpdate is null || IsDownloadingUpdate)
+            {
+                return;
+            }
+
+            if (AvailableUpdate.InstallerDownloadUrl is null)
+            {
+                _updateCheckService.OpenReleasePage(AvailableUpdate.ReleaseUrl);
+                return;
+            }
+
+            IsDownloadingUpdate = true;
+            UpdateDownloadFailed = false;
+            UpdateDownloadProgress = 0;
+
+            try
+            {
+                Progress<double> progress = new(fraction => UpdateDownloadProgress = Math.Clamp(fraction * 100.0, 0.0, 100.0));
+                string? installerPath = await _updateCheckService.DownloadUpdateAsync(AvailableUpdate, progress);
+                if (installerPath is not null && _updateCheckService.LaunchInstaller(installerPath))
+                {
+                    ShutdownRequested?.Invoke();
+                    return;
+                }
+
+                UpdateDownloadFailed = true;
+            }
+            catch (Exception)
+            {
+                UpdateDownloadFailed = true;
+            }
+            finally
+            {
+                IsDownloadingUpdate = false;
+            }
+        }
+
+        [RelayCommand]
         private void OpenUpdateRelease()
         {
             if (AvailableUpdate is not null)
@@ -119,7 +220,11 @@ namespace At.luki0606.ClassPulse.ViewModels
         [RelayCommand]
         private void DismissUpdateNotification()
         {
-            AvailableUpdate = null;
+            if (!IsDownloadingUpdate)
+            {
+                UpdateDownloadFailed = false;
+                AvailableUpdate = null;
+            }
         }
 
         private async Task CheckForUpdateSafelyAsync()

@@ -77,9 +77,15 @@ jobs:
             throw "Expected installer not found at '$installer'."
           }
 
+          $hash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          $installerName = Split-Path -Leaf $installer
+          $checksumFile = "$installer.sha256"
+          Set-Content -LiteralPath $checksumFile -Value "$hash  $installerName" -NoNewline -Encoding ascii
+
           $ghArgs = @(
             'release', 'create', $env:GITHUB_REF_NAME,
             $installer,
+            $checksumFile,
             '--title', "ClassPulse $($env:GITHUB_REF_NAME)",
             '--generate-notes'
           )
