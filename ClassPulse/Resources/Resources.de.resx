@@ -354,4 +354,7 @@
   <data name="Seed_Subject_GeneralStudies_Code" xml:space="preserve">
     <value>SU</value>
   </data>
+  <data name="Label_Back" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
 </root>

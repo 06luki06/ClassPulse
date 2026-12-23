@@ -90,8 +90,8 @@
                                                 CornerRadius="6" 
                                                 Padding="10,4">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <TextBlock Text="{x:Static res:Resources.Label_Average}" Foreground="White" FontSize="12"/>
-                                                <TextBlock Text="{Binding OverallAverage}" FontWeight="Bold" Foreground="White" FontSize="12"/>
+                                                <TextBlock Text="{x:Static res:Resources.Label_Average}" Foreground="{DynamicResource PrimaryForegroundBrush}" FontSize="12"/>
+                                                <TextBlock Text="{Binding OverallAverage}" FontWeight="Bold" Foreground="{DynamicResource PrimaryForegroundBrush}" FontSize="12"/>
                                             </StackPanel>
                                         </Border>
 
@@ -106,7 +106,7 @@
                                         <Button Command="{Binding $parent[UserControl].((vm:ClassDetailViewModel)DataContext).RemoveStudentCommand}"
                                                 CommandParameter="{Binding}"
                                                 Background="{DynamicResource DangerBrush}"
-                                                Foreground="White"
+                                                Foreground="{DynamicResource DangerForegroundBrush}"
                                                 CornerRadius="6"
                                                 Padding="8,6"
                                                 VerticalAlignment="Stretch">
@@ -123,7 +123,7 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:SubjectGradeDto">
-                                            <Border Background="#15000000" 
+                                            <Border Background="{DynamicResource SubtleSurfaceBrush}" 
                                                     CornerRadius="6" 
                                                     Padding="8,4" 
                                                     Margin="0,0,8,8">

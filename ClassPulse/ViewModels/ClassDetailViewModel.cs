@@ -276,7 +276,7 @@ namespace At.luki0606.ClassPulse.ViewModels
         }
 
         [RelayCommand]
-        private async Task RemoveStudent(StudentMatrixRow row)
+        private async Task RemoveStudentAsync(StudentMatrixRow row)
         {
             bool isConfirmed = await _dialogService.ShowConfirmationAsync(
                 Resources.Resources.Dialog_RemovePupil_Title,
@@ -295,7 +295,7 @@ namespace At.luki0606.ClassPulse.ViewModels
         }
 
         [RelayCommand]
-        private async Task EditStudentNotes(StudentMatrixRow row)
+        private async Task EditStudentNotesAsync(StudentMatrixRow row)
         {
             InputDialogResult? result = await _dialogService.ShowInputDialogAsync(
                 title: $"{Resources.Resources.Label_Notes}: {row.FullName}",
