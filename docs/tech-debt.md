@@ -20,12 +20,7 @@ All items in this section have been resolved.
 
 ## Unused code
 
-Nothing in the app calls these members. Check with the user before removing them, because they may be for planned features. See issue [#31](https://github.com/06luki06/ClassPulse/issues/31).
-
-- `IClassService.SearchStudentAsync`
-- `IAssessmentService.GetAssessmentsByTitleAndSubjectAsync`
-- `IAssessmentService.AddSubjectNoteAsync`, which means the UI cannot create subject notes
-- `Student.UpdateDetails`, `SubjectNote.UpdateText`
+All items in this section have been resolved. The five unused members reviewed in issue [#31](https://github.com/06luki06/ClassPulse/issues/31) (`IClassService.SearchStudentAsync`, `IAssessmentService.GetAssessmentsByTitleAndSubjectAsync`, `IAssessmentService.AddSubjectNoteAsync`, `Student.UpdateDetails`, `SubjectNote.UpdateText`) are kept intentionally for future features.
 
 ## Build and platform
 
