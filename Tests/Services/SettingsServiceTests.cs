@@ -104,16 +104,76 @@ namespace At.luki0606.ClassPulse.Tests.Services
             Assert.That(_service.LastLoadError, Is.Not.Null.And.Not.Empty);
         }
 
+        [TestCase("{\"Theme\":\"Dark\",\"Language\":null}")]
+        [TestCase("{\"Theme\":\"Dark\",\"Language\":\"\"}")]
+        [TestCase("{\"Theme\":\"Dark\",\"Language\":\"not-a-valid-culture-xyz\"}")]
+        public void LoadSettings_WhenLanguageIsInvalid_FallsBackToValidDefaultCulture(string json)
+        {
+            File.WriteAllText(_tempFilePath, json);
+
+            AppSettings settings = _service.LoadSettings();
+
+            Assert.That(settings.Theme, Is.EqualTo("Dark"));
+            Assert.That(() => CultureInfo.GetCultureInfo(settings.Language), Throws.Nothing);
+        }
+
+        [Test]
+        public void LoadSettings_WhenThemeIsInvalid_FallsBackToSystem()
+        {
+            File.WriteAllText(_tempFilePath, "{\"Theme\":\"Neon\",\"Language\":\"en\"}");
+
+            AppSettings settings = _service.LoadSettings();
+
+            Assert.That(settings.Theme, Is.EqualTo("System"));
+            Assert.That(settings.Language, Is.EqualTo("en"));
+        }
+
+        [Test]
+        public void SaveSettings_WhenParentDirectoryMissing_CreatesDirectoryAndLeavesNoTempFiles()
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), $"settings_dir_{Guid.NewGuid()}");
+            string nestedPath = Path.Combine(tempDir, "settings.json");
+            try
+            {
+                SettingsService service = new(nestedPath);
+
+                bool saved = service.SaveSettings(new AppSettings { Theme = "Light", Language = "de" }, out string? errorMessage);
+
+                Assert.That(saved, Is.True);
+                Assert.That(errorMessage, Is.Null);
+                Assert.That(File.Exists(nestedPath), Is.True);
+                Assert.That(Directory.GetFiles(tempDir, "*.tmp"), Is.Empty);
+            }
+            finally
+            {
+                if (Directory.Exists(tempDir))
+                {
+                    Directory.Delete(tempDir, recursive: true);
+                }
+            }
+        }
+
         [Test]
         public void SaveSettings_WhenWriteFails_ShouldReturnFalseAndReportError()
         {
-            string missingDirectoryPath = Path.Combine(Path.GetTempPath(), $"missing_{Guid.NewGuid()}", "settings.json");
-            SettingsService service = new(missingDirectoryPath);
+            string existingDirectoryPath = Path.Combine(Path.GetTempPath(), $"dir_as_file_{Guid.NewGuid()}");
+            Directory.CreateDirectory(existingDirectoryPath);
+            try
+            {
+                SettingsService service = new(existingDirectoryPath);
 
-            bool saved = service.SaveSettings(new AppSettings(), out string? errorMessage);
+                bool saved = service.SaveSettings(new AppSettings(), out string? errorMessage);
 
-            Assert.That(saved, Is.False);
-            Assert.That(errorMessage, Is.Not.Null.And.Not.Empty);
+                Assert.That(saved, Is.False);
+                Assert.That(errorMessage, Is.Not.Null.And.Not.Empty);
+            }
+            finally
+            {
+                if (Directory.Exists(existingDirectoryPath))
+                {
+                    Directory.Delete(existingDirectoryPath, recursive: true);
+                }
+            }
         }
 
         [Test]

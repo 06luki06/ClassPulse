@@ -210,7 +210,7 @@ namespace At.luki0606.ClassPulse.Tests.Services
             List<Assessment> assessments =
             [
                 new("Test 1", date, 2.0, studentId, subjectId, weight: 1.0, hasParticipated: true),
-                new("Test 2", date, 1.0, studentId, subjectId, weight: 1.0, hasParticipated: false) // Missed exam due to illness
+                new("Test 2", date, 0.0, studentId, subjectId, weight: 1.0, hasParticipated: false) // Missed exam due to illness
             ];
 
             double result = _assessmentService.CalculateSubjectAverage(assessments);
@@ -246,7 +246,7 @@ namespace At.luki0606.ClassPulse.Tests.Services
             List<Assessment> assessments =
             [
                 new("Test 1", date, 0.0, studentId, subjectId, weight: 1.0),
-                new("Test 2", date, 2.0, studentId, subjectId, weight: 1.0, hasParticipated: false)
+                new("Test 2", date, 0.0, studentId, subjectId, weight: 1.0, hasParticipated: false)
             ];
 
             double result = _assessmentService.CalculateSubjectAverage(assessments);
@@ -352,7 +352,7 @@ namespace At.luki0606.ClassPulse.Tests.Services
                 new("T1", new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Local), 1.0, studentId, subjectId),
                 new("T2", new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Local), 1.0, studentId, subjectId),
                 new("T3", new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Local), 1.0, studentId, subjectId),
-                new("T4", new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Local), 5.0, studentId, subjectId, hasParticipated: false)
+                new("T4", new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Local), 0.0, studentId, subjectId, hasParticipated: false)
             ];
 
             bool result = _assessmentService.HasPerformanceDrop(assessments);

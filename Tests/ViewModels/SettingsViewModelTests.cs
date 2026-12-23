@@ -31,17 +31,28 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         [Test]
         public void SelectedLanguageOption_WhenSaveFails_ReportsError()
         {
-            string missingDirectoryPath = Path.Combine(Path.GetTempPath(), $"missing_{Guid.NewGuid()}", "settings.json");
-            SettingsService settingsService = new(missingDirectoryPath);
-            NavigationServiceStub navigationService = new();
-            DialogServiceStub dialogService = new();
-            SettingsViewModel viewModel = new(settingsService, navigationService, dialogService);
+            string existingDirectoryPath = Path.Combine(Path.GetTempPath(), $"dir_as_file_{Guid.NewGuid()}");
+            Directory.CreateDirectory(existingDirectoryPath);
+            try
+            {
+                SettingsService settingsService = new(existingDirectoryPath);
+                NavigationServiceStub navigationService = new();
+                DialogServiceStub dialogService = new();
+                SettingsViewModel viewModel = new(settingsService, navigationService, dialogService);
 
-            LanguageOption targetLanguage = viewModel.AvailableLanguages.First(l => l.Code != viewModel.SelectedLanguageOption?.Code);
-            viewModel.SelectedLanguageOption = targetLanguage;
+                LanguageOption targetLanguage = viewModel.AvailableLanguages.First(l => l.Code != viewModel.SelectedLanguageOption?.Code);
+                viewModel.SelectedLanguageOption = targetLanguage;
 
-            Assert.That(dialogService.ShownMessages, Has.Count.EqualTo(1));
-            Assert.That(dialogService.ShownMessages[0].Title, Is.EqualTo(Resources.Resources.Dialog_SettingsSaveFailed_Title));
+                Assert.That(dialogService.ShownMessages, Has.Count.EqualTo(1));
+                Assert.That(dialogService.ShownMessages[0].Title, Is.EqualTo(Resources.Resources.Dialog_SettingsSaveFailed_Title));
+            }
+            finally
+            {
+                if (Directory.Exists(existingDirectoryPath))
+                {
+                    Directory.Delete(existingDirectoryPath, recursive: true);
+                }
+            }
         }
     }
 }
