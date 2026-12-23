@@ -372,4 +372,16 @@
   <data name="Settings_VersionLabel" xml:space="preserve">
     <value>Version {0}</value>
   </data>
+  <data name="UpdateBanner_Install" xml:space="preserve">
+    <value>Install update</value>
+  </data>
+  <data name="UpdateBanner_Downloading" xml:space="preserve">
+    <value>Downloading update...</value>
+  </data>
+  <data name="UpdateBanner_DownloadFailed" xml:space="preserve">
+    <value>Update download failed. You can download it manually from GitHub.</value>
+  </data>
+  <data name="UpdateBanner_OpenReleasePage" xml:space="preserve">
+    <value>Open release page</value>
+  </data>
 </root>

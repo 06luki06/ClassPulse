@@ -210,6 +210,69 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             });
         }
 
+        [Test]
+        public async Task InstallUpdateCommand_WhenDownloadAndLaunchSucceed_RequestsShutdown()
+        {
+            Uri releaseUrl = new("https://github.com/06luki06/ClassPulse/releases/tag/v1.2.0");
+            Uri installerUrl = new("https://github.com/06luki06/ClassPulse/releases/download/v1.2.0/ClassPulse_Setup_1.2.0+abc1234.exe");
+            _updateCheckService.NextUpdate = new UpdateInfo("1.2.0", releaseUrl, installerUrl, null, "ClassPulse_Setup_1.2.0+abc1234.exe");
+            _updateCheckService.NextDownloadPath = @"C:\Temp\ClassPulse_Setup_1.2.0+abc1234.exe";
+
+            bool shutdownRequested = false;
+            _viewModel.ShutdownRequested += () => shutdownRequested = true;
+
+            await _viewModel.InitializeAsync();
+            await _viewModel.InstallUpdateCommand.ExecuteAsync(null);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(shutdownRequested, Is.True);
+                Assert.That(_updateCheckService.LaunchedInstallers, Has.Count.EqualTo(1));
+                Assert.That(_updateCheckService.LaunchedInstallers[0], Is.EqualTo(@"C:\Temp\ClassPulse_Setup_1.2.0+abc1234.exe"));
+                Assert.That(_viewModel.UpdateDownloadFailed, Is.False);
+                Assert.That(_viewModel.IsDownloadingUpdate, Is.False);
+            });
+        }
+
+        [Test]
+        public async Task InstallUpdateCommand_WhenDownloadFails_ShowsFailureStateAndFallback()
+        {
+            Uri releaseUrl = new("https://github.com/06luki06/ClassPulse/releases/tag/v1.2.0");
+            Uri installerUrl = new("https://github.com/06luki06/ClassPulse/releases/download/v1.2.0/ClassPulse_Setup_1.2.0+abc1234.exe");
+            _updateCheckService.NextUpdate = new UpdateInfo("1.2.0", releaseUrl, installerUrl, null, "ClassPulse_Setup_1.2.0+abc1234.exe");
+            _updateCheckService.NextDownloadPath = null;
+
+            bool shutdownRequested = false;
+            _viewModel.ShutdownRequested += () => shutdownRequested = true;
+
+            await _viewModel.InitializeAsync();
+            await _viewModel.InstallUpdateCommand.ExecuteAsync(null);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(shutdownRequested, Is.False);
+                Assert.That(_viewModel.UpdateDownloadFailed, Is.True);
+                Assert.That(_viewModel.UpdateBannerText, Is.EqualTo(Resources.Resources.UpdateBanner_DownloadFailed));
+                Assert.That(_updateCheckService.LaunchedInstallers, Is.Empty);
+            });
+        }
+
+        [Test]
+        public async Task InstallUpdateCommand_WhenNoInstallerAsset_OpensReleasePageFallback()
+        {
+            Uri releaseUrl = new("https://github.com/06luki06/ClassPulse/releases/tag/v1.2.0");
+            _updateCheckService.NextUpdate = new UpdateInfo("1.2.0", releaseUrl);
+
+            await _viewModel.InitializeAsync();
+            await _viewModel.InstallUpdateCommand.ExecuteAsync(null);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(_updateCheckService.OpenedReleaseUrls, Is.EqualTo(new[] { releaseUrl }));
+                Assert.That(_updateCheckService.DownloadedUpdates, Is.Empty);
+            });
+        }
+
         private ClassDetailViewModel CreateClassPage()
         {
             return new ClassDetailViewModel(_schoolClass, _classService, _dialogService, _assessmentService, _navigationService);

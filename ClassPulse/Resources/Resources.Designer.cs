@@ -823,5 +823,41 @@ namespace At.luki0606.ClassPulse.Resources {
                 return ResourceManager.GetString("Settings_VersionLabel", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Install update.
+        /// </summary>
+        public static string UpdateBanner_Install {
+            get {
+                return ResourceManager.GetString("UpdateBanner_Install", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Downloading update....
+        /// </summary>
+        public static string UpdateBanner_Downloading {
+            get {
+                return ResourceManager.GetString("UpdateBanner_Downloading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update download failed. You can download it manually from GitHub..
+        /// </summary>
+        public static string UpdateBanner_DownloadFailed {
+            get {
+                return ResourceManager.GetString("UpdateBanner_DownloadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open release page.
+        /// </summary>
+        public static string UpdateBanner_OpenReleasePage {
+            get {
+                return ResourceManager.GetString("UpdateBanner_OpenReleasePage", resourceCulture);
+            }
+        }
     }
 }
