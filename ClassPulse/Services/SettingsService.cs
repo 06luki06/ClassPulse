@@ -1,5 +1,6 @@
 using At.luki0606.ClassPulse.Data;
 using System;
+using System.Globalization;
 using System.IO;
 using System.Text.Json;
 
@@ -54,7 +55,7 @@ namespace At.luki0606.ClassPulse.Services
             try
             {
                 string json = File.ReadAllText(_settingsFilePath);
-                return JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
+                return Normalize(JsonSerializer.Deserialize<AppSettings>(json));
             }
             catch (JsonException ex)
             {
@@ -93,10 +94,23 @@ namespace At.luki0606.ClassPulse.Services
         /// <returns><see langword="true"/> if the settings were saved; <see langword="false"/> if an I/O or permission error occurred.</returns>
         public bool SaveSettings(AppSettings settings, out string? errorMessage)
         {
+            ArgumentNullException.ThrowIfNull(_settingsFilePath);
+            ArgumentNullException.ThrowIfNull(settings);
+
+            string? tempFilePath = null;
             try
             {
-                string json = JsonSerializer.Serialize(settings, _jsonOptions);
-                File.WriteAllText(_settingsFilePath, json);
+                string? directory = Path.GetDirectoryName(_settingsFilePath);
+                if (!string.IsNullOrEmpty(directory))
+                {
+                    Directory.CreateDirectory(directory);
+                }
+
+                string json = JsonSerializer.Serialize(Normalize(settings), _jsonOptions);
+                tempFilePath = $"{_settingsFilePath}.{Guid.NewGuid():N}.tmp";
+                File.WriteAllText(tempFilePath, json);
+                File.Move(tempFilePath, _settingsFilePath, overwrite: true);
+                tempFilePath = null;
                 errorMessage = null;
                 return true;
             }
@@ -114,6 +128,73 @@ namespace At.luki0606.ClassPulse.Services
             {
                 errorMessage = ex.Message;
                 return false;
+            }
+            finally
+            {
+                if (tempFilePath is not null)
+                {
+                    TryDeleteTempFile(tempFilePath);
+                }
+            }
+        }
+
+        private static AppSettings Normalize(AppSettings? loaded)
+        {
+            AppSettings defaults = new();
+            if (loaded is null)
+            {
+                return defaults;
+            }
+
+            string theme = loaded.Theme is "Dark" or "Light" or "System"
+                ? loaded.Theme
+                : defaults.Theme;
+
+            string language = IsValidCultureName(loaded.Language)
+                ? loaded.Language.Trim()
+                : defaults.Language;
+
+            return new AppSettings
+            {
+                Theme = theme,
+                Language = language
+            };
+        }
+
+        private static bool IsValidCultureName(string? language)
+        {
+            if (string.IsNullOrWhiteSpace(language))
+            {
+                return false;
+            }
+
+            try
+            {
+                _ = CultureInfo.GetCultureInfo(language.Trim());
+                return true;
+            }
+            catch (CultureNotFoundException)
+            {
+                return false;
+            }
+        }
+
+        private static void TryDeleteTempFile(string tempFilePath)
+        {
+            try
+            {
+                if (File.Exists(tempFilePath))
+                {
+                    File.Delete(tempFilePath);
+                }
+            }
+            catch (IOException)
+            {
+                // Best-effort cleanup of temp file after a failed save.
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Best-effort cleanup of temp file after a failed save.
             }
         }
 

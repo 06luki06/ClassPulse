@@ -29,7 +29,7 @@ The value 0.0 means the student did not participate, or that the result is not g
 | New class assessment (`CreateUngraded`) | 0.0 | `true` | `false` | No |
 | Grade 1.0 to 5.0, participated | As entered | `true` | `true` | Yes |
 | Grade 0.0, any participation value | 0.0 | `false` | `true` | No |
-| Grade 1.0 to 5.0, not participated | As entered | `false` | `true` | No |
+| Non-zero grade, not participated | Rejected with `ArgumentOutOfRangeException` | | | |
 | Any other grade | Rejected with `ArgumentOutOfRangeException` | | | |
 
 The constructor and `Update` always create or leave a graded result. `UpdateFeedback` changes only the feedback and keeps a result ungraded.
@@ -90,7 +90,7 @@ Shared rules are enforced through `EntityValidation`: required text uses `Argume
 | Entity | Rule | Exception |
 |---|---|---|
 | `SchoolClass` | Name not blank | `ArgumentNullException` on `null`, `ArgumentException` on empty or whitespace |
-| `SchoolClass` | School year matches `^\d{4}/\d{4}$` | `ArgumentException` |
+| `SchoolClass` | School year matches `^[0-9]{4}/[0-9]{4}\z` | `ArgumentException` |
 | `Student` | First and last name not blank | `ArgumentNullException` on `null`, `ArgumentException` on empty or whitespace |
 | `Student` | Class ID not empty | `ArgumentException` |
 | `Subject` | Name and code not blank | `ArgumentNullException` on `null`, `ArgumentException` on empty or whitespace |

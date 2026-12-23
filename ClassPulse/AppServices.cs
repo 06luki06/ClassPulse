@@ -1,6 +1,7 @@
 using At.luki0606.ClassPulse.Data;
 using At.luki0606.ClassPulse.Services;
 using At.luki0606.ClassPulse.ViewModels;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -25,7 +26,8 @@ namespace At.luki0606.ClassPulse
         {
             ServiceCollection services = new();
 
-            services.AddDbContextFactory<AppDbContext>(options => options.UseSqlite($"Data Source={databasePath}"));
+            string connectionString = new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString();
+            services.AddDbContextFactory<AppDbContext>(options => options.UseSqlite(connectionString));
 
             services.AddSingleton(TimeProvider.System);
             services.AddSingleton<IClassService, ClassService>();

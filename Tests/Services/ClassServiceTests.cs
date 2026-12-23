@@ -144,6 +144,23 @@ namespace At.luki0606.ClassPulse.Tests.Services
             Assert.That(result[1].LastName, Is.EqualTo("huber"));
         }
 
+        [TestCase("%")]
+        [TestCase("_")]
+        [TestCase("\\")]
+        public async Task SearchStudentAsync_WithLikeWildcards_TreatsCharactersLiterally(string wildcardTerm)
+        {
+            SchoolClass school = new("4AHIF", "2025/2026");
+            _dbContext.SchoolClasses.Add(school);
+            await _dbContext.SaveChangesAsync();
+
+            _dbContext.Students.Add(new Student("Max", "Huber", school.Id));
+            await _dbContext.SaveChangesAsync();
+
+            List<Student> result = await _classService.SearchStudentAsync(wildcardTerm);
+
+            Assert.That(result, Is.Empty);
+        }
+
         [Test]
         public async Task DeleteClassAsync_IdNotFound_ReturnsNull()
         {

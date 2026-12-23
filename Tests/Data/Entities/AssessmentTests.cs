@@ -69,6 +69,9 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
         [TestCase(0.9)]
         [TestCase(5.1)]
         [TestCase(-1.0)]
+        [TestCase(double.NaN)]
+        [TestCase(double.PositiveInfinity)]
+        [TestCase(double.NegativeInfinity)]
         public void Constructor_WithInvalidGrade_ThrowsArgumentOutOfRangeException(double invalidGrade)
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => _ = new Assessment("Test", DateTime.Now, invalidGrade, _validStudentId, _validSubjectId));
@@ -97,18 +100,15 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
         }
 
         [Test]
-        public void Constructor_WithHasParticipatedFalse_SetsHasParticipatedCorrectly()
+        public void Constructor_WithHasParticipatedFalseAndNonZeroGrade_ThrowsArgumentOutOfRangeException()
         {
-            Assessment assessment = new(
+            Assert.Throws<ArgumentOutOfRangeException>(() => _ = new Assessment(
                 "Test",
                 DateTime.Now,
                 1.0,
                 _validStudentId,
                 _validSubjectId,
-                hasParticipated: false);
-
-            Assert.That(assessment.HasParticipated, Is.False);
-            Assert.That(assessment.Grade, Is.EqualTo(1.0));
+                hasParticipated: false));
         }
 
         [Test]
@@ -149,14 +149,11 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
         }
 
         [Test]
-        public void Update_WithHasParticipatedFalse_UpdatesCorrectly()
+        public void Update_WithHasParticipatedFalseAndNonZeroGrade_ThrowsArgumentOutOfRangeException()
         {
             Assessment assessment = new("Test", DateTime.Now, 2.0, _validStudentId, _validSubjectId);
 
-            assessment.Update("Test", DateTime.Now, 2.0, hasParticipated: false);
-
-            Assert.That(assessment.HasParticipated, Is.False);
-            Assert.That(assessment.Grade, Is.EqualTo(2.0));
+            Assert.Throws<ArgumentOutOfRangeException>(() => assessment.Update("Test", DateTime.Now, 2.0, hasParticipated: false));
         }
 
         [Test]
@@ -189,6 +186,9 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
 
         [TestCase(0.5)]
         [TestCase(5.5)]
+        [TestCase(double.NaN)]
+        [TestCase(double.PositiveInfinity)]
+        [TestCase(double.NegativeInfinity)]
         public void Update_WithInvalidGrade_ThrowsArgumentOutOfRangeException(double invalidGrade)
         {
             Assessment assessment = new("Valid Title", DateTime.Now, 2.0, _validStudentId, _validSubjectId);

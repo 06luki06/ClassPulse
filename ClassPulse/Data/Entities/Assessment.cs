@@ -103,8 +103,9 @@ namespace At.luki0606.ClassPulse.Data.Entities
             string? improvementNotes = null,
             bool hasParticipated = true)
         {
-            if (grade == 0.0)
+            if (IsZeroGrade(grade))
             {
+                grade = 0.0;
                 hasParticipated = false;
             }
 
@@ -182,8 +183,9 @@ namespace At.luki0606.ClassPulse.Data.Entities
             string? improvementNotes = null,
             bool hasParticipated = true)
         {
-            if (grade == 0.0)
+            if (IsZeroGrade(grade))
             {
+                grade = 0.0;
                 hasParticipated = false;
             }
 
@@ -221,11 +223,26 @@ namespace At.luki0606.ClassPulse.Data.Entities
             return double.IsFinite(weight) && weight > 0.0;
         }
 
+        private static bool IsZeroGrade(double grade)
+        {
+            return double.IsFinite(grade) && Math.Abs(grade) < 1e-9;
+        }
+
         private static void ValidateGrade(double grade, bool hasParticipated = true)
         {
-            if (!hasParticipated && grade == 0.0)
+            if (!double.IsFinite(grade))
             {
-                return;
+                throw new ArgumentOutOfRangeException(nameof(grade));
+            }
+
+            if (!hasParticipated)
+            {
+                if (IsZeroGrade(grade))
+                {
+                    return;
+                }
+
+                throw new ArgumentOutOfRangeException(nameof(grade));
             }
 
             if (grade is < 1.0 or > 5.0)

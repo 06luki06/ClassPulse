@@ -6,7 +6,7 @@ param(
     [string[]] $Paths
 )
 
-$pattern = '\.((db|sqlite|sqlite3)(-wal|-shm|-journal)?|bak|backup|csv|xls|xlsx)$|(^|[\\/])classpulse\.db'
+$pattern = '\.((db|sqlite|sqlite3)(-wal|-shm|-journal)?|bak|backup|csv|xls|xlsx|sql)$|(^|[\\/])(classpulse\.db|settings\.json(\.corrupt)?$)'
 $blocked = @($Paths | Where-Object { $_ -match $pattern })
 
 if ($blocked.Count -gt 0) {

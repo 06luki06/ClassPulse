@@ -10,7 +10,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace At.luki0606.ClassPulse
@@ -21,6 +23,8 @@ namespace At.luki0606.ClassPulse
     [ExcludeFromCodeCoverage]
     public partial class App : Application
     {
+        private int _isShowingErrorDialog;
+
         /// <summary>
         /// Gets the root service provider, or <see langword="null"/> before framework initialization has completed.
         /// </summary>
@@ -60,11 +64,24 @@ namespace At.luki0606.ClassPulse
                 };
 
                 // This method is synchronous, so the start page loads once the window has opened.
-                // InitializeAsync shows load errors itself and does not throw them.
-                desktop.MainWindow.Opened += async (_, _) => await mainViewModel.InitializeAsync();
+                // InitializeMainWindowAsync handles unexpected exceptions without using async void.
+                desktop.MainWindow.Opened += (_, _) => _ = InitializeMainWindowAsync(mainViewModel);
+                desktop.Exit += (_, _) => (Services as IDisposable)?.Dispose();
             }
 
             base.OnFrameworkInitializationCompleted();
+        }
+
+        private async Task InitializeMainWindowAsync(MainWindowViewModel mainViewModel)
+        {
+            try
+            {
+                await mainViewModel.InitializeAsync();
+            }
+            catch (Exception ex)
+            {
+                await ShowErrorDialogAsync(ClassPulse.Resources.Resources.Dialog_UiThreadError_Title, ex);
+            }
         }
 
         private static void ApplySettings(AppSettings settings)
@@ -79,16 +96,41 @@ namespace At.luki0606.ClassPulse
                 };
             }
 
-            System.Globalization.CultureInfo culture = new(settings.Language);
-            System.Threading.Thread.CurrentThread.CurrentCulture = culture;
-            System.Threading.Thread.CurrentThread.CurrentUICulture = culture;
+            CultureInfo culture = ResolveCulture(settings.Language);
+            CultureInfo.DefaultThreadCurrentCulture = culture;
+            CultureInfo.DefaultThreadCurrentUICulture = culture;
+            Thread.CurrentThread.CurrentCulture = culture;
+            Thread.CurrentThread.CurrentUICulture = culture;
             ClassPulse.Resources.Resources.Culture = culture;
+        }
+
+        private static CultureInfo ResolveCulture(string? language)
+        {
+            if (!string.IsNullOrWhiteSpace(language))
+            {
+                try
+                {
+                    return CultureInfo.GetCultureInfo(language.Trim());
+                }
+                catch (CultureNotFoundException)
+                {
+                    // Fall back to default English culture when settings contain an invalid tag.
+                }
+            }
+
+            return CultureInfo.GetCultureInfo("en");
         }
 
         private void OnUiThreadUnhandledException(object? sender, DispatcherUnhandledExceptionEventArgs e)
         {
+            if (e.Exception is OutOfMemoryException or StackOverflowException
+                || Volatile.Read(ref _isShowingErrorDialog) != 0)
+            {
+                return;
+            }
+
             e.Handled = true;
-            _ = ShowErrorDialog(ClassPulse.Resources.Resources.Dialog_UiThreadError_Title, e.Exception);
+            _ = ShowErrorDialogAsync(ClassPulse.Resources.Resources.Dialog_UiThreadError_Title, e.Exception);
         }
 
         private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
@@ -96,30 +138,46 @@ namespace At.luki0606.ClassPulse
             e.SetObserved();
             Dispatcher.UIThread.Post(() =>
             {
-                _ = ShowErrorDialog(ClassPulse.Resources.Resources.Dialog_AsyncTaskError_Title, e.Exception.InnerException ?? e.Exception);
+                _ = ShowErrorDialogAsync(ClassPulse.Resources.Resources.Dialog_AsyncTaskError_Title, e.Exception.InnerException ?? e.Exception);
             });
         }
 
         private void OnAppDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
         {
-            if (e.ExceptionObject is Exception ex)
+            if (!e.IsTerminating && e.ExceptionObject is Exception ex)
             {
                 Dispatcher.UIThread.Post(() =>
                 {
-                    _ = ShowErrorDialog(ClassPulse.Resources.Resources.Dialog_FatalApplicationError_Title, ex);
+                    _ = ShowErrorDialogAsync(ClassPulse.Resources.Resources.Dialog_FatalApplicationError_Title, ex);
                 });
             }
         }
 
         // Uses the dialog service, which closes the dialog when its button raises OnCloseRequested.
         // Before the service provider exists, or without a main window, nothing is shown.
-        private async Task ShowErrorDialog(string title, Exception ex)
+        private async Task ShowErrorDialogAsync(string title, Exception ex)
         {
-            if (Services?.GetService<IDialogService>() is IDialogService dialogService)
+            if (Interlocked.Exchange(ref _isShowingErrorDialog, 1) != 0)
             {
-                await dialogService.ShowMessageAsync(
-                    $"⚠️ {title}",
-                    $"{ClassPulse.Resources.Resources.General_ExceptionHasOccured}\n\n{ex.Message}");
+                return;
+            }
+
+            try
+            {
+                if (Services?.GetService<IDialogService>() is IDialogService dialogService)
+                {
+                    await dialogService.ShowMessageAsync(
+                        $"⚠️ {title}",
+                        $"{ClassPulse.Resources.Resources.General_ExceptionHasOccured}\n\n{ex.Message}");
+                }
+            }
+            catch (Exception)
+            {
+                // Best-effort error dialog; avoid recursive unobserved task exceptions.
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _isShowingErrorDialog, 0);
             }
         }
     }

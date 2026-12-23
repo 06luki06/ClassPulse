@@ -91,12 +91,16 @@ namespace At.luki0606.ClassPulse.Services
             }
 
             string term = searchTerm.Trim();
+            string escapedTerm = term
+                .Replace("\\", "\\\\", StringComparison.Ordinal)
+                .Replace("%", "\\%", StringComparison.Ordinal)
+                .Replace("_", "\\_", StringComparison.Ordinal);
 
             await using AppDbContext dbContext = await _dbContextFactory.CreateDbContextAsync();
 
             return await dbContext.Students
-                .Where(s => EF.Functions.Like(s.FirstName, $"%{term}%") ||
-                            EF.Functions.Like(s.LastName, $"%{term}%"))
+                .Where(s => EF.Functions.Like(s.FirstName, $"%{escapedTerm}%", "\\") ||
+                            EF.Functions.Like(s.LastName, $"%{escapedTerm}%", "\\"))
                 .OrderBy(s => s.LastName)
                 .ThenBy(s => s.FirstName)
                 .ToListAsync();

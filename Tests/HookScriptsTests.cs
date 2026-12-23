@@ -66,6 +66,10 @@ namespace At.luki0606.ClassPulse.Tests
         [TestCase(@"backups\students.bak")]
         [TestCase("export/grades.csv")]
         [TestCase("export/grades.xlsx")]
+        [TestCase("settings.json")]
+        [TestCase("backup/settings.json")]
+        [TestCase("settings.json.corrupt")]
+        [TestCase("export/dump.sql")]
         public void DataFilesScript_WithDataFile_Fails(string path)
         {
             int exitCode = RunScript("Test-DataFiles.ps1", "README.md", path);

@@ -45,5 +45,17 @@ namespace At.luki0606.ClassPulse.Tests
             Assert.That(secondClassService, Is.SameAs(firstClassService));
             Assert.That(secondAssessmentService, Is.SameAs(firstAssessmentService));
         }
+
+        [Test]
+        public void Build_WithSemicolonInDatabasePath_PreservesFullPathInConnectionString()
+        {
+            string specialPath = Path.Combine(Path.GetTempPath(), $"class;pulse_{Guid.NewGuid()}.db");
+
+            using ServiceProvider provider = AppServices.Build(specialPath);
+            IDbContextFactory<AppDbContext> factory = provider.GetRequiredService<IDbContextFactory<AppDbContext>>();
+            using AppDbContext dbContext = factory.CreateDbContext();
+
+            Assert.That(dbContext.Database.GetConnectionString(), Does.Contain(specialPath));
+        }
     }
 }
