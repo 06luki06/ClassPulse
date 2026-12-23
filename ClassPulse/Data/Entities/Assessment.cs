@@ -61,7 +61,7 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <summary>
         /// Gets the student, if loaded.
         /// </summary>
-        public Student? Student { get; private set; }
+        public Student? Student { get; }
 
         /// <summary>
         /// Gets the identifier of the subject.
@@ -70,7 +70,7 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <summary>
         /// Gets the subject, if loaded.
         /// </summary>
-        public Subject? Subject { get; private set; }
+        public Subject? Subject { get; }
 
         private Assessment()
         {

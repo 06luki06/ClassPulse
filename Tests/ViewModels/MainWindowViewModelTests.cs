@@ -117,7 +117,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             string settingsFilePath = Path.Combine(Path.GetTempPath(), $"settings_test_{Guid.NewGuid()}.json");
             try
             {
-                File.WriteAllText(settingsFilePath, "{ invalid json");
+                await File.WriteAllTextAsync(settingsFilePath, "{ invalid json");
                 SettingsService settingsService = new(settingsFilePath);
                 settingsService.LoadSettings();
 

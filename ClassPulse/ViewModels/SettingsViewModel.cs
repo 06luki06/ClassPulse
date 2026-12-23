@@ -97,8 +97,19 @@ namespace At.luki0606.ClassPulse.ViewModels
 
         private void PersistCurrentSettings()
         {
-            string themeStr = SelectedThemeOption?.Variant == ThemeVariant.Dark ? "Dark" :
-                              SelectedThemeOption?.Variant == ThemeVariant.Light ? "Light" : "System";
+            string themeStr;
+            if (SelectedThemeOption?.Variant == ThemeVariant.Dark)
+            {
+                themeStr = "Dark";
+            }
+            else if (SelectedThemeOption?.Variant == ThemeVariant.Light)
+            {
+                themeStr = "Light";
+            }
+            else
+            {
+                themeStr = "System";
+            }
 
             string langStr = SelectedLanguageOption?.Code ?? "de";
 

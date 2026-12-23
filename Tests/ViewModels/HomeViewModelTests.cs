@@ -166,7 +166,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         [Test]
         public async Task DeleteClassCommand_AsksForConfirmationNamingTheClass()
         {
-            SchoolClass createdClass = await _classServiceStub.CreateClassAsync("1A", "2025/2026");
+            await _classServiceStub.CreateClassAsync("1A", "2025/2026");
             await _viewModel.LoadClassesAsync();
             _dialogServiceStub.NextConfirmationResult = true;
 
@@ -199,7 +199,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             await _viewModel.LoadClassesAsync();
             _viewModel.SelectedClass = createdClass;
 
-            _viewModel.GoToClassCommand.Execute(null);
+            await _viewModel.GoToClassCommand.ExecuteAsync(null);
 
             Assert.That(_navigationServiceStub.ClassDetailNavigations, Has.Count.EqualTo(1));
             Assert.That(_navigationServiceStub.ClassDetailNavigations[0].SelectedClass, Is.EqualTo(createdClass));

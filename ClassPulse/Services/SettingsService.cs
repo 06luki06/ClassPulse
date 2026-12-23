@@ -125,9 +125,11 @@ namespace At.luki0606.ClassPulse.Services
             }
             catch (IOException)
             {
+                // Best-effort backup; ignore I/O failures so default settings can still be loaded.
             }
             catch (UnauthorizedAccessException)
             {
+                // Best-effort backup; ignore permission failures so default settings can still be loaded.
             }
         }
     }

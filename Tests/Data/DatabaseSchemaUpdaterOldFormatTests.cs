@@ -159,9 +159,9 @@ namespace At.luki0606.ClassPulse.Tests.Data
 
             Assert.Multiple(() =>
             {
-                Assert.That(dictation.Date, Is.EqualTo(new DateTime(2026, 3, 15, 8, 30, 0)));
+                Assert.That(dictation.Date, Is.EqualTo(new DateTime(2026, 3, 15, 8, 30, 0, DateTimeKind.Unspecified)));
                 Assert.That(dictation.Date.Kind, Is.EqualTo(DateTimeKind.Unspecified));
-                Assert.That(note.CreatedAt, Is.EqualTo(new DateTime(2026, 11, 5, 19, 37, 7).AddTicks(7050773)));
+                Assert.That(note.CreatedAt, Is.EqualTo(new DateTime(2026, 11, 5, 19, 37, 7, DateTimeKind.Unspecified).AddTicks(7050773)));
             });
         }
 
@@ -172,7 +172,7 @@ namespace At.luki0606.ClassPulse.Tests.Data
 
             using (AppDbContext context = CreateContext("old.db"))
             {
-                context.Assessments.Add(new Assessment("Missed", new DateTime(2026, 11, 5), 0.0, _studentId, _mathId));
+                context.Assessments.Add(new Assessment("Missed", new DateTime(2026, 11, 5, 0, 0, 0, DateTimeKind.Unspecified), 0.0, _studentId, _mathId));
                 context.SaveChanges();
             }
 

@@ -135,11 +135,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         [SetCulture("de")]
         public async Task AddAssessmentAsync_WithValidWeightUnderGerman_CreatesAssessmentWithoutMessage(string weightInput, double expectedWeight)
         {
-            List<Assessment> assessments = await AddAssessmentWithWeightAsync(weightInput);
-
-            Assert.That(assessments, Has.Count.EqualTo(1));
-            Assert.That(assessments[0].Weight, Is.EqualTo(expectedWeight));
-            Assert.That(_dialogService.ShownMessages, Is.Empty);
+            await AssertValidWeightCreatedAsync(weightInput, expectedWeight);
         }
 
         [TestCase("1", 1.0)]
@@ -147,11 +143,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         [SetCulture("en")]
         public async Task AddAssessmentAsync_WithValidWeightUnderEnglish_CreatesAssessmentWithoutMessage(string weightInput, double expectedWeight)
         {
-            List<Assessment> assessments = await AddAssessmentWithWeightAsync(weightInput);
-
-            Assert.That(assessments, Has.Count.EqualTo(1));
-            Assert.That(assessments[0].Weight, Is.EqualTo(expectedWeight));
-            Assert.That(_dialogService.ShownMessages, Is.Empty);
+            await AssertValidWeightCreatedAsync(weightInput, expectedWeight);
         }
 
         [TestCase("0.5")]
@@ -169,10 +161,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         [SetCulture("de")]
         public async Task AddAssessmentAsync_WithInvalidWeightUnderGerman_CreatesNothingAndReportsProblem(string weightInput)
         {
-            List<Assessment> assessments = await AddAssessmentWithWeightAsync(weightInput);
-
-            Assert.That(assessments, Is.Empty);
-            AssertInvalidWeightWasReported();
+            await AssertInvalidWeightRejectedAsync(weightInput);
         }
 
         [TestCase("0,5")]
@@ -183,6 +172,20 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         [TestCase("Infinity")]
         [SetCulture("en")]
         public async Task AddAssessmentAsync_WithInvalidWeightUnderEnglish_CreatesNothingAndReportsProblem(string weightInput)
+        {
+            await AssertInvalidWeightRejectedAsync(weightInput);
+        }
+
+        private async Task AssertValidWeightCreatedAsync(string weightInput, double expectedWeight)
+        {
+            List<Assessment> assessments = await AddAssessmentWithWeightAsync(weightInput);
+
+            Assert.That(assessments, Has.Count.EqualTo(1));
+            Assert.That(assessments[0].Weight, Is.EqualTo(expectedWeight));
+            Assert.That(_dialogService.ShownMessages, Is.Empty);
+        }
+
+        private async Task AssertInvalidWeightRejectedAsync(string weightInput)
         {
             List<Assessment> assessments = await AddAssessmentWithWeightAsync(weightInput);
 
@@ -374,7 +377,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             _classService.ReadException = null;
             await vm.LoadDataAsync();
 
-            Assert.That(async () => await failedLoad, Throws.InvalidOperationException);
+            await Assert.ThatAsync(async () => await failedLoad, Throws.InvalidOperationException);
             Assert.That(vm.StudentRows, Has.Count.EqualTo(1));
         }
 
@@ -395,7 +398,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             ClassDetailViewModel vm = new(_testClass, _classService, _dialogService, _assessmentService, _navigationService);
             await vm.LoadDataAsync();
 
-            vm.SelectStudentCommand.Execute(vm.StudentRows[0]);
+            await vm.SelectStudentCommand.ExecuteAsync(vm.StudentRows[0]);
 
             Assert.That(_navigationService.StudentDetailNavigations, Has.Count.EqualTo(1));
             Assert.That(_navigationService.StudentDetailNavigations[0].StudentId, Is.EqualTo(student.Id));
