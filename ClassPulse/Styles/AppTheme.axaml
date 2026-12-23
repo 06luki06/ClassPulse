@@ -18,6 +18,12 @@
 
             <SolidColorBrush x:Key="CardBorderBrush" Color="#E2E8F0"/>
             <SolidColorBrush x:Key="DangerBrush" Color="#E11D48"/>
+            <SolidColorBrush x:Key="PrimaryForegroundBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="AccentButtonForegroundBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="DangerForegroundBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="OverlayBackgroundBrush" Color="#20000000"/>
+            <SolidColorBrush x:Key="SubtleSurfaceBrush" Color="#12000000"/>
+            <BoxShadows x:Key="CardBoxShadow">0 20 40 0 #30000000</BoxShadows>
 
             <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FFFFFF"/>
             <SolidColorBrush x:Key="AccentButtonBrush" Color="#0F766E"/>
@@ -56,6 +62,12 @@
 
             <SolidColorBrush x:Key="CardBorderBrush" Color="#33FFFFFF"/>
             <SolidColorBrush x:Key="DangerBrush" Color="#FB7185"/>
+            <SolidColorBrush x:Key="PrimaryForegroundBrush" Color="#0F172A"/>
+            <SolidColorBrush x:Key="AccentButtonForegroundBrush" Color="#0F172A"/>
+            <SolidColorBrush x:Key="DangerForegroundBrush" Color="#0F172A"/>
+            <SolidColorBrush x:Key="OverlayBackgroundBrush" Color="#20000000"/>
+            <SolidColorBrush x:Key="SubtleSurfaceBrush" Color="#14FFFFFF"/>
+            <BoxShadows x:Key="CardBoxShadow">0 20 40 0 #80000000</BoxShadows>
 
             <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#0F172A"/>
             <SolidColorBrush x:Key="AccentButtonBrush" Color="#14B8A6"/>

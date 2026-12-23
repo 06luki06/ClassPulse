@@ -769,5 +769,14 @@ namespace At.luki0606.ClassPulse.Resources {
                 return ResourceManager.GetString("Seed_Subject_Math_Name", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back.
+        /// </summary>
+        public static string Label_Back {
+            get {
+                return ResourceManager.GetString("Label_Back", resourceCulture);
+            }
+        }
     }
 }

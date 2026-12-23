@@ -19,6 +19,7 @@ dotnet test ClassPulse.slnx -c Release
 | `Tests/AppServicesTests.cs` | The service provider builds with scope validation, and services get a new context for each operation | None. The database file is never opened |
 | `Tests/ViewModels/` | View model logic | Stubs from `Tests/Stubs/` |
 | `Tests/ResourcesTests.cs` | Matching keys and non-blank values in both languages | Compiled resources |
+| `Tests/ThemeAndConventionsTests.cs` | Theme dictionary key parity, WCAG AA contrast of interactive foregrounds, absence of hardcoded colors/strings in views, and `Async` suffix on ViewModel async methods | Files in the repository root, compiled view models |
 | `Tests/ReleaseScriptsTests.cs` | `build.ps1` and `ClassPulseSetup.iss` take the version only from `ClassPulse.csproj`, add the short commit hash to it, and the installer packages the output folder of its target framework. Reads the script text and runs neither script | Files in the repository root |
 | `Tests/HookScriptsTests.cs` | The scripts in `scripts/hooks/` block data files and invalid commit messages, and the hook and CI configuration use them correctly | Runs the scripts with `powershell`, temporary files |
 | `Tests/UtilsTests.cs` | Helper methods | File system. Creates `%LOCALAPPDATA%\ClassPulse\` if it is missing, and reads no files in it |

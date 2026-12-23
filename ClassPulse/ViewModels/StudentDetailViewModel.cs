@@ -111,7 +111,7 @@ namespace At.luki0606.ClassPulse.ViewModels
         }
 
         [RelayCommand]
-        private async Task BackToClassDetail()
+        private async Task BackToClassDetailAsync()
         {
             // Navigating loads the class page again, so it shows the grades changed on this page.
             await _navigationService.NavigateToClassDetailAsync(_parentClassDetailVm);

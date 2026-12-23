@@ -11,8 +11,8 @@
 
   <Grid>
     <!-- Decent dark overlay -->
-    <Border Background="#20000000" />
-      <Button Command="{Binding GoToSettingsCommand}" ToolTip.Tip="Einstellungen">
+    <Border Background="{DynamicResource OverlayBackgroundBrush}" />
+      <Button Command="{Binding GoToSettingsCommand}" ToolTip.Tip="{x:Static res:Resources.Label_Settings}">
     <ic:SymbolIcon Symbol="Settings" FontSize="20" />
 </Button>
 
@@ -33,7 +33,7 @@
                 Background="{DynamicResource CardBackgroundBrush}"
                 BorderBrush="{DynamicResource CardBorderBrush}"
                 BorderThickness="1"
-                BoxShadow="0 20 40 0 #80000000">
+                BoxShadow="{DynamicResource CardBoxShadow}">
 
             <StackPanel Spacing="20">
                 
@@ -92,7 +92,7 @@
                         FontWeight="Bold"
                         CornerRadius="8"
                         Background="{DynamicResource PrimaryBrush}"
-                        Foreground="{DynamicResource PrimaryTextBrush}" />
+                        Foreground="{DynamicResource PrimaryForegroundBrush}" />
 
             </StackPanel>
         </Border>
