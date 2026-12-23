@@ -38,6 +38,16 @@
                               SelectedItem="{Binding SelectedLanguageOption}" 
                               HorizontalAlignment="Stretch"/>
                 </StackPanel>
+
+                <CheckBox Content="{x:Static res:Resources.Settings_CheckForUpdatesOnStartup}"
+                          IsChecked="{Binding CheckForUpdatesOnStartup}" />
+
+                <Border Height="1" Background="{DynamicResource CardBorderBrush}" />
+
+                <TextBlock Text="{Binding AppVersionText}"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           FontSize="12"
+                           HorizontalAlignment="Right" />
             </StackPanel>
         </Border>
     </Grid>

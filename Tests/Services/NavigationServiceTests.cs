@@ -26,7 +26,7 @@ namespace At.luki0606.ClassPulse.Tests.Services
 
             string settingsFilePath = Path.Combine(Path.GetTempPath(), $"settings_test_{Guid.NewGuid()}.json");
             HomeViewModel homeViewModel = new(_classService, _dialogService, _assessmentService, _navigationService);
-            _mainWindowViewModel = new MainWindowViewModel(homeViewModel, new SettingsService(settingsFilePath), new ThemeServiceStub(), _navigationService, _dialogService);
+            _mainWindowViewModel = new MainWindowViewModel(homeViewModel, new SettingsService(settingsFilePath), new ThemeServiceStub(), _navigationService, _dialogService, new UpdateCheckServiceStub());
         }
 
         [Test]

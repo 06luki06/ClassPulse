@@ -21,6 +21,7 @@ namespace At.luki0606.ClassPulse.ViewModels
         private readonly IThemeService _themeService;
         private readonly INavigationService _navigationService;
         private readonly IDialogService _dialogService;
+        private readonly IUpdateCheckService _updateCheckService;
         private bool _isUpdatingLabels;
         private int _isShowingSaveError;
 
@@ -37,6 +38,20 @@ namespace At.luki0606.ClassPulse.ViewModels
         private LanguageOption? _selectedLanguageOption;
 
         /// <summary>
+        /// Whether ClassPulse checks GitHub Releases for updates on startup.
+        /// </summary>
+        [ObservableProperty]
+        private bool _checkForUpdatesOnStartup;
+
+        /// <summary>
+        /// Gets the formatted current application version for display.
+        /// </summary>
+        public string AppVersionText => string.Format(
+            CultureInfo.CurrentCulture,
+            CompositeFormat.Parse(Resources.Resources.Settings_VersionLabel),
+            _updateCheckService.CurrentVersion);
+
+        /// <summary>
         /// Gets the selectable themes with labels in the current language.
         /// </summary>
         public List<ThemeOption> AvailableThemes { get; private set; }
@@ -46,22 +61,25 @@ namespace At.luki0606.ClassPulse.ViewModels
         public List<LanguageOption> AvailableLanguages { get; private set; }
 
         /// <summary>
-        /// Initializes a new instance with the selections matching the current theme and language.
+        /// Initializes a new instance with the selections matching the current theme, language and update setting.
         /// </summary>
         /// <param name="settingsService">The service that persists changes.</param>
         /// <param name="themeService">The service that reads and applies the UI theme.</param>
         /// <param name="navigationService">The service that changes the page.</param>
         /// <param name="dialogService">The service that reports save failures.</param>
+        /// <param name="updateCheckService">The service that provides the running application version.</param>
         public SettingsViewModel(
             ISettingsService settingsService,
             IThemeService themeService,
             INavigationService navigationService,
-            IDialogService dialogService)
+            IDialogService dialogService,
+            IUpdateCheckService updateCheckService)
         {
             _settingsService = settingsService;
             _themeService = themeService;
             _navigationService = navigationService;
             _dialogService = dialogService;
+            _updateCheckService = updateCheckService;
 
             AvailableThemes = BuildThemeOptions();
             AvailableLanguages = BuildLanguageOptions();
@@ -71,6 +89,8 @@ namespace At.luki0606.ClassPulse.ViewModels
 
             string currentCode = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
             _selectedLanguageOption = AvailableLanguages.FirstOrDefault(l => l.Code == currentCode) ?? AvailableLanguages[0];
+
+            _checkForUpdatesOnStartup = _settingsService.LoadSettings().CheckForUpdatesOnStartup;
         }
 
         partial void OnSelectedThemeOptionChanged(ThemeOption? value)
@@ -102,6 +122,16 @@ namespace At.luki0606.ClassPulse.ViewModels
             PersistCurrentSettings();
         }
 
+        partial void OnCheckForUpdatesOnStartupChanged(bool value)
+        {
+            if (_isUpdatingLabels)
+            {
+                return;
+            }
+
+            PersistCurrentSettings();
+        }
+
         private void PersistCurrentSettings()
         {
             string themeStr = SelectedThemeOption?.Code ?? "System";
@@ -110,7 +140,8 @@ namespace At.luki0606.ClassPulse.ViewModels
             if (!_settingsService.SaveSettings(new AppSettings
             {
                 Theme = themeStr,
-                Language = langStr
+                Language = langStr,
+                CheckForUpdatesOnStartup = CheckForUpdatesOnStartup
             }, out string? errorMessage))
             {
                 _ = ShowSaveErrorAsync(errorMessage);
@@ -159,6 +190,7 @@ namespace At.luki0606.ClassPulse.ViewModels
 
                 OnPropertyChanged(nameof(SelectedThemeOption));
                 OnPropertyChanged(nameof(SelectedLanguageOption));
+                OnPropertyChanged(nameof(AppVersionText));
             }
             finally
             {

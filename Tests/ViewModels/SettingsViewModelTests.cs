@@ -39,7 +39,8 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
                 ThemeServiceStub themeService = new();
                 NavigationServiceStub navigationService = new();
                 DialogServiceStub dialogService = new();
-                SettingsViewModel viewModel = new(settingsService, themeService, navigationService, dialogService);
+                UpdateCheckServiceStub updateCheckService = new();
+                SettingsViewModel viewModel = new(settingsService, themeService, navigationService, dialogService, updateCheckService);
 
                 LanguageOption targetLanguage = viewModel.AvailableLanguages.First(l => l.Code != viewModel.SelectedLanguageOption?.Code);
                 viewModel.SelectedLanguageOption = targetLanguage;
@@ -66,7 +67,8 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
                 ThemeServiceStub themeService = new();
                 NavigationServiceStub navigationService = new();
                 DialogServiceStub dialogService = new();
-                SettingsViewModel viewModel = new(settingsService, themeService, navigationService, dialogService);
+                UpdateCheckServiceStub updateCheckService = new();
+                SettingsViewModel viewModel = new(settingsService, themeService, navigationService, dialogService, updateCheckService);
 
                 ThemeOption darkOption = viewModel.AvailableThemes.First(t => t.Code == "Dark");
                 viewModel.SelectedThemeOption = darkOption;
@@ -75,6 +77,31 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
                 Assert.That(themeService.AppliedThemes, Does.Contain("Dark"));
                 Assert.That(settingsService.LoadSettings().Theme, Is.EqualTo("Dark"));
                 Assert.That(dialogService.ShownMessages, Is.Empty);
+            }
+            finally
+            {
+                if (File.Exists(settingsPath))
+                {
+                    File.Delete(settingsPath);
+                }
+            }
+        }
+        [Test]
+        public void CheckForUpdatesOnStartup_WhenToggled_PersistsToSettings()
+        {
+            string settingsPath = Path.Combine(Path.GetTempPath(), $"settings_updates_{Guid.NewGuid()}.json");
+            try
+            {
+                SettingsService settingsService = new(settingsPath);
+                UpdateCheckServiceStub updateCheckService = new() { CurrentVersion = "1.1.0" };
+                SettingsViewModel viewModel = new(settingsService, new ThemeServiceStub(), new NavigationServiceStub(), new DialogServiceStub(), updateCheckService);
+
+                Assert.That(viewModel.CheckForUpdatesOnStartup, Is.True);
+                Assert.That(viewModel.AppVersionText, Does.Contain("1.1.0"));
+
+                viewModel.CheckForUpdatesOnStartup = false;
+
+                Assert.That(settingsService.LoadSettings().CheckForUpdatesOnStartup, Is.False);
             }
             finally
             {

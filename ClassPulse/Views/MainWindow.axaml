@@ -1,6 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:At.luki0606.ClassPulse.ViewModels"
+        xmlns:ic="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
+        xmlns:res="clr-namespace:At.luki0606.ClassPulse.Resources"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
@@ -15,5 +17,45 @@
         <vm:MainWindowViewModel/>
     </Design.DataContext>
 
-    <ContentControl Content="{Binding CurrentView}" />
+    <Grid RowDefinitions="Auto, *">
+        <Border Grid.Row="0"
+                IsVisible="{Binding HasAvailableUpdate}"
+                Background="{DynamicResource CardBackgroundBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="16,10">
+            <Grid ColumnDefinitions="Auto, *, Auto, Auto">
+                <ic:SymbolIcon Grid.Column="0"
+                               Symbol="ArrowDownload"
+                               FontSize="18"
+                               Foreground="{DynamicResource PrimaryBrush}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding UpdateAvailableMessage}"
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+                <Button Grid.Column="2"
+                        Content="{x:Static res:Resources.UpdateBanner_Download}"
+                        Command="{Binding OpenUpdateReleaseCommand}"
+                        Background="{DynamicResource AccentButtonBrush}"
+                        Foreground="{DynamicResource AccentButtonForegroundBrush}"
+                        Padding="12,6"
+                        Margin="12,0,8,0"
+                        CornerRadius="6" />
+                <Button Grid.Column="3"
+                        Command="{Binding DismissUpdateNotificationCommand}"
+                        ToolTip.Tip="{x:Static res:Resources.UpdateBanner_Dismiss}"
+                        Background="Transparent"
+                        Padding="6">
+                    <ic:SymbolIcon Symbol="Dismiss"
+                                   FontSize="16"
+                                   Foreground="{DynamicResource SecondaryTextBrush}" />
+                </Button>
+            </Grid>
+        </Border>
+
+        <ContentControl Grid.Row="1" Content="{Binding CurrentView}" />
+    </Grid>
 </Window>
