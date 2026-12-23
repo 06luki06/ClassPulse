@@ -1,3 +1,4 @@
+using At.luki0606.ClassPulse.Data;
 using At.luki0606.ClassPulse.Data.Entities;
 using At.luki0606.ClassPulse.Services;
 using At.luki0606.ClassPulse.Tests.Stubs;
@@ -12,6 +13,9 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
         private AssessmentServiceStub _assessmentService;
         private DialogServiceStub _dialogService;
         private NavigationServiceStub _navigationService;
+        private UpdateCheckServiceStub _updateCheckService;
+        private SettingsService _settingsService;
+        private string _settingsFilePath;
         private MainWindowViewModel _viewModel;
         private SchoolClass _schoolClass;
 
@@ -22,13 +26,24 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             _assessmentService = new AssessmentServiceStub();
             _dialogService = new DialogServiceStub();
             _navigationService = new NavigationServiceStub();
+            _updateCheckService = new UpdateCheckServiceStub();
 
-            string settingsFilePath = Path.Combine(Path.GetTempPath(), $"settings_test_{Guid.NewGuid()}.json");
+            _settingsFilePath = Path.Combine(Path.GetTempPath(), $"settings_test_{Guid.NewGuid()}.json");
+            _settingsService = new SettingsService(_settingsFilePath);
             HomeViewModel homeViewModel = new(_classService, _dialogService, _assessmentService, _navigationService);
-            _viewModel = new MainWindowViewModel(homeViewModel, new SettingsService(settingsFilePath), new ThemeServiceStub(), _navigationService, _dialogService);
+            _viewModel = new MainWindowViewModel(homeViewModel, _settingsService, new ThemeServiceStub(), _navigationService, _dialogService, _updateCheckService);
 
             _schoolClass = await _classService.CreateClassAsync("1A", "2025/2026");
             await _classService.AddStudentToSchoolClassAsync(_schoolClass.Id, "Max", "Mustermann");
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (File.Exists(_settingsFilePath))
+            {
+                File.Delete(_settingsFilePath);
+            }
         }
 
         [Test]
@@ -122,7 +137,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
                 settingsService.LoadSettings();
 
                 HomeViewModel homeViewModel = new(_classService, _dialogService, _assessmentService, _navigationService);
-                MainWindowViewModel viewModel = new(homeViewModel, settingsService, new ThemeServiceStub(), _navigationService, _dialogService);
+                MainWindowViewModel viewModel = new(homeViewModel, settingsService, new ThemeServiceStub(), _navigationService, _dialogService, _updateCheckService);
 
                 await viewModel.InitializeAsync();
                 await viewModel.InitializeAsync();
@@ -143,6 +158,56 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
                     File.Delete(corruptBackupPath);
                 }
             }
+        }
+
+        [Test]
+        public async Task InitializeAsync_WhenUpdateAvailable_ShowsBannerAndSupportsOpenAndDismiss()
+        {
+            Uri releaseUrl = new("https://github.com/06luki06/ClassPulse/releases/tag/v1.2.0");
+            _updateCheckService.NextUpdate = new UpdateInfo("1.2.0", releaseUrl);
+
+            await _viewModel.InitializeAsync();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(_viewModel.HasAvailableUpdate, Is.True);
+                Assert.That(_viewModel.UpdateAvailableMessage, Does.Contain("1.2.0"));
+            });
+
+            _viewModel.OpenUpdateReleaseCommand.Execute(null);
+            Assert.That(_updateCheckService.OpenedReleaseUrls, Is.EqualTo(new[] { releaseUrl }));
+
+            _viewModel.DismissUpdateNotificationCommand.Execute(null);
+            Assert.That(_viewModel.HasAvailableUpdate, Is.False);
+        }
+
+        [Test]
+        public async Task InitializeAsync_WhenUpdateCheckDisabledInSettings_DoesNotCheckForUpdates()
+        {
+            _settingsService.SaveSettings(new AppSettings { CheckForUpdatesOnStartup = false }, out _);
+            _updateCheckService.NextUpdate = new UpdateInfo("1.2.0", new Uri("https://github.com/06luki06/ClassPulse/releases/tag/v1.2.0"));
+
+            await _viewModel.InitializeAsync();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(_updateCheckService.CheckCallCount, Is.EqualTo(0));
+                Assert.That(_viewModel.HasAvailableUpdate, Is.False);
+            });
+        }
+
+        [Test]
+        public void InitializeAsync_WhenUpdateCheckThrows_FailsSilentlyWithoutDialog()
+        {
+            _updateCheckService.CheckException = new InvalidOperationException("Network error");
+
+            Assert.That(async () => await _viewModel.InitializeAsync(), Throws.Nothing);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(_viewModel.HasAvailableUpdate, Is.False);
+                Assert.That(_dialogService.ShownMessages, Is.Empty);
+            });
         }
 
         private ClassDetailViewModel CreateClassPage()

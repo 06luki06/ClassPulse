@@ -778,5 +778,50 @@ namespace At.luki0606.ClassPulse.Resources {
                 return ResourceManager.GetString("Label_Back", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A new version ({0}) is available..
+        /// </summary>
+        public static string UpdateBanner_Message {
+            get {
+                return ResourceManager.GetString("UpdateBanner_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Download.
+        /// </summary>
+        public static string UpdateBanner_Download {
+            get {
+                return ResourceManager.GetString("UpdateBanner_Download", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dismiss.
+        /// </summary>
+        public static string UpdateBanner_Dismiss {
+            get {
+                return ResourceManager.GetString("UpdateBanner_Dismiss", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check for updates on startup.
+        /// </summary>
+        public static string Settings_CheckForUpdatesOnStartup {
+            get {
+                return ResourceManager.GetString("Settings_CheckForUpdatesOnStartup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Version {0}.
+        /// </summary>
+        public static string Settings_VersionLabel {
+            get {
+                return ResourceManager.GetString("Settings_VersionLabel", resourceCulture);
+            }
+        }
     }
 }

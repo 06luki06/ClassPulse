@@ -157,7 +157,8 @@ namespace At.luki0606.ClassPulse.Services
             return new AppSettings
             {
                 Theme = theme,
-                Language = language
+                Language = language,
+                CheckForUpdatesOnStartup = loaded.CheckForUpdatesOnStartup
             };
         }
 

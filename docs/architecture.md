@@ -74,6 +74,7 @@ Registrations are in `AppServices.Build`.
 | `IDialogService` / `AvaloniaDialogService` | Singleton |
 | `ISettingsService` / `SettingsService` | Singleton |
 | `IThemeService` / `AvaloniaThemeService` | Singleton |
+| `IUpdateCheckService` / `UpdateCheckService` | Singleton |
 | `INavigationService` / `NavigationService` | Singleton |
 | `HomeViewModel`, `SettingsViewModel` | Transient |
 | `MainWindowViewModel` | Singleton |
@@ -134,7 +135,8 @@ A dialog's view model raises `OnCloseRequested`, and `AvaloniaDialogService` sub
 ## Settings, theme and language
 
 - `SettingsService` stores `AppSettings` in `%LOCALAPPDATA%\ClassPulse\settings.json`. If reading or parsing fails, it falls back to defaults, backs up a corrupt JSON file to `settings.json.corrupt`, and keeps the error so `MainWindowViewModel.InitializeAsync` reports it once the window is open.
-- `SettingsViewModel` applies themes through `IThemeService`, saves changes through `ISettingsService`, and shows an error dialog if saving fails.
+- `SettingsViewModel` applies themes through `IThemeService`, saves changes (including `CheckForUpdatesOnStartup`) through `ISettingsService`, displays the current app version from `IUpdateCheckService`, and shows an error dialog if saving fails.
+- When `CheckForUpdatesOnStartup` is enabled (the default), `MainWindowViewModel.InitializeAsync` queries GitHub Releases via `IUpdateCheckService` after loading the start page and displays a dismissible update banner in `MainWindow` if a newer version is available. Development builds (`0.0.0`) and offline/error cases fail silently without showing a notification.
 - Supported languages are `de` and `en`. On first start without `settings.json`, the default language is `de` when the system UI language is German and `en` otherwise. The neutral resources are English.
 - AXAML reads text through `x:Static`, which is evaluated when a view is created. Text changes after a language switch only in views created afterward.
 

@@ -47,6 +47,7 @@ namespace At.luki0606.ClassPulse.Tests.Services
                 Assert.That(settings, Is.Not.Null);
                 Assert.That(settings.Theme, Is.EqualTo("System"));
                 Assert.That(settings.Language, Is.EqualTo(expectedLanguage));
+                Assert.That(settings.CheckForUpdatesOnStartup, Is.True);
                 Assert.That(_service.LastLoadError, Is.Null);
             }
             finally
@@ -61,7 +62,8 @@ namespace At.luki0606.ClassPulse.Tests.Services
             AppSettings newSettings = new()
             {
                 Theme = "Dark",
-                Language = "en"
+                Language = "en",
+                CheckForUpdatesOnStartup = false
             };
 
             bool saved = _service.SaveSettings(newSettings, out string? errorMessage);
@@ -73,6 +75,7 @@ namespace At.luki0606.ClassPulse.Tests.Services
             AppSettings loadedSettings = _service.LoadSettings();
             Assert.That(loadedSettings.Theme, Is.EqualTo("Dark"));
             Assert.That(loadedSettings.Language, Is.EqualTo("en"));
+            Assert.That(loadedSettings.CheckForUpdatesOnStartup, Is.False);
         }
 
         [Test]

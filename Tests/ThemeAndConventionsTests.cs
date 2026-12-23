@@ -54,9 +54,11 @@ namespace At.luki0606.ClassPulse.Tests
             });
         }
 
+        [TestCase(@"ClassPulse\Views\MainWindow.axaml")]
         [TestCase(@"ClassPulse\Views\HomeView.axaml")]
         [TestCase(@"ClassPulse\Views\ClassDetailView.axaml")]
         [TestCase(@"ClassPulse\Views\StudentDetailView.axaml")]
+        [TestCase(@"ClassPulse\Views\SettingsView.axaml")]
         [TestCase(@"ClassPulse\Views\Dialogs\AssessmentGradeEditWindow.axaml")]
         [TestCase(@"ClassPulse\Views\Dialogs\InputDialogWindow.axaml")]
         public void Views_Always_UseThemeResourcesInsteadOfHardcodedColors(string relativePath)

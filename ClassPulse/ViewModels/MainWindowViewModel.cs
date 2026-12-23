@@ -1,5 +1,6 @@
 using At.luki0606.ClassPulse.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Globalization;
 using System.Text;
@@ -16,12 +17,33 @@ namespace At.luki0606.ClassPulse.ViewModels
         private readonly IThemeService _themeService;
         private readonly INavigationService _navigationService;
         private readonly IDialogService _dialogService;
+        private readonly IUpdateCheckService _updateCheckService;
 
         /// <summary>
         /// The view model of the page currently shown.
         /// </summary>
         [ObservableProperty]
         private ObservableObject _currentView;
+
+        /// <summary>
+        /// The available update found on startup, or <see langword="null"/> if none is shown.
+        /// </summary>
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasAvailableUpdate))]
+        [NotifyPropertyChangedFor(nameof(UpdateAvailableMessage))]
+        private UpdateInfo? _availableUpdate;
+
+        /// <summary>
+        /// Gets a value indicating whether an update notification banner should be shown.
+        /// </summary>
+        public bool HasAvailableUpdate => AvailableUpdate is not null;
+
+        /// <summary>
+        /// Gets the localized update notification message for <see cref="AvailableUpdate"/>.
+        /// </summary>
+        public string UpdateAvailableMessage => AvailableUpdate is null
+            ? string.Empty
+            : string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Resources.Resources.UpdateBanner_Message), AvailableUpdate.LatestVersion);
 
         /// <summary>
         /// Gets the view model of the start page, which is kept for the whole application lifetime.
@@ -34,37 +56,81 @@ namespace At.luki0606.ClassPulse.ViewModels
         /// <param name="homeViewModel">The view model of the start page.</param>
         /// <param name="settingsService">The service passed to the settings page.</param>
         /// <param name="themeService">The theme service passed to the settings page.</param>
-        /// <param name="navigationService">The navigation service passed to the settings page.</param>
+        /// <param name="navigationService">The service passed to the settings page.</param>
         /// <param name="dialogService">The service that shows load errors.</param>
+        /// <param name="updateCheckService">The service that checks for newer releases on startup.</param>
         public MainWindowViewModel(
             HomeViewModel homeViewModel,
             ISettingsService settingsService,
             IThemeService themeService,
             INavigationService navigationService,
-            IDialogService dialogService)
+            IDialogService dialogService,
+            IUpdateCheckService updateCheckService)
         {
             HomeVm = homeViewModel;
             _settingsService = settingsService;
             _themeService = themeService;
             _navigationService = navigationService;
             _dialogService = dialogService;
+            _updateCheckService = updateCheckService;
 
             _currentView = HomeVm;
         }
 
         /// <summary>
-        /// Loads the start page and reports any settings load failure that occurred before the window opened.
+        /// Loads the start page, reports any settings load failure that occurred before the window opened,
+        /// and checks for a newer GitHub release when enabled in settings.
         /// </summary>
-        /// <returns>A task that completes when the page has loaded and any startup messages have been shown.</returns>
+        /// <returns>A task that completes when the page has loaded and any startup checks have finished.</returns>
         public async Task InitializeAsync()
         {
             await LoadPageAsync(HomeVm);
 
-            if (_settingsService.ConsumeLoadError() is string loadError)
+            string? loadError = _settingsService.ConsumeLoadError();
+            if (loadError is not null)
             {
                 await _dialogService.ShowMessageAsync(
                     Resources.Resources.Dialog_SettingsLoadFailed_Title,
                     string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Resources.Resources.Dialog_SettingsLoadFailed_Message), loadError));
+            }
+
+            bool shouldCheckForUpdates = loadError is not null;
+            if (!shouldCheckForUpdates)
+            {
+                shouldCheckForUpdates = _settingsService.LoadSettings().CheckForUpdatesOnStartup;
+                _ = _settingsService.ConsumeLoadError();
+            }
+
+            if (shouldCheckForUpdates)
+            {
+                await CheckForUpdateSafelyAsync();
+            }
+        }
+
+        [RelayCommand]
+        private void OpenUpdateRelease()
+        {
+            if (AvailableUpdate is not null)
+            {
+                _updateCheckService.OpenReleasePage(AvailableUpdate.ReleaseUrl);
+            }
+        }
+
+        [RelayCommand]
+        private void DismissUpdateNotification()
+        {
+            AvailableUpdate = null;
+        }
+
+        private async Task CheckForUpdateSafelyAsync()
+        {
+            try
+            {
+                AvailableUpdate = await _updateCheckService.CheckForUpdateAsync();
+            }
+            catch (Exception)
+            {
+                // Fail silently so startup is never disrupted by update checks.
             }
         }
 
@@ -92,7 +158,7 @@ namespace At.luki0606.ClassPulse.ViewModels
         /// </summary>
         public void NavigateToSettings()
         {
-            CurrentView = new SettingsViewModel(_settingsService, _themeService, _navigationService, _dialogService);
+            CurrentView = new SettingsViewModel(_settingsService, _themeService, _navigationService, _dialogService, _updateCheckService);
         }
 
         /// <summary>

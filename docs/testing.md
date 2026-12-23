@@ -46,7 +46,7 @@ EF Core InMemory does not behave like SQLite. It ignores relational constraints 
 
 ## Stubs
 
-`Tests/Stubs/` has `ClassServiceStub`, `AssessmentServiceStub`, `DialogServiceStub`, `NavigationServiceStub` and `TestDbContextFactory`. When an interface changes, update its stub too.
+`Tests/Stubs/` has `ClassServiceStub`, `AssessmentServiceStub`, `DialogServiceStub`, `NavigationServiceStub`, `ThemeServiceStub`, `UpdateCheckServiceStub`, and `TestDbContextFactory`. When an interface changes, update its stub too.
 
 - `TestDbContextFactory` creates a new `AppDbContext` on each call, as the app's factory does. Pass it to `ClassService` and `AssessmentService`. After a service call, check the database with a new context from the same factory.
 

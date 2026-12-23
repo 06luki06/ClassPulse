@@ -17,6 +17,10 @@ namespace At.luki0606.ClassPulse.Data
         /// Defaults to <c>de</c> when the system UI language is German, and <c>en</c> otherwise.
         /// </summary>
         public string Language { get; set; } = GetDefaultLanguage();
+        /// <summary>
+        /// Gets or sets a value indicating whether ClassPulse checks GitHub Releases for updates on startup.
+        /// </summary>
+        public bool CheckForUpdatesOnStartup { get; set; } = true;
 
         /// <summary>
         /// Returns the supported UI language code matching the given culture, or the current system UI culture if omitted.

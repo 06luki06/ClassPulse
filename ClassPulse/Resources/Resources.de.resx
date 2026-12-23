@@ -357,4 +357,19 @@
   <data name="Label_Back" xml:space="preserve">
     <value>Zurück</value>
   </data>
+  <data name="UpdateBanner_Message" xml:space="preserve">
+    <value>Eine neue Version ({0}) ist verfügbar.</value>
+  </data>
+  <data name="UpdateBanner_Download" xml:space="preserve">
+    <value>Herunterladen</value>
+  </data>
+  <data name="UpdateBanner_Dismiss" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="Settings_CheckForUpdatesOnStartup" xml:space="preserve">
+    <value>Beim Start nach Updates suchen</value>
+  </data>
+  <data name="Settings_VersionLabel" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
 </root>
