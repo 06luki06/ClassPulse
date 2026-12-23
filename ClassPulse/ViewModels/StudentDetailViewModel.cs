@@ -121,13 +121,22 @@ namespace At.luki0606.ClassPulse.ViewModels
         private async Task EditAssessmentGradeAsync(Assessment assessment)
         {
             List<Assessment> list = [assessment];
-            AssessmentGradeEditViewModel vm = new(assessment.Title, list, _assessmentService);
+            AssessmentGradeEditViewModel vm = new(assessment.Title, list, _assessmentService, _dialogService);
 
             bool isConfirmed = await _dialogService.ShowAssessmentGradeEditorAsync(vm);
 
             if (isConfirmed)
             {
-                await LoadStudentDataAsync();
+                try
+                {
+                    await LoadStudentDataAsync();
+                }
+                catch (Exception ex)
+                {
+                    await _dialogService.ShowMessageAsync(
+                        Resources.Resources.Dialog_LoadFailed_Title,
+                        $"{Resources.Resources.Dialog_LoadFailed_Message}\n\n{ex.Message}");
+                }
             }
         }
     }

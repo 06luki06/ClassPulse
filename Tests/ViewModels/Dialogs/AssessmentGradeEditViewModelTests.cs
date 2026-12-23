@@ -233,5 +233,22 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels.Dialogs
             Assert.That(vm.IsConfirmed, Is.False);
             Assert.That(closeRequested, Is.True);
         }
+
+        [Test]
+        public async Task SaveAsync_WhenServiceThrowsAndDialogServiceProvided_ShowsErrorAndKeepsDialogOpen()
+        {
+            Assessment unknownAssessment = new("Unknown Test", DateTime.Now, 2.0, _studentId, _subjectId);
+            DialogServiceStub dialogService = new();
+            AssessmentGradeEditViewModel vm = new("Unknown Test", [unknownAssessment], _assessmentService, dialogService);
+
+            bool closeRequested = false;
+            vm.OnCloseRequested += () => closeRequested = true;
+
+            await vm.SaveCommand.ExecuteAsync(null);
+
+            Assert.That(vm.IsConfirmed, Is.False);
+            Assert.That(closeRequested, Is.False);
+            Assert.That(dialogService.ShownMessages, Has.Count.EqualTo(1));
+        }
     }
 }

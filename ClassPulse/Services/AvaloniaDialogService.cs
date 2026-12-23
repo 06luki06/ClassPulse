@@ -2,6 +2,7 @@ using At.luki0606.ClassPulse.ViewModels.Dialogs;
 using At.luki0606.ClassPulse.Views.Dialogs;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
+using System;
 using System.Threading.Tasks;
 
 namespace At.luki0606.ClassPulse.Services
@@ -26,14 +27,20 @@ namespace At.luki0606.ClassPulse.Services
 
         private static async Task<InputDialogResult?> ShowInputDialogAsync(InputDialogViewModel dialogVm)
         {
-            InputDialogWindow dialog = new() { DataContext = dialogVm };
-
             if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow != null)
             {
-                dialogVm.OnCloseRequested += () => dialog.Close();
-
-                await dialog.ShowDialog<bool>(desktop.MainWindow);
-                return new InputDialogResult(dialogVm.IsConfirmed, dialogVm);
+                InputDialogWindow dialog = new() { DataContext = dialogVm };
+                Action closeHandler = dialog.Close;
+                dialogVm.OnCloseRequested += closeHandler;
+                try
+                {
+                    await dialog.ShowDialog(desktop.MainWindow);
+                    return new InputDialogResult(dialogVm.IsConfirmed, dialogVm);
+                }
+                finally
+                {
+                    dialogVm.OnCloseRequested -= closeHandler;
+                }
             }
 
             return null;
@@ -46,9 +53,16 @@ namespace At.luki0606.ClassPulse.Services
             {
                 MessageDialogViewModel dialogVm = new(title, message);
                 MessageDialogWindow dialog = new() { DataContext = dialogVm };
-                dialogVm.OnCloseRequested += () => dialog.Close();
-
-                await dialog.ShowDialog(desktop.MainWindow);
+                Action closeHandler = dialog.Close;
+                dialogVm.OnCloseRequested += closeHandler;
+                try
+                {
+                    await dialog.ShowDialog(desktop.MainWindow);
+                }
+                finally
+                {
+                    dialogVm.OnCloseRequested -= closeHandler;
+                }
             }
         }
 
@@ -58,10 +72,17 @@ namespace At.luki0606.ClassPulse.Services
             if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow != null)
             {
                 AssessmentGradeEditWindow dialog = new() { DataContext = viewModel };
-                viewModel.OnCloseRequested += () => dialog.Close();
-
-                await dialog.ShowDialog(desktop.MainWindow);
-                return viewModel.IsConfirmed;
+                Action closeHandler = dialog.Close;
+                viewModel.OnCloseRequested += closeHandler;
+                try
+                {
+                    await dialog.ShowDialog(desktop.MainWindow);
+                    return viewModel.IsConfirmed;
+                }
+                finally
+                {
+                    viewModel.OnCloseRequested -= closeHandler;
+                }
             }
 
             return false;

@@ -77,10 +77,7 @@ namespace At.luki0606.ClassPulse.ViewModels
                 SchoolClasses.Add(schoolClass);
             }
 
-            if (SchoolClasses.Count > 0)
-            {
-                SelectedClass = SchoolClasses[0];
-            }
+            SelectedClass = SchoolClasses.Count > 0 ? SchoolClasses[0] : null;
         }
 
         /// <summary>
@@ -120,39 +117,54 @@ namespace At.luki0606.ClassPulse.ViewModels
                     return;
                 }
 
-                SchoolClass newClass = await _classService.CreateClassAsync(name, schoolYear);
-                SchoolClasses.Add(newClass);
-                SelectedClass = newClass;
+                try
+                {
+                    SchoolClass newClass = await _classService.CreateClassAsync(name, schoolYear);
+                    SchoolClasses.Add(newClass);
+                    SelectedClass = newClass;
+                }
+                catch (Exception ex)
+                {
+                    await _dialogService.ShowMessageAsync(
+                        Resources.Resources.Dialog_LoadFailed_Title,
+                        $"{Resources.Resources.General_ExceptionHasOccured}\n\n{ex.Message}");
+                }
             }
         }
 
         [RelayCommand(CanExecute = nameof(HasSelectedClass))]
         private async Task DeleteClassAsync()
         {
-            if (SelectedClass == null)
+            SchoolClass? classToDelete = SelectedClass;
+            if (classToDelete == null)
             {
                 return;
             }
 
             bool isConfirmed = await _dialogService.ShowConfirmationAsync(
                 Resources.Resources.Dialog_DeleteClass_Title,
-                string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Resources.Resources.Dialog_DeleteClass_Message), $"{SelectedClass.Name} ({SelectedClass.SchoolYear})"),
+                string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Resources.Resources.Dialog_DeleteClass_Message), $"{classToDelete.Name} ({classToDelete.SchoolYear})"),
                 Resources.Resources.Label_Delete);
             if (!isConfirmed)
             {
                 return;
             }
 
-            await _classService.DeleteClassAsync(SelectedClass.Id);
-            SchoolClasses.Remove(SelectedClass);
+            try
+            {
+                await _classService.DeleteClassAsync(classToDelete.Id);
+                SchoolClasses.Remove(classToDelete);
 
-            if (SchoolClasses.Count > 0)
-            {
-                SelectedClass = SchoolClasses[0];
+                if (SelectedClass == classToDelete || SelectedClass == null)
+                {
+                    SelectedClass = SchoolClasses.Count > 0 ? SchoolClasses[0] : null;
+                }
             }
-            else
+            catch (Exception ex)
             {
-                SelectedClass = null;
+                await _dialogService.ShowMessageAsync(
+                    Resources.Resources.Dialog_LoadFailed_Title,
+                    $"{Resources.Resources.General_ExceptionHasOccured}\n\n{ex.Message}");
             }
         }
 

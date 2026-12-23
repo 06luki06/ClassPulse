@@ -278,5 +278,19 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
             Assert.That(_viewModel.SchoolClasses, Is.Empty);
             Assert.That(_dialogServiceStub.ShownMessages, Is.Empty);
         }
+
+        [Test]
+        public async Task LoadClassesAsync_WhenListBecomesEmpty_ClearsSelectedClass()
+        {
+            SchoolClass createdClass = await _classServiceStub.CreateClassAsync("1A", "2025/2026");
+            await _viewModel.LoadClassesAsync();
+            Assert.That(_viewModel.SelectedClass, Is.EqualTo(createdClass));
+
+            await _classServiceStub.DeleteClassAsync(createdClass.Id);
+            await _viewModel.LoadClassesAsync();
+
+            Assert.That(_viewModel.SchoolClasses, Is.Empty);
+            Assert.That(_viewModel.SelectedClass, Is.Null);
+        }
     }
 }

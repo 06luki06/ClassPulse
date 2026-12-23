@@ -130,7 +130,11 @@ namespace At.luki0606.ClassPulse.Tests.Data
             UpdateOldDatabase();
 
             using AppDbContext context = CreateContext("old.db");
-            Student student = context.Students.Single(s => s.Id == _studentId);
+            Student student = context.Students
+                .Include(s => s.SchoolClass)
+                .Include(s => s.Assessments)
+                .Include(s => s.SubjectNotes)
+                .Single(s => s.Id == _studentId);
             Assessment exam = student.Assessments.Single(a => a.Title == "Schularbeit");
             SubjectNote note = student.SubjectNotes.Single();
 

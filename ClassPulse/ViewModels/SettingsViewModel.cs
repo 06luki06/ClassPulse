@@ -1,14 +1,14 @@
 using At.luki0606.ClassPulse.Data;
 using At.luki0606.ClassPulse.Services;
-using Avalonia;
-using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace At.luki0606.ClassPulse.ViewModels
 {
@@ -17,10 +17,12 @@ namespace At.luki0606.ClassPulse.ViewModels
     /// </summary>
     public partial class SettingsViewModel : ViewModelBase
     {
-        private readonly SettingsService _settingsService;
+        private readonly ISettingsService _settingsService;
+        private readonly IThemeService _themeService;
         private readonly INavigationService _navigationService;
         private readonly IDialogService _dialogService;
         private bool _isUpdatingLabels;
+        private int _isShowingSaveError;
 
         /// <summary>
         /// The selected theme.
@@ -47,19 +49,25 @@ namespace At.luki0606.ClassPulse.ViewModels
         /// Initializes a new instance with the selections matching the current theme and language.
         /// </summary>
         /// <param name="settingsService">The service that persists changes.</param>
+        /// <param name="themeService">The service that reads and applies the UI theme.</param>
         /// <param name="navigationService">The service that changes the page.</param>
         /// <param name="dialogService">The service that reports save failures.</param>
-        public SettingsViewModel(SettingsService settingsService, INavigationService navigationService, IDialogService dialogService)
+        public SettingsViewModel(
+            ISettingsService settingsService,
+            IThemeService themeService,
+            INavigationService navigationService,
+            IDialogService dialogService)
         {
             _settingsService = settingsService;
+            _themeService = themeService;
             _navigationService = navigationService;
             _dialogService = dialogService;
 
             AvailableThemes = BuildThemeOptions();
             AvailableLanguages = BuildLanguageOptions();
 
-            ThemeVariant currentTheme = Application.Current?.RequestedThemeVariant ?? ThemeVariant.Default;
-            _selectedThemeOption = AvailableThemes.FirstOrDefault(t => t.Variant == currentTheme) ?? AvailableThemes[0];
+            string currentTheme = _themeService.CurrentTheme;
+            _selectedThemeOption = AvailableThemes.FirstOrDefault(t => t.Code == currentTheme) ?? AvailableThemes[0];
 
             string currentCode = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
             _selectedLanguageOption = AvailableLanguages.FirstOrDefault(l => l.Code == currentCode) ?? AvailableLanguages[0];
@@ -67,16 +75,13 @@ namespace At.luki0606.ClassPulse.ViewModels
 
         partial void OnSelectedThemeOptionChanged(ThemeOption? value)
         {
-            if (_isUpdatingLabels)
+            if (_isUpdatingLabels || value == null)
             {
                 return;
             }
 
-            if (Application.Current != null && value != null)
-            {
-                Application.Current.RequestedThemeVariant = value.Variant;
-                PersistCurrentSettings();
-            }
+            _themeService.ApplyTheme(value.Code);
+            PersistCurrentSettings();
         }
 
         partial void OnSelectedLanguageOptionChanged(LanguageOption? value)
@@ -87,6 +92,8 @@ namespace At.luki0606.ClassPulse.ViewModels
             }
 
             CultureInfo cultureInfo = new(value.Code);
+            CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
+            CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
             Thread.CurrentThread.CurrentCulture = cultureInfo;
             Thread.CurrentThread.CurrentUICulture = cultureInfo;
             Resources.Resources.Culture = cultureInfo;
@@ -97,20 +104,7 @@ namespace At.luki0606.ClassPulse.ViewModels
 
         private void PersistCurrentSettings()
         {
-            string themeStr;
-            if (SelectedThemeOption?.Variant == ThemeVariant.Dark)
-            {
-                themeStr = "Dark";
-            }
-            else if (SelectedThemeOption?.Variant == ThemeVariant.Light)
-            {
-                themeStr = "Light";
-            }
-            else
-            {
-                themeStr = "System";
-            }
-
+            string themeStr = SelectedThemeOption?.Code ?? "System";
             string langStr = SelectedLanguageOption?.Code ?? "de";
 
             if (!_settingsService.SaveSettings(new AppSettings
@@ -119,9 +113,30 @@ namespace At.luki0606.ClassPulse.ViewModels
                 Language = langStr
             }, out string? errorMessage))
             {
-                _ = _dialogService.ShowMessageAsync(
+                _ = ShowSaveErrorAsync(errorMessage);
+            }
+        }
+
+        private async Task ShowSaveErrorAsync(string? errorMessage)
+        {
+            if (Interlocked.Exchange(ref _isShowingSaveError, 1) != 0)
+            {
+                return;
+            }
+
+            try
+            {
+                await _dialogService.ShowMessageAsync(
                     Resources.Resources.Dialog_SettingsSaveFailed_Title,
                     string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Resources.Resources.Dialog_SettingsSaveFailed_Message), errorMessage));
+            }
+            catch (Exception)
+            {
+                // Best-effort error dialog; avoid unobserved task exceptions from property change handlers.
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _isShowingSaveError, 0);
             }
         }
 
@@ -136,8 +151,8 @@ namespace At.luki0606.ClassPulse.ViewModels
                 OnPropertyChanged(nameof(AvailableThemes));
                 OnPropertyChanged(nameof(AvailableLanguages));
 
-                ThemeVariant? currentTheme = Application.Current?.RequestedThemeVariant;
-                SelectedThemeOption = AvailableThemes.FirstOrDefault(t => t.Variant == currentTheme) ?? AvailableThemes[0];
+                string currentTheme = _themeService.CurrentTheme;
+                SelectedThemeOption = AvailableThemes.FirstOrDefault(t => t.Code == currentTheme) ?? AvailableThemes[0];
 
                 string currentCode = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
                 SelectedLanguageOption = AvailableLanguages.FirstOrDefault(l => l.Code == currentCode) ?? AvailableLanguages[0];
@@ -154,9 +169,9 @@ namespace At.luki0606.ClassPulse.ViewModels
         private static List<ThemeOption> BuildThemeOptions()
         {
             return [
-            new(ThemeVariant.Default, Resources.Resources.Label_System),
-            new(ThemeVariant.Light, Resources.Resources.Label_Light),
-            new(ThemeVariant.Dark, Resources.Resources.Label_Dark)
+            new("System", Resources.Resources.Label_System),
+            new("Light", Resources.Resources.Label_Light),
+            new("Dark", Resources.Resources.Label_Dark)
         ];
         }
 
@@ -178,9 +193,9 @@ namespace At.luki0606.ClassPulse.ViewModels
     /// <summary>
     /// A selectable theme.
     /// </summary>
-    /// <param name="Variant">The Avalonia theme variant.</param>
+    /// <param name="Code">The persisted theme code (<c>System</c>, <c>Light</c>, or <c>Dark</c>).</param>
     /// <param name="Label">The label in the current language.</param>
-    public record ThemeOption(ThemeVariant Variant, string Label)
+    public record ThemeOption(string Code, string Label)
     {
         /// <summary>
         /// Returns the label.

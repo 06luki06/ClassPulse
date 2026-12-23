@@ -33,7 +33,8 @@ namespace At.luki0606.ClassPulse
             services.AddSingleton<IClassService, ClassService>();
             services.AddSingleton<IAssessmentService, AssessmentService>();
             services.AddSingleton<IDialogService, AvaloniaDialogService>();
-            services.AddSingleton<SettingsService>();
+            services.AddSingleton<ISettingsService, SettingsService>();
+            services.AddSingleton<IThemeService, AvaloniaThemeService>();
             services.AddSingleton<INavigationService>(provider => new NavigationService(provider.GetRequiredService<MainWindowViewModel>));
 
             services.AddTransient<HomeViewModel>();

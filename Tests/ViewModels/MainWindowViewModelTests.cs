@@ -25,7 +25,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
 
             string settingsFilePath = Path.Combine(Path.GetTempPath(), $"settings_test_{Guid.NewGuid()}.json");
             HomeViewModel homeViewModel = new(_classService, _dialogService, _assessmentService, _navigationService);
-            _viewModel = new MainWindowViewModel(homeViewModel, new SettingsService(settingsFilePath), _navigationService, _dialogService);
+            _viewModel = new MainWindowViewModel(homeViewModel, new SettingsService(settingsFilePath), new ThemeServiceStub(), _navigationService, _dialogService);
 
             _schoolClass = await _classService.CreateClassAsync("1A", "2025/2026");
             await _classService.AddStudentToSchoolClassAsync(_schoolClass.Id, "Max", "Mustermann");
@@ -122,7 +122,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels
                 settingsService.LoadSettings();
 
                 HomeViewModel homeViewModel = new(_classService, _dialogService, _assessmentService, _navigationService);
-                MainWindowViewModel viewModel = new(homeViewModel, settingsService, _navigationService, _dialogService);
+                MainWindowViewModel viewModel = new(homeViewModel, settingsService, new ThemeServiceStub(), _navigationService, _dialogService);
 
                 await viewModel.InitializeAsync();
                 await viewModel.InitializeAsync();
