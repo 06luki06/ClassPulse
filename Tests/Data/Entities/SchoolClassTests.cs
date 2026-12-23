@@ -100,6 +100,8 @@ namespace At.luki0606.ClassPulse.Tests.Data.Entities
         [TestCase("25/26", false)]
         [TestCase("2025-2026", false)]
         [TestCase("2025/26", false)]
+        [TestCase("2025/2026\n", false)]
+        [TestCase("٢٠٢٥/٢٠٢٦", false)]
         [TestCase("", false)]
         [TestCase(null, false)]
         public void IsValidSchoolYear_ReturnsExpectedResult(string? schoolYear, bool expected)

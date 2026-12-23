@@ -1,6 +1,9 @@
 using At.luki0606.ClassPulse.Data.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using Microsoft.EntityFrameworkCore.Storage;
 using System;
 using System.Collections.Generic;
@@ -61,6 +64,10 @@ namespace At.luki0606.ClassPulse.Data
         /// <param name="dbContext">The context of the database to update.</param>
         public static void AddMissingColumns(AppDbContext dbContext)
         {
+            IMigrationsSqlGenerator sqlGenerator = dbContext.GetService<IMigrationsSqlGenerator>();
+            IMigrationCommandExecutor commandExecutor = dbContext.GetService<IMigrationCommandExecutor>();
+            IRelationalConnection relationalConnection = dbContext.GetService<IRelationalConnection>();
+
             DbConnection connection = dbContext.Database.GetDbConnection();
             bool openedHere = connection.State != ConnectionState.Open;
             if (openedHere)
@@ -95,8 +102,9 @@ namespace At.luki0606.ClassPulse.Data
                             continue;
                         }
 
-                        string sql = $"ALTER TABLE \"{tableName}\" ADD COLUMN {BuildColumnDefinition(property, columnName)};";
-                        dbContext.Database.ExecuteSqlRaw(sql);
+                        AddColumnOperation operation = BuildAddColumnOperation(entityType, tableName, property, columnName);
+                        IReadOnlyList<MigrationCommand> commands = sqlGenerator.Generate([operation], dbContext.Model);
+                        commandExecutor.ExecuteNonQuery(commands, relationalConnection);
                         existingColumns.Add(columnName);
                     }
                 }
@@ -115,7 +123,12 @@ namespace At.luki0606.ClassPulse.Data
             HashSet<string> columns = new(StringComparer.OrdinalIgnoreCase);
 
             using DbCommand command = connection.CreateCommand();
-            command.CommandText = $"PRAGMA table_info(\"{tableName.Replace("\"", "\"\"")}\");";
+            command.CommandText = "SELECT name FROM pragma_table_info(@tableName);";
+            DbParameter parameter = command.CreateParameter();
+            parameter.ParameterName = "@tableName";
+            parameter.Value = tableName;
+            command.Parameters.Add(parameter);
+
             using DbDataReader reader = command.ExecuteReader();
             while (reader.Read())
             {
@@ -125,36 +138,33 @@ namespace At.luki0606.ClassPulse.Data
             return columns;
         }
 
-        private static string BuildColumnDefinition(IProperty property, string columnName)
+        private static AddColumnOperation BuildAddColumnOperation(
+            IEntityType entityType,
+            string tableName,
+            IProperty property,
+            string columnName)
         {
             RelationalTypeMapping typeMapping = property.GetRelationalTypeMapping();
-            string columnType = property.GetColumnType() ?? typeMapping.StoreType;
-            string definition = $"\"{columnName}\" {columnType}";
-
             string? defaultSql = property.GetDefaultValueSql();
             object? defaultValue = property.GetDefaultValue();
 
-            if (defaultSql is not null)
-            {
-                definition += $" DEFAULT ({defaultSql})";
-            }
-            else if (defaultValue is not null)
-            {
-                definition += $" DEFAULT {typeMapping.GenerateSqlLiteral(defaultValue)}";
-            }
-            else if (!property.IsNullable)
+            if (defaultSql is null && defaultValue is null && !property.IsNullable)
             {
                 // SQLite requires a default for NOT NULL columns added to existing tables.
-                object fallback = GetClrDefault(property.ClrType);
-                definition += $" DEFAULT {typeMapping.GenerateSqlLiteral(fallback)}";
+                defaultValue = GetClrDefault(property.ClrType);
             }
 
-            if (!property.IsNullable)
+            return new AddColumnOperation
             {
-                definition += " NOT NULL";
-            }
-
-            return definition;
+                Table = tableName,
+                Schema = entityType.GetSchema(),
+                Name = columnName,
+                ClrType = Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType,
+                ColumnType = property.GetColumnType() ?? typeMapping.StoreType,
+                IsNullable = property.IsNullable,
+                DefaultValueSql = defaultSql,
+                DefaultValue = defaultValue
+            };
         }
 
         private static object GetClrDefault(Type clrType)

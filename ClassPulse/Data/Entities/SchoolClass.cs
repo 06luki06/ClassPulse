@@ -22,7 +22,7 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// </summary>
         public string SchoolYear { get; private set; }
 
-        private static readonly Regex _schoolYearRegex = new(@"^\d{4}/\d{4}$");
+        private static readonly Regex _schoolYearRegex = new(@"^[0-9]{4}/[0-9]{4}\z", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
         private readonly List<Student> _students = [];
         /// <summary>

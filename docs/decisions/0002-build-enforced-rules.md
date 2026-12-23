@@ -12,7 +12,7 @@ The repository is being set up for AI agents. A rule that exists only in a docum
 Rules are enforced by tools wherever possible:
 
 - `TreatWarningsAsErrors` in all projects
-- `AnalysisLevel=latest-recommended` and `EnforceCodeStyleInBuild`
+- `AnalysisLevel=latest-recommended`, `EnforceCodeStyleInBuild`, and `SonarAnalyzer.CSharp` (build-time analyzer in `Directory.Build.props`)
 - XML documentation for all `public` and `protected` members of `ClassPulse/`, through `CS1591`
 - A pinned SDK in `global.json`
 - `dotnet format whitespace`, build and tests in CI on every pull request

@@ -73,7 +73,7 @@ namespace At.luki0606.ClassPulse.Tests.Services
 
             SubjectNote result = await service.AddSubjectNoteAsync(student.Id, subject.Id, "Fixed timestamp note");
 
-            Assert.That(result.CreatedAt, Is.EqualTo(new DateTime(2026, 6, 15, 8, 30, 0)));
+            Assert.That(result.CreatedAt, Is.EqualTo(new DateTime(2026, 6, 15, 8, 30, 0, DateTimeKind.Unspecified)));
         }
 
         private sealed class FixedTimeProvider(DateTimeOffset utcNow, TimeZoneInfo localTimeZone) : TimeProvider

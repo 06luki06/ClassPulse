@@ -153,7 +153,7 @@ namespace At.luki0606.ClassPulse.Tests.ViewModels.Dialogs
 
             vm.GradeEntries[0].Grade = grade;
 
-            Assert.That(async () => await vm.SaveCommand.ExecuteAsync(null), Throws.Nothing);
+            await Assert.ThatAsync(async () => await vm.SaveCommand.ExecuteAsync(null), Throws.Nothing);
             Assert.That(vm.IsConfirmed, Is.True);
             List<Assessment> updatedAssessments = await _assessmentService.GetAssessmentsByTitleAndSubjectAsync(schoolClassId, _subjectId, "Math Test");
             Assert.That(updatedAssessments[0].Grade, Is.EqualTo(1.0));

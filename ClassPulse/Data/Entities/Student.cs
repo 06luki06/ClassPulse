@@ -33,7 +33,7 @@ namespace At.luki0606.ClassPulse.Data.Entities
         /// <summary>
         /// Gets the school class, if loaded.
         /// </summary>
-        public SchoolClass? SchoolClass { get; private set; }
+        public SchoolClass? SchoolClass { get; }
 
         private readonly List<SubjectNote> _subjectNotes = [];
         /// <summary>

@@ -174,6 +174,41 @@ namespace At.luki0606.ClassPulse.Tests.Data
             });
         }
 
+        [Test]
+        public void EntityNavigationProperties_WithoutPrivateSetters_ArePopulatedByEfCore()
+        {
+            SchoolClass schoolClass = new("1A", "2025/2026");
+            Student student = new("Max", "Mustermann", schoolClass.Id);
+            Guid subjectId = Guid.Parse("00000000-0000-0000-0000-000000000001");
+            Assessment assessment = new("Test", new DateTime(2026, 6, 15, 0, 0, 0, DateTimeKind.Unspecified), 2.0, student.Id, subjectId);
+            SubjectNote note = new("Good progress", student.Id, subjectId, new DateTime(2026, 6, 15, 8, 30, 0, DateTimeKind.Unspecified));
+
+            _context.SchoolClasses.Add(schoolClass);
+            _context.Students.Add(student);
+            _context.Assessments.Add(assessment);
+            _context.SubjectNotes.Add(note);
+            _context.SaveChanges();
+            _context.ChangeTracker.Clear();
+
+            Student loadedStudent = _context.Students.Single();
+            Assessment loadedAssessment = _context.Assessments.Include(a => a.Student).Include(a => a.Subject).Single();
+            SubjectNote loadedNote = _context.SubjectNotes.Include(n => n.Student).Include(n => n.Subject).Single();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(loadedStudent.SchoolClass, Is.Not.Null);
+                Assert.That(loadedStudent.SchoolClass!.Id, Is.EqualTo(schoolClass.Id));
+                Assert.That(loadedAssessment.Student, Is.Not.Null);
+                Assert.That(loadedAssessment.Student!.Id, Is.EqualTo(student.Id));
+                Assert.That(loadedAssessment.Subject, Is.Not.Null);
+                Assert.That(loadedAssessment.Subject!.Id, Is.EqualTo(subjectId));
+                Assert.That(loadedNote.Student, Is.Not.Null);
+                Assert.That(loadedNote.Student!.Id, Is.EqualTo(student.Id));
+                Assert.That(loadedNote.Subject, Is.Not.Null);
+                Assert.That(loadedNote.Subject!.Id, Is.EqualTo(subjectId));
+            });
+        }
+
         private Guid InsertStudent()
         {
             Guid classId = Guid.NewGuid();
